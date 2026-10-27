@@ -17,8 +17,17 @@ All notable changes since 1.0.4. Download: https://gamebanana.com/tools/23422
 - New "ability badge" placement: a small image or video beside the ability 4 icon (position and size editable, with live steppers in the in-game menu), plus a Motion option for any entry: spin in place or orbit the spot, with a revolution time. New ability hit / miss entries start as a spinning badge that fades in and out.
 - Drag and drop works on the UI mods tabs: drop videos or images onto the open tab to add them there, and sound files to add them to the shared library.
 - The in-game mod menu's gear (ESC menu, top right) is drawn at full strength instead of a faint 28% ghost, and the console says when the menu is ready or when it could not come up.
+- A "Mods" button in the game's ESC menu, right next to Settings and styled like it, opens the in-game mod menu. No more hunting for the gear.
+- In-game settings now stick between game launches: every stepper and toggle in the mod menu (enable, chances, interval, miss window, hit grace, badge position and size) is saved on this PC and restored the next time the HUD loads. The game's UI has no storage of its own, so the mod keeps the values in a tiny page it opens in the game's built-in browser panel, first the copy shipped inside the pak, and if the game will not open that one, the identical copy on Moonah's GitHub Pages. The page holds the settings in its local storage and sends nothing anywhere. If neither answers within a few seconds, the menu opens on the compiled values as before. The most recent edit wins: a value you later change in Moonahs Mod Maker and recompile replaces the in-game one, and a value you only changed in game survives recompiles.
 - Fix: jumpscare videos were re-encoded to webm on every compile after any change to the UI mod, even when the video itself had not changed. Each converted video is now kept until its source file changes.
 - The sidebar now has a "UI mods" section with one tab per trigger: Jumpscares, Death media, Ability misses. Each tab shows its own list and settings; the sound library, pak import and mod name are shared across the three because they all build the same HUD mod.
+
+### Heroes: a Look panel on every hero texture
+- Each hero material card has a "Look" fold with three things the game's own shader can do beyond a texture swap: a colour tint over the map, a self-illum glow (strength, colour, whole material or the material's own glow mask) that blooms in game, and a solid outline colour with an optional thickness. They write the shader's real parameters into the recompiled material; everything else in the material stays as the game shipped it.
+
+### Model Replacement: ragdoll checks before you die in game
+- The FBX check now warns when a mesh is skin-weighted to a bone the death ragdoll never simulates (root, root_motion, weapon bones): those vertices would stay frozen where the hero died and stretch across the falling body. It names the bones and meshes.
+- Every build reports its ragdoll: the staged body and joint counts against the vanilla hero's, and a warning if the model somehow carries two shape or joint lists (the cause of ragdolls exploding on death).
 
 ## 1.5.4 (2026-10-20)
 

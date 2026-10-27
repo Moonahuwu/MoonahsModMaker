@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import type { HeroAbility, HeroImage, HeroMaterialInfo, HeroSound } from "../lib/api";
-import type { HeroTextureOverride } from "../types";
+import type { HeroMaterialLook, HeroTextureOverride } from "../types";
+import { MATERIAL_PARAMS, hexToRgb01, rgb01ToHex } from "../data/materialParams";
 import { SaveImageButton, saveImagesToFolder } from "./SaveImageButton";
 import { useToast } from "./Toaster";
 import { HeroSoundsSection } from "./HeroSoundsSection";
@@ -81,6 +82,7 @@ export function HeroDetail({
   onRemoveTexture,
   onTextureHue,
   onTextureHueAll,
+  onTextureLook,
   onShowTemplate,
 }: {
   heroName: string;
@@ -120,6 +122,8 @@ export function HeroDetail({
   onTextureHue: (mat: HeroMaterialInfo, hue: number) => void;
   /** Master hue: apply one rotation to every material at once. */
   onTextureHueAll: (hue: number) => void;
+  /** Material look (tint / glow / outline) on one material; null clears. */
+  onTextureLook: (mat: HeroMaterialInfo, look: HeroMaterialLook | null) => void;
   /** Show the vanilla color map (the UV template) in Explorer. */
   onShowTemplate: (mat: HeroMaterialInfo) => void;
 }) {
@@ -518,6 +522,10 @@ export function HeroDetail({
                           {hue > 0 ? `+${hue}` : hue}
                         </span>
                       </div>
+                      <MaterialLookEditor
+                        look={ov?.look ?? null}
+                        onChange={(look) => onTextureLook(mat, look)}
+                      />
                     </div>
                   );
                 })}
@@ -587,6 +595,162 @@ export function HeroDetail({
         hasContent={hasContent}
       />
     </div>
+  );
+}
+
+/** Per-material "Look" fold: the material parameters the game's shader
+ *  exposes that read well from a picker - a colour tint over the map, a
+ *  self-illum glow (what makes a hero bloom), and a solid outline colour.
+ *  Each writes real `pbr.vfx` parameters into the recompiled material. */
+function MaterialLookEditor({
+  look,
+  onChange,
+}: {
+  look: HeroMaterialLook | null;
+  onChange: (look: HeroMaterialLook | null) => void;
+}) {
+  const cur: HeroMaterialLook = look ?? {};
+  const patch = (p: Partial<HeroMaterialLook>) => {
+    const next: HeroMaterialLook = { ...cur, ...p };
+    if (next.tint === undefined) delete next.tint;
+    if (next.glow === undefined) delete next.glow;
+    if (next.outline === undefined) delete next.outline;
+    onChange(Object.keys(next).length > 0 ? next : null);
+  };
+  const active = [cur.tint && "tint", cur.glow && "glow", cur.outline && "outline"].filter(Boolean);
+  const swatch = "h-5 w-7 cursor-pointer rounded border border-zinc-700 bg-transparent p-0";
+  const row = "flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[10px] text-zinc-400";
+  return (
+    <details className="group/look text-[10px] text-zinc-500">
+      <summary className="cursor-pointer select-none list-none text-zinc-500 hover:text-zinc-300">
+        <span className="mr-1 inline-block text-[8px] text-emerald-500/70 transition-transform group-open/look:rotate-90">
+          ▶
+        </span>
+        Look
+        {active.length > 0 && (
+          <span className="ml-1.5 rounded bg-emerald-500/15 px-1 text-[9px] font-semibold text-emerald-300">
+            {active.join(" + ")}
+          </span>
+        )}
+      </summary>
+      <div className="mt-1 flex flex-col gap-1.5 rounded border border-zinc-800 bg-zinc-900/40 p-1.5">
+        {/* Tint */}
+        <div className={row} title="Colour multiplied into the map. White = unchanged.">
+          <label className="flex items-center gap-1">
+            <input
+              type="checkbox"
+              checked={cur.tint !== undefined}
+              onChange={(e) =>
+                patch({ tint: e.target.checked ? [...MATERIAL_PARAMS.tint.default] as [number, number, number] : undefined })
+              }
+              className="accent-emerald-500"
+            />
+            Tint
+          </label>
+          {cur.tint && (
+            <input
+              type="color"
+              value={rgb01ToHex(cur.tint)}
+              onChange={(e) => patch({ tint: hexToRgb01(e.target.value) })}
+              className={swatch}
+            />
+          )}
+        </div>
+        {/* Glow */}
+        <div className={row} title="Self-illum: the material emits light (and blooms in game). Strength 0-10.">
+          <label className="flex items-center gap-1">
+            <input
+              type="checkbox"
+              checked={cur.glow !== undefined}
+              onChange={(e) =>
+                patch({
+                  glow: e.target.checked
+                    ? { scale: 3, tint: [...MATERIAL_PARAMS.glowTint.default] as [number, number, number], wholeMaterial: true }
+                    : undefined,
+                })
+              }
+              className="accent-emerald-500"
+            />
+            Glow
+          </label>
+          {cur.glow && (
+            <>
+              <input
+                type="range"
+                min={MATERIAL_PARAMS.glowScale.min}
+                max={MATERIAL_PARAMS.glowScale.max}
+                step={MATERIAL_PARAMS.glowScale.step}
+                value={cur.glow.scale}
+                onChange={(e) => patch({ glow: { ...cur.glow!, scale: Number(e.target.value) } })}
+                className="h-1 w-16 cursor-pointer accent-emerald-500"
+              />
+              <span className="w-6 text-right tabular-nums">{cur.glow.scale.toFixed(1)}</span>
+              <input
+                type="color"
+                value={rgb01ToHex(cur.glow.tint)}
+                onChange={(e) => patch({ glow: { ...cur.glow!, tint: hexToRgb01(e.target.value) } })}
+                className={swatch}
+              />
+              <label
+                className="flex items-center gap-1"
+                title="On: the whole material glows. Off: only where the material's own glow mask says (eyes, runes) - nothing glows if it has none."
+              >
+                <input
+                  type="checkbox"
+                  checked={cur.glow.wholeMaterial}
+                  onChange={(e) => patch({ glow: { ...cur.glow!, wholeMaterial: e.target.checked } })}
+                  className="accent-emerald-500"
+                />
+                whole
+              </label>
+            </>
+          )}
+        </div>
+        {/* Outline */}
+        <div className={row} title="Solid-colour outline instead of the game's dark one; thickness 0-2 (game: 0.2).">
+          <label className="flex items-center gap-1">
+            <input
+              type="checkbox"
+              checked={cur.outline !== undefined}
+              onChange={(e) =>
+                patch({
+                  outline: e.target.checked
+                    ? { color: [...MATERIAL_PARAMS.outlineColor.default] as [number, number, number], thickness: null }
+                    : undefined,
+                })
+              }
+              className="accent-emerald-500"
+            />
+            Outline
+          </label>
+          {cur.outline && (
+            <>
+              <input
+                type="color"
+                value={rgb01ToHex(cur.outline.color)}
+                onChange={(e) => patch({ outline: { ...cur.outline!, color: hexToRgb01(e.target.value) } })}
+                className={swatch}
+              />
+              <input
+                type="range"
+                min={MATERIAL_PARAMS.outlineThickness.min}
+                max={MATERIAL_PARAMS.outlineThickness.max}
+                step={MATERIAL_PARAMS.outlineThickness.step}
+                value={cur.outline.thickness ?? MATERIAL_PARAMS.outlineThickness.default}
+                onChange={(e) => patch({ outline: { ...cur.outline!, thickness: Number(e.target.value) } })}
+                className="h-1 w-16 cursor-pointer accent-emerald-500"
+                title="Thickness"
+              />
+              <span className="w-7 text-right tabular-nums">
+                {cur.outline.thickness === null || cur.outline.thickness === undefined
+                  ? "game"
+                  : cur.outline.thickness.toFixed(2)}
+              </span>
+            </>
+          )}
+        </div>
+      </div>
+    </details>
   );
 }
 

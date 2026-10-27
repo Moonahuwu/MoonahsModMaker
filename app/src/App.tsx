@@ -118,6 +118,7 @@ import { CursorsTab } from "./components/CursorsTab";
 import { PostersTab } from "./components/PostersTab";
 import { AnimatedArt } from "./components/AnimatedArt";
 import { liveDynpaints } from "./data/dynpaintTargets";
+import { hasMaterialLook } from "./data/materialParams";
 import { DigimodTab, DEFAULT_DIGIMOD } from "./components/DigimodTab";
 import { UiMasterTab } from "./components/UiMasterTab";
 import { getCopiedSound } from "./lib/soundClipboard";
@@ -126,7 +127,7 @@ import { ProfileSwitcher } from "./components/ProfileSwitcher";
 import { useToast } from "./components/Toaster";
 import { useSettings, slotSoundFolder, sheetSiblingsKey, compilePrefsOf, buildCompileConfig, buildCreditsText, directReplaceTarget, slotNeedsEventsMerge, worldOverrideCategory, FFMPEG_BUNDLE_URL, TOOLS_BUNDLE_URL, type Settings, type SoundPin } from "./lib/settings";
 import { songHash, overrideHash, effectHash, posterHash, heroTexHash, modTexHash } from "./lib/songHash";
-import type { AttributeOverride, EffectOverride, EventProject, EventView, HeroTextureOverride, LibraryItem, PackModule, PosterOverride, Project, Song, SongLayer, SoundOverride } from "./types";
+import type { AttributeOverride, EffectOverride, EventProject, EventView, HeroMaterialLook, HeroTextureOverride, LibraryItem, PackModule, PosterOverride, Project, Song, SongLayer, SoundOverride } from "./types";
 import { GameBananaBrowser } from "./components/GameBananaBrowser";
 import { LibraryTab } from "./components/LibraryTab";
 import { EasyCompileTab } from "./components/EasyCompileTab";
@@ -1290,6 +1291,40 @@ export default function App() {
             vmat: mat.vmat,
             sourceImage: existing?.sourceImage ?? null,
             hue,
+            lastCompiledHash: existing?.lastCompiledHash ?? null,
+          },
+        ],
+      };
+    });
+  }
+
+  /** Set the material look (tint / glow / outline) on one hero material.
+   *  null, or a look with nothing in it, clears it; an override left with no
+   *  art, no hue and no look is dropped entirely. */
+  function setHeroTextureLook(mat: HeroMaterialInfo, look: HeroMaterialLook | null) {
+    if (!selectedHero) return;
+    const hero = selectedHero;
+    const id = `herotex_${hero}_${mat.name}`;
+    const next = hasMaterialLook(look) ? look : null;
+    setProject((prev) => {
+      if (!prev) return prev;
+      const existing = (prev.heroTextures ?? []).find((t) => t.id === id);
+      const rest = (prev.heroTextures ?? []).filter((t) => t.id !== id);
+      if (!next && !existing?.sourceImage && Math.abs(existing?.hue ?? 0) < 0.01) {
+        return { ...prev, heroTextures: rest };
+      }
+      return {
+        ...prev,
+        heroTextures: [
+          ...rest,
+          {
+            id,
+            hero,
+            label: existing?.label ?? `${selectedHeroInfo?.displayName ?? hero} - ${mat.name}`,
+            vmat: mat.vmat,
+            sourceImage: existing?.sourceImage ?? null,
+            hue: existing?.hue ?? 0,
+            look: next,
             lastCompiledHash: existing?.lastCompiledHash ?? null,
           },
         ],
@@ -7036,6 +7071,7 @@ export default function App() {
               onRemoveTexture={removeHeroTexture}
               onTextureHue={setHeroTextureHue}
               onTextureHueAll={setHeroTextureHueAll}
+              onTextureLook={setHeroTextureLook}
               onShowTemplate={(mat) => void revealItemInDir(mat.colorPng)}
               onPreviewSound={(ref) => decodeStock(ref)}
               onOpenSound={(s) => void openVoiceline(s)}

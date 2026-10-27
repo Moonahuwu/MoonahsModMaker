@@ -21,6 +21,11 @@ const TPL_XML: &str = include_str!("../templates/digimod/base_hud.xml");
 const TPL_CSS: &str = include_str!("../templates/digimod/jumpscare_overlay.css");
 const TPL_ANITA_JS: &str = include_str!("../templates/digimod/anita_ui_core.js");
 const TPL_ANITA_CSS: &str = include_str!("../templates/digimod/anita_ui.css");
+/// The settings-store bridge page (see `moonah_master.js` "SETTINGS STORE"):
+/// ships RAW inside the pak at `BRIDGE_REL` and, byte-identical, on GitHub
+/// Pages (`docs/bridge/` in the repo) as the fallback the JS tries second.
+const TPL_BRIDGE: &str = include_str!("../templates/digimod/moonah_bridge.html");
+const BRIDGE_REL: &str = "panorama/moonah/moonah_bridge.html";
 
 /// Lowercase alnum/underscore id — used for file stems and event names.
 fn sanitize_id(s: &str) -> String {
@@ -129,8 +134,11 @@ fn file_identity(p: &str) -> String {
 
 /// Fingerprint of the whole digimod config + every source file's identity.
 fn digimod_fingerprint(dm: &DigimodCompile) -> String {
+    // Bump the version tag whenever the engine templates change: the stamp
+    // only hashes the config, so an unchanged config would otherwise skip
+    // the rebuild and keep shipping the old engine.
     let mut key = format!(
-        "v4|{}|{}|{}|{}|{}|{}\n",
+        "v5|{}|{}|{}|{}|{}|{}\n",
         dm.title.as_deref().unwrap_or(""),
         dm.rng_interval,
         dm.scare_chance,
@@ -415,6 +423,7 @@ pub fn compile_digimod(
         "panorama/scripts/anita_ui_core.vjs_c".into(),
         "panorama/styles/jumpscare_overlay.vcss_c".into(),
         "panorama/styles/anita_ui.vcss_c".into(),
+        BRIDGE_REL.into(),
         "soundevents/world_ambient_emitters.vsndevts_c".into(),
     ];
     for e in all_entries(dm) {
@@ -492,6 +501,24 @@ pub fn compile_digimod(
             Err(e) => {
                 report.soft_fail(format!("jumpscares: write {rel}"), e);
                 return Ok((vec![], true));
+            }
+        }
+    }
+
+    // 1b) The settings-store bridge page rides raw (plain html, nothing to
+    //     compile) next to the webms.
+    {
+        let dest = compiled_root.join(BRIDGE_REL);
+        let written = dest
+            .parent()
+            .map(|d| std::fs::create_dir_all(d).map_err(|e| e.to_string()))
+            .unwrap_or(Ok(()))
+            .and_then(|_| std::fs::write(&dest, TPL_BRIDGE).map_err(|e| e.to_string()));
+        match written {
+            Ok(()) => report.ok_step("jumpscares: settings bridge", "in-pak page for the in-game menu's saved settings"),
+            Err(e) => {
+                report.soft_fail("jumpscares: settings bridge", e);
+                all_ok = false;
             }
         }
     }
@@ -1164,6 +1191,49 @@ var LIBRARY = {
         // The pak reuses events across entries — the library must be deduped
         // (fewer sounds than entries proves sharing survived the import).
         assert!(imp.sounds.len() < imp.scares.len() + imp.deaths.len());
+    }
+
+    /// The hosted fallback copy (served from GitHub Pages out of `docs/bridge/`)
+    /// must stay byte-identical to the in-pak template: the JS speaks one
+    /// protocol to whichever answers first.
+    #[test]
+    fn bridge_page_hosted_copy_matches_template() {
+        let docs = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/bridge/moonah_bridge.html");
+        let hosted = std::fs::read_to_string(&docs).unwrap_or_else(|e| panic!("{}: {e}", docs.display()));
+        assert_eq!(hosted, super::TPL_BRIDGE, "docs/bridge/moonah_bridge.html drifted from the template");
+        assert!(super::TPL_BRIDGE.contains("MOONAH:READY"));
+        assert!(super::TPL_BRIDGE.contains("default-src 'none'"), "the bridge page must stay network-free");
+    }
+
+    #[test]
+    fn gen_js_ships_settings_store_and_esc_button() {
+        let dm = crate::compile::DigimodCompile {
+            title: Some("My Scares".into()),
+            rng_interval: 60,
+            scare_chance: 3,
+            death_chance: 100,
+            scares: vec![],
+            deaths: vec![],
+            misses: vec![],
+            sounds: vec![],
+            merge_vpks: vec![],
+            miss_chance: 100,
+            miss_debug: false,
+        };
+        let js = super::gen_js(&dm);
+        // The in-pak page is tried first, the hosted copy second.
+        let in_pak = js.find("file://{resources}/moonah/moonah_bridge.html").expect("in-pak bridge url");
+        let hosted = js.find("https://moonahuwu.github.io/MoonahsModMaker/bridge/moonah_bridge.html").expect("hosted bridge url");
+        assert!(in_pak < hosted);
+        assert_eq!(super::BRIDGE_REL, "panorama/moonah/moonah_bridge.html");
+        assert!(js.contains("\"HTMLTitle\""));
+        assert!(js.contains("Store.init();"));
+        assert!(js.contains("MoonahMenuBtn"));
+        assert!(js.contains("RunMenuButtonLoop();"));
+        // Menu changes persist; the menu registers only once the store answered.
+        assert!(js.contains("if (typeof id === \"string\" && id.indexOf(\"TEST_\") !== 0) Store.save();"));
+        assert!(js.contains("if (!Store.settled)"));
+        assert!(!js.contains("__MOONAH_"));
     }
 
     #[test]

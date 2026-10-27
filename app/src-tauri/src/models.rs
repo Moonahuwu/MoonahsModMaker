@@ -453,6 +453,82 @@ fn parse_node(bytes: &[u8], off: &mut usize, wide: bool) -> Result<Option<FbxNod
     Ok(Some(FbxNode { name, props, children }))
 }
 
+/// Bones the hero ragdoll has NO body on: vertices weighted to them stay
+/// frozen where the hero died and stretch like gum across the falling body
+/// (the weapon hangs on `root_motion` for the same reason). Name-level rule
+/// from the ragdoll reference: the root bones plus weapon bones.
+fn is_unsimulated_bone(name: &str) -> bool {
+    let n = name.to_ascii_lowercase();
+    n == "root" || n == "root_motion" || n.starts_with("weapon")
+}
+
+/// Skin clusters that actually carry weights (a non-empty `Indexes` array),
+/// mapped to the bone they bind and the mesh(es) they belong to, via the
+/// FBX `Connections` table: bone -> cluster -> skin -> geometry -> mesh model.
+/// Returns (bone name, mesh names) for every UNSIMULATED bone with weights.
+fn weighted_unsimulated_bones(roots: &[FbxNode]) -> Vec<(String, Vec<String>)> {
+    use std::collections::HashMap;
+    let Some(objects) = roots.iter().find(|n| n.name == "Objects") else { return Vec::new() };
+    let id_of = |n: &FbxNode| n.props.iter().find_map(|p| match p { FbxProp::Num(v) => Some(*v as i64), _ => None });
+    let mut limb: HashMap<i64, String> = HashMap::new();
+    let mut mesh: HashMap<i64, String> = HashMap::new();
+    let mut geometry: std::collections::HashSet<i64> = std::collections::HashSet::new();
+    let mut skin: std::collections::HashSet<i64> = std::collections::HashSet::new();
+    let mut cluster_weighted: HashMap<i64, bool> = HashMap::new();
+    for node in &objects.children {
+        let Some(id) = id_of(node) else { continue };
+        let Some((name, class)) = fbx_obj_name(&node.props) else { continue };
+        match node.name.as_str() {
+            "Model" if class == "LimbNode" => { limb.insert(id, name); }
+            "Model" if class == "Mesh" => { mesh.insert(id, name); }
+            "Geometry" => { geometry.insert(id); }
+            "Deformer" if class == "Skin" => { skin.insert(id); }
+            "Deformer" if class == "Cluster" => {
+                let weighted = node.children.iter().any(|c| {
+                    c.name == "Indexes" && c.props.iter().any(|p| matches!(p, FbxProp::Array(n) if *n > 0))
+                });
+                cluster_weighted.insert(id, weighted);
+            }
+            _ => {}
+        }
+    }
+    // child -> parents ("OO" object links; "OP" property links are irrelevant here)
+    let mut parents: HashMap<i64, Vec<i64>> = HashMap::new();
+    if let Some(conns) = roots.iter().find(|n| n.name == "Connections") {
+        for c in conns.children.iter().filter(|c| c.name == "C") {
+            let nums: Vec<i64> = c.props.iter().filter_map(|p| match p { FbxProp::Num(v) => Some(*v as i64), _ => None }).collect();
+            let is_oo = c.props.iter().any(|p| matches!(p, FbxProp::Str(s) if s == "OO"));
+            if is_oo && nums.len() >= 2 {
+                parents.entry(nums[0]).or_default().push(nums[1]);
+            }
+        }
+    }
+    let empty: Vec<i64> = Vec::new();
+    let mut out: Vec<(String, Vec<String>)> = Vec::new();
+    for (bone_id, bone_name) in &limb {
+        if !is_unsimulated_bone(bone_name) { continue; }
+        let mut meshes: Vec<String> = Vec::new();
+        for cl in parents.get(bone_id).unwrap_or(&empty) {
+            if cluster_weighted.get(cl) != Some(&true) { continue; }
+            for sk in parents.get(cl).unwrap_or(&empty).iter().filter(|s| skin.contains(s)) {
+                for geo in parents.get(sk).unwrap_or(&empty).iter().filter(|g| geometry.contains(g)) {
+                    for m in parents.get(geo).unwrap_or(&empty) {
+                        if let Some(mn) = mesh.get(m) {
+                            if !meshes.contains(mn) { meshes.push(mn.clone()); }
+                        }
+                    }
+                }
+            }
+            if meshes.is_empty() { meshes.push("(mesh unknown)".into()); }
+        }
+        if !meshes.is_empty() {
+            out.push((bone_name.clone(), meshes));
+        }
+    }
+    out.sort();
+    out
+}
+
 fn fbx_obj_name(props: &[FbxProp]) -> Option<(String, String)> {
     // FBX object name strings are "ObjectName\x00\x01Class"; the class is also
     // usually prop[2] as a plain string.
@@ -769,6 +845,20 @@ pub fn preflight_fbx(path: &Path, hero_bones: &[String]) -> Result<Preflight, St
         );
     }
     material_names.sort();
+    // Weights on bones the ragdoll never simulates (root / root_motion /
+    // weapon_*): those vertices stay put where the hero died and stretch
+    // across the falling body. Caught by name here so it never reaches a kill.
+    let frozen = weighted_unsimulated_bones(&roots);
+    if !frozen.is_empty() {
+        let parts: Vec<String> = frozen
+            .iter()
+            .map(|(b, m)| format!("{b} ({})", m.join(", ")))
+            .collect();
+        out.warnings.push(format!(
+            "skin weights on {} - the ragdoll has no body on those bones, so on death those vertices stay frozen in place and stretch like gum across the falling body. Weight them to a simulated bone instead (pelvis, spine, hand_R for a weapon)",
+            parts.join("; ")
+        ));
+    }
     out.materials = material_names;
     Ok(out)
 }
@@ -2723,6 +2813,38 @@ fn stage_sources(req: &ModelBuildReq) -> Result<(std::path::PathBuf, Vec<String>
                 .into(),
         ),
     }
+    // Ragdoll sanity, so a broken death shows up here and not in a match:
+    // exactly ONE shape list and ONE joint list (a second set overlapping
+    // the first makes the ragdoll explode on spawn), and the body/joint
+    // counts the vanilla hero has.
+    {
+        let shape_lists = generated.matches("_class = \"PhysicsShapeList\"").count();
+        let joint_lists = generated.matches("_class = \"PhysicsJointList\"").count();
+        let shapes = generated.matches("_class = \"PhysicsShape").count().saturating_sub(shape_lists);
+        let joints = generated.matches("_class = \"PhysicsJoint").count().saturating_sub(joint_lists);
+        if shape_lists > 1 || joint_lists > 1 {
+            notes.push(format!(
+                "ragdoll WARNING: {shape_lists} shape list(s) and {joint_lists} joint list(s) in the model - more than one of either makes the ragdoll explode on death (two overlapping sets); keep exactly one"
+            ));
+        } else if shape_lists == 0 {
+            notes.push("ragdoll: no physics shapes in the model - it will have no death ragdoll".into());
+        } else {
+            let vanilla = std::fs::read_to_string(Path::new(&req.workspace_dir).join(PHYS_CACHE))
+                .ok()
+                .map(|t| parse_phys(&t));
+            match vanilla {
+                Some(v) if v.bone_names.len() == shapes && v.joints.len() == joints => notes.push(format!(
+                    "ragdoll: {shapes} bodies, {joints} joints - same as the vanilla hero"
+                )),
+                Some(v) => notes.push(format!(
+                    "ragdoll: {shapes} shape(s), {joints} joint(s) staged vs the vanilla hero's {} bodies / {} joints - check the death animation in game",
+                    v.bone_names.len(),
+                    v.joints.len()
+                )),
+                None => notes.push(format!("ragdoll: {shapes} shape(s), {joints} joint(s) staged")),
+            }
+        }
+    }
     // Restore the EXACT vanilla attachment transforms (decompiled ones are
     // lossy - the cause of the classic centered-camera-after-swap bug).
     // Models with no attachments at all (most props) skip this silently.
@@ -4309,6 +4431,73 @@ else:
         assert!(rep.errors.is_empty(), "{rep:?}");
         assert!(rep.info.iter().any(|i| i.contains("1 mesh")), "{rep:?}");
         assert!(rep.info.iter().any(|i| i.contains("1 of 2 hero bones")), "{rep:?}");
+    }
+
+    /// The rigged cube is weighted to pelvis only: no frozen-bone warning.
+    #[test]
+    fn preflight_cube_has_no_root_weight_warning() {
+        let p = Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/testdata/eim_testcube.fbx"));
+        let rep = preflight_fbx(p, &["pelvis".into()]).unwrap();
+        assert!(!rep.warnings.iter().any(|w| w.contains("skin weights on")), "{rep:?}");
+    }
+
+    /// Hand-built FBX tree: body mesh weighted to pelvis (fine) and a gun
+    /// mesh weighted to root_motion + weapon (frozen on death). A cluster on
+    /// root with NO indexes (an empty vertex group) must not count.
+    #[test]
+    fn preflight_flags_weights_on_unsimulated_bones() {
+        fn obj(kind: &str, id: f64, name: &str, class: &str, children: Vec<FbxNode>) -> FbxNode {
+            FbxNode {
+                name: kind.into(),
+                props: vec![FbxProp::Num(id), FbxProp::Str(format!("{name}\u{0}\u{1}{class}")), FbxProp::Str(class.into())],
+                children,
+            }
+        }
+        fn cluster(id: f64, n: u64) -> FbxNode {
+            obj("Deformer", id, "c", "Cluster", vec![FbxNode { name: "Indexes".into(), props: vec![FbxProp::Array(n)], children: vec![] }])
+        }
+        fn c(child: f64, parent: f64) -> FbxNode {
+            FbxNode { name: "C".into(), props: vec![FbxProp::Str("OO".into()), FbxProp::Num(child), FbxProp::Num(parent)], children: vec![] }
+        }
+        let objects = FbxNode {
+            name: "Objects".into(),
+            props: vec![],
+            children: vec![
+                obj("Model", 1.0, "pelvis", "LimbNode", vec![]),
+                obj("Model", 2.0, "root_motion", "LimbNode", vec![]),
+                obj("Model", 3.0, "weapon_0", "LimbNode", vec![]),
+                obj("Model", 4.0, "root", "LimbNode", vec![]),
+                obj("Model", 10.0, "Body", "Mesh", vec![]),
+                obj("Model", 11.0, "Gun", "Mesh", vec![]),
+                obj("Geometry", 20.0, "BodyGeo", "Mesh", vec![]),
+                obj("Geometry", 21.0, "GunGeo", "Mesh", vec![]),
+                obj("Deformer", 30.0, "BodySkin", "Skin", vec![]),
+                obj("Deformer", 31.0, "GunSkin", "Skin", vec![]),
+                cluster(40.0, 8),  // pelvis -> body
+                cluster(41.0, 8),  // root_motion -> gun
+                cluster(42.0, 4),  // weapon_0 -> gun
+                cluster(43.0, 0),  // root -> body, EMPTY
+            ],
+        };
+        let conns = FbxNode {
+            name: "Connections".into(),
+            props: vec![],
+            children: vec![
+                c(20.0, 10.0), c(21.0, 11.0),           // geometry -> mesh model
+                c(30.0, 20.0), c(31.0, 21.0),           // skin -> geometry
+                c(40.0, 30.0), c(41.0, 31.0), c(42.0, 31.0), c(43.0, 30.0), // cluster -> skin
+                c(1.0, 40.0), c(2.0, 41.0), c(3.0, 42.0), c(4.0, 43.0),     // bone -> cluster
+            ],
+        };
+        let found = weighted_unsimulated_bones(&[objects, conns]);
+        assert_eq!(
+            found,
+            vec![
+                ("root_motion".to_string(), vec!["Gun".to_string()]),
+                ("weapon_0".to_string(), vec!["Gun".to_string()]),
+            ],
+            "{found:?}"
+        );
     }
 
     /// The cube fixture's material name must surface for the My Textures UI.

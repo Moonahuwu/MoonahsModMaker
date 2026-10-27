@@ -37,3 +37,7 @@ tools/particle-mcp/node_modules
 
 # Local model/texture reference dumps (ripped content, never ship)
 ReferenceFiles/
+
+# Private reference notes (a friend's docs, not for the public repo): a separate
+# private git repo cloned here. See CLAUDE.md "Private notes".
+/docs/private/

@@ -4,6 +4,7 @@ import { loadSettings, saveSettings, renderSpecOf } from "./api";
 import type { DigimodConfig, DynpaintEntry, EffectOverride, EventProject, HeroTextureOverride, LibraryItem, ModelOverride, ModTextureOverride, PosterOverride, SoundOverride, UiFileOverride } from "../types";
 import { songHash, overrideHash, effectHash, posterHash, heroTexHash, modTexHash } from "./songHash";
 import { liveDynpaints } from "../data/dynpaintTargets";
+import { hasMaterialLook } from "../data/materialParams";
 
 // User-facing settings. We derive the verbose CompileConfig paths from a CSDK
 // root + addon name so the user only manages a few friendly fields.
@@ -608,12 +609,13 @@ export function buildCompileConfig(
   // Hero skin textures: overrides with neither art nor a hue change are
   // no-ops - drop them rather than soft-failing in the report.
   const heroTexCompiles: HeroTexCompile[] = heroTextures
-    .filter((t) => t.sourceImage || Math.abs(t.hue) > 0.01)
+    .filter((t) => t.sourceImage || Math.abs(t.hue) > 0.01 || hasMaterialLook(t.look))
     .map((t) => ({
       vmat: t.vmat,
       label: t.label,
       sourceImage: t.sourceImage ?? null,
       hue: t.hue,
+      look: hasMaterialLook(t.look) ? t.look : null,
       currentHash: heroTexHash(t),
       lastCompiledHash: t.lastCompiledHash ?? null,
     }));

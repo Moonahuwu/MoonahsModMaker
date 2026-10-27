@@ -514,6 +514,11 @@ var AnitaUILogger = (function() {
                             this.registerMod(data.config);
                             Logger.debugThrottled("Event received: REGISTER for " + data.config.title, 200);
                         }
+                        // Moonahs Mod Maker: the Esc-menu "Mods" button opens the window
+                        // without needing the gear.
+                        if (data && data.magic_word === "ANITA_TOGGLE") {
+                            AnitaRenderer.toggle(data.open === undefined ? undefined : !!data.open);
+                        }
                     } catch(e) {
                         Logger.debugThrottled("Malformed event received", 200);
                     }

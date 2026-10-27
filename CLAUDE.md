@@ -236,7 +236,31 @@ contains `{` braces).
   gear button only exists while the Hud carries `ShowEscapeMenu` (still the game's
   class as of 2026-10-24), top-right of the ESC menu (our css copy lifts it from 0.28
   to 0.9 opacity). `MISS_CHANCE` compiles as 100 unless Settings
-  `showAbilityChance` exposes the slider. Every entry
+  `showAbilityChance` exposes the slider. **Esc-menu button + settings store
+  (2026-10-26, learned from the moDL+ HUD mod):** `ensureMenuButton` appends a
+  `Button.nav_menu_item.minor` + `Label.menuButtonLabel` ("Mods", id
+  `MoonahMenuBtn`) to the row holding the stock `settings` button inside the
+  native `EscapeMenu` panel (re-ensured every 1 s + on `CitadelToggleEscapeMenu`),
+  which fires the Anita gear's Activated (fallback: `ANITA_TOGGLE` magic word our
+  bundled anita core handles). Panorama has no persistent storage, so `Store`
+  creates a hidden 2x2 `CitadelHTMLPanel` (the stock news-popup panel type) and
+  loads `moonah_bridge.html`: requests go in the URL `#hash` (JSON `{id, op
+  load|save|clear, key, data}`), replies come back as the page title via
+  `$.RegisterEventHandler("HTMLTitle", ...)` (`MOONAH:READY` / `MOONAH:RES:<id>:<json>`),
+  and the page keeps the JSON in its localStorage (key `moonah_ui:<title>`; CSP
+  `default-src 'none'`, no network). `BRIDGE_URLS` tries the in-pak copy
+  (`file://{resources}/moonah/moonah_bridge.html` = `BRIDGE_REL`, staged RAW
+  like the webms) then the byte-identical GitHub Pages copy (`docs/bridge/`, Pages
+  source = main `/docs`; test `bridge_page_hosted_copy_matches_template` pins
+  them), 5 s each; Anita registration waits for `Store.settled`, and
+  `buildMenuConfig()` runs then so steppers open on live values. Stored = only
+  values differing from the compiled defaults, each with its `base`; on load a
+  saved value applies only while its base still equals the compiled default
+  ("most recent edit wins"). NOT yet confirmed in game: whether CEF opens the
+  `file://{resources}` URL (console says `store: connected via <url>`), and the
+  `HTMLTitle` event name (moDL+ v0.23 relies on both the panel type + event).
+  `digimod_fingerprint` is `v5`: bump the tag whenever templates change, the
+  stamp hashes only the config. Every entry
   (all three lists) also carries an entrance style `anim` slide|fade|pop + `enter` /
   `exit` seconds (null = the preset's look: banner slides 2 s, fullscreen fades 0.1 s):
   `TriggerMedia` adds `moonah-in-<style>` and sets `style.transitionDuration` per
@@ -306,6 +330,13 @@ contains `{` braces).
   mesh DMX) → `preflight_fbx` (name/props-level binary-FBX scan, no vertex
   arrays: unknown/unrigged bones, un-applied transforms with Blender's
   unit/axis stamps whitelisted, `.001` names, spaces, vertex colors) →
+  `preflight_fbx` also follows the FBX `Connections` table bone -> Cluster -> Skin ->
+  Geometry -> Mesh (`weighted_unsimulated_bones`) and WARNS about weights on
+  `root` / `root_motion` / `weapon*` (clusters with a non-empty `Indexes` array only):
+  the ragdoll has no body there, so those vertices freeze on death and stretch
+  (ragdoll reference gotcha 3); `stage_sources` ends with a ragdoll sanity note
+  (shape/joint counts vs the cached vanilla PHYS, and a WARNING on >1 shape or
+  joint list = explosion on spawn) →
   the kit caches the compiled PHYS block (`PHYS_CACHE` = eim_phys.kv3, via helper `modelblock`) because VRF's decompile reconstructs physics BODIES but never JOINTS (its vmdl writer has no joint export) - `stage_sources` regenerates a `PhysicsJointList` from it (`parse_phys` → `ragdoll_joint_nodes` → `insert_joint_list` after PhysicsShapeList; node schema mined from physicsbuilder.dll: PhysicsJointConical with enable_swing_limit/swing_limit/swing_offset_angle/enable_twist_limit/min_twist_angle/max_twist_angle; anchor_origin/anchor_angles = the joint frame in the PARENT body's space = compiled m_Frame1 verbatim, CS2 round-trip proven by `e2e_model_ragdoll_joints_round_trip`: 18/18 Haze joints, frames within 0.0002); `require_tools_content` gates ModelDoc + the particle editor on a FULL CSDK (game/core + citadel pak - the download bundle is compile-only); `stage_sources` copies the mesh under `safe_mesh_name` (plain identifier stem - the stem doubles as the RenderMeshFile node name and a name with SPACES fails to resolve in CS2, reproduced by `e2e_model_build_mesh_name_with_spaces`) → `generate_vmdl` (bracket-balanced splice: user mesh into RenderMeshList,
   single-LOD rewrite, bodygroups emptied, optional DefaultMaterialGroup;
   skeleton/attachments/cameras/Nm+AG2 refs untouched) → compile in the
@@ -563,7 +594,15 @@ the generator only mines materials/overlays/, so regens must keep BOTH families 
 composites the art into the rect (+ white-fills the trans rect for cut-out posters),
 strips VRF's "Compiled Textures" block, recompiles the `.vmat`, and stages the
 `.vmat_c`+`.vtex_c` at vanilla paths - `poster_staged_rels` (shared with hero
-textures) must ship the compiler-SYNTHESIZED `_vmat_g_*` textures too, found by
+textures) must ship the compiler-SYNTHESIZED `_vmat_g_*` textures too (and hero
+textures carry an optional `look` = `MaterialLook` {tint, glow, outline}:
+`apply_material_look` + `set_vmat_param` rewrite single `"key"\t"value"` lines of the
+decompiled vmat text (replace in place, else add before the layer's closing brace;
+`F_SELF_ILLUM` glow forces `TextureSelfIllumMask1` white when `whole_material`, since
+the mask's imageless value is black = no glow; colours are written in gamma as picked,
+the shader linearises); UI = `MaterialLookEditor` in HeroDetail, shader
+defaults/ranges in `src/data/materialParams.ts`, a look-only override compiles with
+vanilla art, proven vs the CSDK in `e2e_hero_texture`), found by
 byte-scanning the compiled vmat_c's `.vtex` refs: a generated name vanilla
 doesn't ship dangles and breaks the material in game, Ivy's black-eyes bug,
 e2e `e2e_hero_texture_ivy_no_dangling_refs`), `jumpscares` / `deathmedia` / `abilitymisses` (three tabs under a red "UI mods" sidebar master, `UI_MODS_TABS`, all rendering `DigimodTab` with a `section` prop over the ONE shared `project.digimod` config — appears when
@@ -681,6 +720,19 @@ current defaults, so new default slots appear for existing users automatically.
 
 ## Repo conventions / notes
 
+- **Private notes (`docs/private/`, git-ignored, NOT in the public repo):** a friend's
+  reference docs for Deadlock modding, kept as a separate PRIVATE git repo cloned into
+  that folder (absent on a fresh public clone - never assume it exists; never copy its
+  contents into tracked files or quote it in commits/changelogs). When present, read
+  before touching the related code: `SHADING.md` + `DEADLOCK-PBR.md` (every `pbr.vfx`
+  parameter with defaults/ranges/colour spaces read from the shader; measured NPR, tonemap
+  and bloom; tints are authored in GAMMA and must be linearised before multiplying a
+  linear texture; `.vmat_c` edits must stay surgical) for `compile.rs` hero textures /
+  posters / any material writer; `source2-ragdolls-physics.md` (Deadlock's 19-body /
+  18-conical-joint hero ragdoll reference, what the compiler bakes into PHYS, and the
+  gotchas: two shape/joint lists = explosion, no body on `root_motion` so vertices or
+  weapon bones weighted there stretch on death) for `models.rs`; `DEVELOPMENT.md` is
+  the friend's own launcher project (GodHand/Hellcat), context only.
 - Extracted Valve game content and tool binaries are **git-ignored** and not shared:
   `ModFiles/`, `sounds/`, `soundevents/`, `compilerstuff/`, `VanillaFiles/`, plus build
   output. Several tests read `ModFiles/soundevents/music.vsndevts`, so they require those

@@ -638,10 +638,120 @@ pub struct HeroTexCompile {
     /// Hue rotation in degrees (-180..180, 0 = none).
     #[serde(default)]
     pub hue: f32,
+    /// Material parameters written into the recompiled vmat (tint, glow,
+    /// outline). None = the vanilla material's own values.
+    #[serde(default)]
+    pub look: Option<MaterialLook>,
     #[serde(default)]
     pub current_hash: Option<String>,
     #[serde(default)]
     pub last_compiled_hash: Option<String>,
+}
+
+/// The few `pbr.vfx` parameters the Material panel edits. Names, defaults and
+/// ranges are the shader's own (its feature block): a parameter only acts
+/// when its `F_*` switch is on, and a colour is written the way an artist
+/// picks it (gamma) - the shader linearises it itself.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct MaterialLook {
+    /// `g_vColorTint1`: multiplied into the colour map (default 1 1 1).
+    #[serde(default)]
+    pub tint: Option<[f32; 3]>,
+    #[serde(default)]
+    pub glow: Option<GlowLook>,
+    #[serde(default)]
+    pub outline: Option<OutlineLook>,
+}
+
+/// Self-illum glow: `F_SELF_ILLUM 1` + `g_flSelfIllumScale1` (0..10) +
+/// `g_vSelfIllumTint1`. The shader masks glow with `TextureSelfIllumMask1`,
+/// whose value without an image is black (= nothing glows), so a whole-
+/// material glow sets that mask to white.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct GlowLook {
+    pub scale: f32,
+    pub tint: [f32; 3],
+    /// true = glow everywhere (mask forced white); false = keep the
+    /// material's own mask (eyes, runes), which only works when it has one.
+    #[serde(default = "default_true")]
+    pub whole_material: bool,
+}
+
+/// Solid-colour outline: `F_SOLID_COLOR_OUTLINE 1` + `g_vSolidOutlineTint`,
+/// plus the optional thickness override (`F_OVERRIDE_NPR_OUTLINE 1` +
+/// `g_flOverrideNprOutlineThickness`, 0..2, shader default 0.2).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct OutlineLook {
+    pub color: [f32; 3],
+    #[serde(default)]
+    pub thickness: Option<f32>,
+}
+
+impl MaterialLook {
+    /// Anything to write at all?
+    pub fn is_empty(&self) -> bool {
+        self.tint.is_none() && self.glow.is_none() && self.outline.is_none()
+    }
+}
+
+fn vmat_vec3(v: [f32; 3]) -> String {
+    format!(
+        "[{:.6} {:.6} {:.6} 0.000000]",
+        v[0].clamp(0.0, 1.0),
+        v[1].clamp(0.0, 1.0),
+        v[2].clamp(0.0, 1.0)
+    )
+}
+
+/// Set one `"key"\t"value"` line in a decompiled vmat (the helper's KeyValues
+/// text form): replace it where it already exists, else add it at the end
+/// of the layer block. Everything else is left byte for byte.
+pub(crate) fn set_vmat_param(text: &str, key: &str, value: &str) -> String {
+    let nl = if text.contains("\r\n") { "\r\n" } else { "\n" };
+    let quoted_key = format!("\"{key}\"");
+    let mut lines: Vec<String> = text.split('\n').map(|l| l.trim_end_matches('\r').to_string()).collect();
+    let line = format!("\t{quoted_key}\t\"{value}\"");
+    if let Some(i) = lines.iter().position(|l| {
+        let t = l.trim_start();
+        t.starts_with(&quoted_key) && t[quoted_key.len()..].starts_with(|c: char| c == '\t' || c == ' ')
+    }) {
+        lines[i] = line;
+    } else {
+        // Before the last closing brace (the Layer0 block's end).
+        match lines.iter().rposition(|l| l.trim() == "}") {
+            Some(i) => lines.insert(i, line),
+            None => lines.push(line),
+        }
+    }
+    lines.join(nl)
+}
+
+/// Write a MaterialLook into a decompiled vmat's text.
+pub(crate) fn apply_material_look(text: &str, look: &MaterialLook) -> String {
+    let mut out = text.to_string();
+    if let Some(t) = look.tint {
+        out = set_vmat_param(&out, "g_vColorTint1", &vmat_vec3(t));
+    }
+    if let Some(g) = &look.glow {
+        out = set_vmat_param(&out, "F_SELF_ILLUM", "1");
+        out = set_vmat_param(&out, "g_flSelfIllumScale1", &format!("{:.3}", g.scale.clamp(0.0, 10.0)));
+        out = set_vmat_param(&out, "g_vSelfIllumTint1", &vmat_vec3(g.tint));
+        if g.whole_material {
+            out = set_vmat_param(&out, "TextureSelfIllumMask1", "[1.000000 1.000000 1.000000 0.000000]");
+        }
+    }
+    if let Some(o) = &look.outline {
+        out = set_vmat_param(&out, "F_SOLID_COLOR_OUTLINE", "1");
+        out = set_vmat_param(&out, "g_vSolidOutlineTint", &vmat_vec3(o.color));
+        if let Some(th) = o.thickness {
+            out = set_vmat_param(&out, "F_OVERRIDE_NPR_OUTLINE", "1");
+            out = set_vmat_param(&out, "g_flOverrideNprOutlineThickness", &format!("{:.3}", th.clamp(0.0, 2.0)));
+        }
+    }
+    out
 }
 
 impl HeroTexCompile {
@@ -2259,17 +2369,30 @@ fn compile_hero_textures(
                 continue 'overrides;
             }
             report.ok_step(format!("hero texture: {}", ov.label), format!("hue {:+.0}", ov.hue));
+        } else if ov.look.as_ref().map_or(false, |l| !l.is_empty()) {
+            report.ok_step(format!("hero texture: {}", ov.label), "vanilla art, material look only");
         } else {
             report.soft_fail(
                 format!("hero texture: {}", ov.label),
-                "no art and no hue change - nothing to apply",
+                "no art, no hue change and no material look - nothing to apply",
             );
             continue 'overrides;
         }
 
-        // resourcecompiler must only see source params.
+        // Material look (tint / glow / outline): parameters written into the
+        // decompiled text, everything else untouched. resourcecompiler must
+        // only see source params, so the compiled-textures block goes too.
         if let Ok(t) = std::fs::read_to_string(&vmat_abs) {
-            let _ = std::fs::write(&vmat_abs, strip_compiled_textures(&t));
+            let mut out = strip_compiled_textures(&t);
+            if let Some(look) = ov.look.as_ref().filter(|l| !l.is_empty()) {
+                out = apply_material_look(&out, look);
+                let mut what: Vec<&str> = Vec::new();
+                if look.tint.is_some() { what.push("tint"); }
+                if look.glow.is_some() { what.push("glow"); }
+                if look.outline.is_some() { what.push("outline"); }
+                report.ok_step(format!("material look: {}", ov.label), what.join(" + "));
+            }
+            let _ = std::fs::write(&vmat_abs, out);
         }
         if cfg.skip_compile {
             continue;
@@ -7111,6 +7234,48 @@ mod tests {
         );
     }
 
+    /// The Material panel's writer: replaces an existing `"key"\t"value"`
+    /// line in place, adds a missing one before the layer's closing brace,
+    /// and leaves every other byte alone (the helper's text form, tabs and
+    /// all - this is the shape the astro_barrel material decompiles to).
+    #[test]
+    fn apply_material_look_sets_and_replaces_params() {
+        let text = "\"Layer0\"\n{\n\t\"shader\"\t\"pbr.vfx\"\n\t\"F_USE_NPR_LIGHTING\"\t\"1\"\n\t\"g_vColorTint1\"\t\"[1.000000 1.000000 1.000000 0.000000]\"\n\t\"TextureColor1\"\t\"models/x/materials/x_color.png\"\n}\n";
+        let look = MaterialLook {
+            tint: Some([1.0, 0.25, 0.0]),
+            glow: Some(GlowLook { scale: 5.0, tint: [1.0, 0.0, 0.0], whole_material: true }),
+            outline: Some(OutlineLook { color: [0.0, 1.0, 0.0], thickness: Some(0.6) }),
+        };
+        let out = apply_material_look(text, &look);
+        // Replaced in place (still one tint line, at its old spot).
+        assert_eq!(out.matches("g_vColorTint1").count(), 1);
+        assert!(out.contains("\t\"g_vColorTint1\"\t\"[1.000000 0.250000 0.000000 0.000000]\""));
+        assert!(out.find("g_vColorTint1").unwrap() < out.find("TextureColor1").unwrap());
+        // Added before the closing brace, switches as plain "1".
+        for needle in [
+            "\t\"F_SELF_ILLUM\"\t\"1\"",
+            "\t\"g_flSelfIllumScale1\"\t\"5.000\"",
+            "\t\"g_vSelfIllumTint1\"\t\"[1.000000 0.000000 0.000000 0.000000]\"",
+            "\t\"TextureSelfIllumMask1\"\t\"[1.000000 1.000000 1.000000 0.000000]\"",
+            "\t\"F_SOLID_COLOR_OUTLINE\"\t\"1\"",
+            "\t\"g_vSolidOutlineTint\"\t\"[0.000000 1.000000 0.000000 0.000000]\"",
+            "\t\"F_OVERRIDE_NPR_OUTLINE\"\t\"1\"",
+            "\t\"g_flOverrideNprOutlineThickness\"\t\"0.600\"",
+        ] {
+            assert!(out.contains(needle), "missing {needle}\n{out}");
+        }
+        assert!(out.trim_end().ends_with('}'));
+        // Untouched lines survive byte for byte.
+        assert!(out.contains("\t\"F_USE_NPR_LIGHTING\"\t\"1\"\n"));
+        assert!(out.contains("\t\"TextureColor1\"\t\"models/x/materials/x_color.png\"\n"));
+        // An empty look changes nothing.
+        assert_eq!(apply_material_look(text, &MaterialLook::default()), text);
+        // CRLF input keeps CRLF.
+        let crlf = text.replace('\n', "\r\n");
+        let out2 = set_vmat_param(&crlf, "g_flSelfIllumScale1", "2.000");
+        assert!(out2.contains("\r\n\t\"g_flSelfIllumScale1\"\t\"2.000\"\r\n}"));
+    }
+
     #[test]
     fn strip_compiled_textures_removes_block_only() {
         let text = "\"Layer0\"\n{\n\t\"TextureColor\"\t\"materials/x.png\"\n\t\"Compiled Textures\"\n\t{\n\t\t\"g_tColor\"\t\"materials/x_psd_1234.vtex\"\n\t}\n}\n";
@@ -7298,6 +7463,13 @@ mod tests {
                 label: "Abrams - Upper Body (e2e)".into(),
                 source_image: None,
                 hue: 120.0,
+                // Material look on top: proves the CSDK accepts the written
+                // pbr.vfx parameters (switches + vectors + floats).
+                look: Some(MaterialLook {
+                    tint: Some([1.0, 0.6, 0.2]),
+                    glow: Some(GlowLook { scale: 4.0, tint: [1.0, 0.2, 0.2], whole_material: true }),
+                    outline: Some(OutlineLook { color: [0.0, 0.9, 0.3], thickness: Some(0.5) }),
+                }),
                 current_hash: Some("h1".into()),
                 last_compiled_hash: None,
             }],
@@ -7329,6 +7501,36 @@ mod tests {
         assert!(!src.contains(".tga\""), "unresolved tga ref survived:\n{src}");
         let vpk = out.join("mine").join("pak01_dir.vpk");
         assert!(vpk.exists(), "vpk not produced");
+
+        // The material look must survive compilation as real parameters. The
+        // compiled KV3 block is compressed (names only show as fragments in
+        // the bytes), so decompile OUR pak's material back to text with the
+        // helper and check every written parameter by name and value.
+        let decomp = out.join("decompiled");
+        crate::vpk::material_from_vpk_with_shaders(
+            cfg.vpk_helper_path.as_deref().unwrap(),
+            &vpk.to_string_lossy(),
+            "models/heroes_wip/abrams/materials/abrams_upper_body.vmat_c",
+            &decomp.to_string_lossy(),
+            None,
+        )
+        .expect("decompile our compiled material");
+        let round = std::fs::read_to_string(
+            decomp.join("models/heroes_wip/abrams/materials/abrams_upper_body.vmat"),
+        )
+        .unwrap();
+        for needle in [
+            "\"F_SELF_ILLUM\"\t\"1\"",
+            "\"g_flSelfIllumScale1\"\t\"4\"",
+            "\"g_vSelfIllumTint1\"\t\"[1.000000 0.200000 0.200000",
+            "\"g_vColorTint1\"\t\"[1.000000 0.600000 0.200000",
+            "\"F_SOLID_COLOR_OUTLINE\"\t\"1\"",
+            "\"g_vSolidOutlineTint\"\t\"[0.000000 0.900000 0.300000",
+            "\"F_OVERRIDE_NPR_OUTLINE\"\t\"1\"",
+            "\"g_flOverrideNprOutlineThickness\"\t\"0.5\"",
+        ] {
+            assert!(round.contains(needle), "compiled material lost {needle}:\n{round}");
+        }
 
         // Second run with matching hashes should skip (up-to-date) but still
         // stage the previously produced files.
@@ -7410,6 +7612,7 @@ mod tests {
                     label: format!("Ivy - {m} (e2e)"),
                     source_image: None,
                     hue: 120.0,
+                    look: None,
                     current_hash: Some("h1".into()),
                     last_compiled_hash: None,
                 })

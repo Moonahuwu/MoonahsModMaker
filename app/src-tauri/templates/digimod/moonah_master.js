@@ -516,20 +516,282 @@ function panelClassList(panel) {
 // ==========================================================================
 // INIT
 // ==========================================================================
+// ==========================================================================
+// SETTINGS STORE — in-game edits survive restarts.
+// Panorama has no persistent storage, so a hidden CitadelHTMLPanel (the
+// game's embedded Chromium - the type its news popup uses) loads a tiny
+// bridge page: requests travel in the URL hash, replies come back as the
+// page title (HTMLTitle event), and the page keeps the JSON in its own
+// localStorage on this PC. The page has no network code (default-src 'none')
+// and sends nothing anywhere. First choice is the copy shipped INSIDE this
+// pak; if the game's browser will not open it, the identical copy on
+// Moonah's GitHub Pages is used.
+// Conflict rule: the most recent edit wins. A saved in-game value is applied
+// only while the compiled default it overrode is unchanged; a value re-edited
+// in Moonahs Mod Maker (and recompiled) drops the stale in-game override.
+// ==========================================================================
+var BRIDGE_URLS = [
+    "file://{resources}/moonah/moonah_bridge.html",
+    "https://moonahuwu.github.io/MoonahsModMaker/bridge/moonah_bridge.html"
+];
+var STORE_TIMEOUT = 5.0; // seconds per URL before trying the next
+var STORE_CFG_KEYS = ["IS_ENABLED", "RNG_INTERVAL", "SCARE_CHANCE", "DEATH_CHANCE", "MISS_CHANCE", "ABILITY_DEBUG"];
+var STORE_ENTRY_KEYS = ["under", "grace", "x", "y", "size"];
+
+function topRoot() {
+    var p = $.GetContextPanel();
+    for (var up = 0; up < 64 && p && p.GetParent && p.GetParent(); up++) p = p.GetParent();
+    return p;
+}
+function sameVal(a, b) {
+    if (typeof a === "number" && typeof b === "number") return Math.abs(a - b) < 1e-6;
+    return a === b;
+}
+
+var Store = {
+    panel: null, ready: false, loaded: false, settled: false, url: null,
+    urlIdx: 0, attempt: 0, seq: 0, dirty: false, saveHandle: null, lastSaved: "",
+    defaults: null,
+    key: function () {
+        return "moonah_ui:" + String(CONFIG.TITLE || "MoonahMasterUI").replace(/[^A-Za-z0-9_.-]/g, "_").substring(0, 60);
+    },
+    entryKey: function (list, e) { return list + ":" + e.name; },
+    // Every tunable the in-game menu can change, as {cfg, entries}.
+    snapshot: function () {
+        var d = { cfg: {}, entries: {} };
+        var i, k;
+        for (i = 0; i < STORE_CFG_KEYS.length; i++) d.cfg[STORE_CFG_KEYS[i]] = CONFIG[STORE_CFG_KEYS[i]];
+        var lists = ["SCARES", "DEATHS", "MISSES"];
+        for (var l = 0; l < lists.length; l++) {
+            var arr = LIBRARY[lists[l]] || [];
+            for (i = 0; i < arr.length; i++) {
+                var vals = {};
+                for (k = 0; k < STORE_ENTRY_KEYS.length; k++) vals[STORE_ENTRY_KEYS[k]] = arr[i][STORE_ENTRY_KEYS[k]];
+                d.entries[this.entryKey(lists[l], arr[i])] = vals;
+            }
+        }
+        return d;
+    },
+    init: function () {
+        this.defaults = this.snapshot();
+        if (CONFIG.STORE === false) { this.settle("disabled"); return; }
+        var parent = $.GetContextPanel() || topRoot();
+        try {
+            var old = parent.FindChildTraverse("MoonahStoreBridge");
+            if (old) old.DeleteAsync(0);
+            var panel = $.CreatePanel("CitadelHTMLPanel", parent, "MoonahStoreBridge");
+            panel.style.width = "2px";
+            panel.style.height = "2px";
+            panel.style.opacity = "0.01";
+            panel.style.horizontalAlign = "left";
+            panel.style.verticalAlign = "top";
+            panel.hittest = false;
+            try { panel.acceptsfocus = false; } catch (e2) {}
+            this.panel = panel;
+            var self = this;
+            $.RegisterEventHandler("HTMLTitle", panel, function (a, b) { self.onTitle(typeof a === "string" ? a : b); });
+        } catch (e) {
+            $.Msg("[MoonahUI] store: no browser panel (" + e + ") - settings live until the game closes");
+            this.settle("unavailable");
+            return;
+        }
+        this.connect();
+    },
+    connect: function () {
+        var self = this;
+        if (self.ready) return;
+        if (self.urlIdx >= BRIDGE_URLS.length) { self.settle("no bridge page answered"); return; }
+        var url = BRIDGE_URLS[self.urlIdx];
+        var att = ++self.attempt;
+        try { self.panel.SetURL(url); } catch (e) {
+            $.Msg("[MoonahUI] store: cannot open " + url + " (" + e + ")");
+            self.urlIdx++;
+            self.connect();
+            return;
+        }
+        $.Msg("[MoonahUI] store: opening " + url);
+        $.Schedule(STORE_TIMEOUT, function () {
+            if (!self.ready && self.attempt === att) {
+                $.Msg("[MoonahUI] store: no answer from " + url + " in " + STORE_TIMEOUT + "s");
+                self.urlIdx++;
+                self.connect();
+            }
+        });
+    },
+    send: function (msg) {
+        if (!this.panel || !panelAlive(this.panel) || !this.url) return false;
+        msg.id = String(++this.seq);
+        msg.key = this.key();
+        try { this.panel.SetURL(this.url + "#" + encodeURIComponent(JSON.stringify(msg))); return true; } catch (e) { return false; }
+    },
+    onTitle: function (title) {
+        if (typeof title !== "string" || title.indexOf("MOONAH:") !== 0) return;
+        if (title.indexOf("MOONAH:READY") === 0) {
+            if (!this.ready) {
+                this.ready = true;
+                this.url = BRIDGE_URLS[this.urlIdx];
+                $.Msg("[MoonahUI] store: connected via " + this.url);
+                this.send({ op: "load" });
+            }
+            return;
+        }
+        if (title.indexOf("MOONAH:ERROR") === 0) {
+            $.Msg("[MoonahUI] store: " + title + " - settings live until the game closes");
+            this.settle("storage blocked");
+            return;
+        }
+        var m = /^MOONAH:RES:(\d+):([\s\S]*)$/.exec(title);
+        if (!m) return;
+        var res = null;
+        try { res = JSON.parse(m[2]); } catch (e) { return; }
+        if (res && res.op === "load") {
+            this.applyLoaded(res.data);
+            this.loaded = true;
+            this.settle("loaded");
+            if (this.dirty) this.save();
+        }
+    },
+    settle: function (why) {
+        if (this.settled) return;
+        this.settled = true;
+        if (why !== "loaded") $.Msg("[MoonahUI] store: " + why + " - the menu opens on the compiled defaults");
+    },
+    applyLoaded: function (data) {
+        if (!data || typeof data !== "object") {
+            $.Msg("[MoonahUI] store: no saved settings yet, using the compiled defaults");
+            return;
+        }
+        var applied = 0, dropped = 0, k, f;
+        var cfg = data.cfg || {};
+        for (k in cfg) {
+            if (STORE_CFG_KEYS.indexOf(k) < 0 || !cfg[k] || typeof cfg[k] !== "object") continue;
+            if (sameVal(cfg[k].base, this.defaults.cfg[k])) { CONFIG[k] = cfg[k].v; applied++; } else dropped++;
+        }
+        var entries = data.entries || {};
+        for (k in entries) {
+            var e = this.findEntry(k);
+            var saved = entries[k];
+            var base = this.defaults.entries[k];
+            if (!e || !base || !saved || typeof saved !== "object") { dropped++; continue; }
+            for (f in saved) {
+                if (STORE_ENTRY_KEYS.indexOf(f) < 0 || !saved[f] || typeof saved[f] !== "object") continue;
+                if (sameVal(saved[f].base, base[f])) { e[f] = saved[f].v; applied++; } else dropped++;
+            }
+        }
+        $.Msg("[MoonahUI] store: " + applied + " saved setting(s) applied" + (dropped ? ", " + dropped + " dropped (changed in Moonahs Mod Maker since)" : ""));
+        if (applied) {
+            if (_timerHandle) $.CancelScheduled(_timerHandle);
+            RunRngLoop();
+        }
+    },
+    findEntry: function (key) {
+        var sep = key.indexOf(":");
+        if (sep < 0) return null;
+        var arr = LIBRARY[key.substring(0, sep)];
+        var name = key.substring(sep + 1);
+        if (!arr) return null;
+        for (var i = 0; i < arr.length; i++) if (arr[i].name === name) return arr[i];
+        return null;
+    },
+    // Only values that differ from the compiled defaults are stored, each
+    // with the default it overrides (the conflict rule above).
+    collect: function () {
+        var now = this.snapshot(), out = { cfg: {}, entries: {} }, k, f;
+        for (k in now.cfg) if (!sameVal(now.cfg[k], this.defaults.cfg[k])) out.cfg[k] = { v: now.cfg[k], base: this.defaults.cfg[k] };
+        for (k in now.entries) {
+            var base = this.defaults.entries[k] || {};
+            for (f in now.entries[k]) {
+                if (sameVal(now.entries[k][f], base[f])) continue;
+                if (!out.entries[k]) out.entries[k] = {};
+                out.entries[k][f] = { v: now.entries[k][f], base: base[f] };
+            }
+        }
+        return out;
+    },
+    save: function () {
+        var self = this;
+        self.dirty = true;
+        if (self.saveHandle) $.CancelScheduled(self.saveHandle);
+        self.saveHandle = $.Schedule(0.5, function () {
+            self.saveHandle = null;
+            if (!self.loaded) return; // flushed by onTitle once the load answers
+            var data = self.collect();
+            var json = JSON.stringify(data);
+            if (json === self.lastSaved) { self.dirty = false; return; }
+            if (self.send({ op: "save", data: data })) { self.lastSaved = json; self.dirty = false; }
+        });
+    }
+};
+
+// ==========================================================================
+// ESC-MENU BUTTON — a native-styled entry in the game's Esc menu, in the
+// same row and with the same classes as its Settings button, that opens
+// the mod menu. Re-ensured every second and on every Esc toggle: the menu
+// panel is rebuilt by the game and our button goes with it.
+// ==========================================================================
+var MENU_BTN_ID = "MoonahMenuBtn";
+var _menuBtnHandle = null;
+function ensureMenuButton() {
+    try {
+        var root = topRoot();
+        if (!root) return;
+        var esc = root.FindChildTraverse("EscapeMenu");
+        if (!esc) return;
+        if (esc.FindChildTraverse(MENU_BTN_ID)) return;
+        var settings = esc.FindChildTraverse("settings");
+        var row = settings ? settings.GetParent() : null;
+        if (!row) return;
+        var btn = $.CreatePanel("Button", row, MENU_BTN_ID);
+        btn.AddClass("nav_menu_item");
+        btn.AddClass("minor");
+        btn.style.marginLeft = "18px";
+        var lbl = $.CreatePanel("Label", btn, "");
+        lbl.AddClass("menuButtonLabel");
+        lbl.text = CONFIG.MENU_LABEL || "Mods";
+        btn.SetPanelEvent("onactivate", openModMenu);
+        btn.SetPanelEvent("onmouseover", function () { $.DispatchEvent("UIShowTextTooltip", btn, "Mod settings: " + (CONFIG.TITLE || "MoonahMasterUI")); });
+        btn.SetPanelEvent("onmouseout", function () { $.DispatchEvent("UIHideTextTooltip", btn); });
+        $.Msg("[MoonahUI] Esc menu: \"" + lbl.text + "\" button added next to Settings");
+    } catch (e) {
+        $.Msg("[MoonahUI] esc menu button error (recovering): " + e);
+    }
+}
+function openModMenu() {
+    try {
+        var gear = topRoot().FindChildTraverse("AnitaOverlayBtn");
+        if (gear) { $.DispatchEvent("Activated", gear, "mouse"); return; }
+    } catch (e) {}
+    $.DispatchEvent("ClientUI_FireOutput", JSON.stringify({ magic_word: "ANITA_TOGGLE" }));
+}
+function RunMenuButtonLoop() {
+    ensureMenuButton();
+    _menuBtnHandle = $.Schedule(1.0, RunMenuButtonLoop);
+}
+
 (function () {
     if (_timerHandle) $.CancelScheduled(_timerHandle);
     if (_deathPollHandle) $.CancelScheduled(_deathPollHandle);
     if (_abilityPollHandle) $.CancelScheduled(_abilityPollHandle);
     $.Msg("[MoonahUI] engine loaded — " + LIBRARY.SCARES.length + " scares, " + LIBRARY.DEATHS.length + " deaths, " + LIBRARY.MISSES.length + " ability misses");
+    if (_menuBtnHandle) $.CancelScheduled(_menuBtnHandle);
     _timerHandle = $.Schedule(5.0, RunRngLoop);
     _deathPollHandle = $.Schedule(5.0, RunDeathPoller);
     _abilityPollHandle = $.Schedule(5.0, RunAbilityPoller);
+    Store.init();
+    RunMenuButtonLoop();
+    $.RegisterForUnhandledEvent("CitadelToggleEscapeMenu", function () { ensureMenuButton(); });
 })();
 
 // ==========================================================================
 // ANITA-UI INTEGRATION
 // ==========================================================================
+// Every menu change goes through here; anything that is not a Test button
+// is persisted by the settings store (debounced).
 function anitaCallback(id, value) {
+    applySetting(id, value);
+    if (typeof id === "string" && id.indexOf("TEST_") !== 0) Store.save();
+}
+function applySetting(id, value) {
     if (id === "TEST_SCARE" && LIBRARY.SCARES.length > 0) {
         TriggerMedia(LIBRARY.SCARES[Math.floor(Math.random() * LIBRARY.SCARES.length)]);
         return;
@@ -585,61 +847,67 @@ function anitaCallback(id, value) {
 }
 
 (function () {
-    var menuConfig = {
-        title: CONFIG.TITLE || "MoonahMasterUI (Mod Maker)",
-        description: "Jumpscare & Death Manager - configured in Moonahs Mod Maker",
-        elements: [
-            { type: "toggle", label: "Enable Mod", id: "IS_ENABLED", defaultValue: CONFIG.IS_ENABLED },
-        ],
-    };
-    // Controls only for what this build actually ships: a jumpscare-only
-    // mod shows no death rows in the menu, and vice versa.
-    if (LIBRARY.SCARES.length > 0) {
-        menuConfig.elements.push({ type: "stepper", label: "RNG Interval", id: "RNG_INTERVAL", min: 5, max: 120, step: 1, defaultValue: CONFIG.RNG_INTERVAL });
-        menuConfig.elements.push({ type: "stepper", label: "Scare Chance %", id: "SCARE_CHANCE", min: 1, max: 100, step: 1, defaultValue: CONFIG.SCARE_CHANCE });
-        menuConfig.elements.push({ type: "button", label: "Test Random Scare", id: "TEST_SCARE" });
+    // Built when the menu registers (after the settings store has answered),
+    // so every stepper opens on the value that is actually live.
+    function buildMenuConfig() {
+        var menuConfig = {
+            title: CONFIG.TITLE || "MoonahMasterUI (Mod Maker)",
+            description: "Jumpscare & Death Manager - configured in Moonahs Mod Maker",
+            elements: [
+                { type: "toggle", label: "Enable Mod", id: "IS_ENABLED", defaultValue: CONFIG.IS_ENABLED },
+            ],
+        };
+        // Controls only for what this build actually ships: a jumpscare-only
+        // mod shows no death rows in the menu, and vice versa.
+        if (LIBRARY.SCARES.length > 0) {
+            menuConfig.elements.push({ type: "stepper", label: "RNG Interval", id: "RNG_INTERVAL", min: 5, max: 120, step: 1, defaultValue: CONFIG.RNG_INTERVAL });
+            menuConfig.elements.push({ type: "stepper", label: "Scare Chance %", id: "SCARE_CHANCE", min: 1, max: 100, step: 1, defaultValue: CONFIG.SCARE_CHANCE });
+            menuConfig.elements.push({ type: "button", label: "Test Random Scare", id: "TEST_SCARE" });
+        }
+        if (LIBRARY.DEATHS.length > 0) {
+            menuConfig.elements.push({ type: "stepper", label: "Death Chance %", id: "DEATH_CHANCE", min: 0, max: 100, step: 1, defaultValue: CONFIG.DEATH_CHANCE });
+            menuConfig.elements.push({ type: "button", label: "Test Random Death", id: "TEST_DEATH" });
+        }
+        if (LIBRARY.MISSES.length > 0) {
+            menuConfig.elements.push({ type: "stepper", label: "Ability Miss Chance %", id: "MISS_CHANCE", min: 0, max: 100, step: 1, defaultValue: CONFIG.MISS_CHANCE });
+            menuConfig.elements.push({ type: "toggle", label: "Ability debug log", id: "ABILITY_DEBUG", defaultValue: !!CONFIG.ABILITY_DEBUG });
+            menuConfig.elements.push({ type: "button", label: "Test Random Miss", id: "TEST_MISS" });
+        }
+        // Badge entries get live position/size steppers (HUD 1920x1080 space):
+        // press the entry's Test button, nudge, test again.
+        function badgeSteppers(listName, idx) {
+            var e = LIBRARY[listName][idx];
+            if (!e || e.preset !== "badge") return;
+            menuConfig.elements.push({ type: "stepper", label: "Badge X: " + e.name, id: "BADGE_X_" + listName + "_" + idx, min: 0, max: 1920, step: 10, defaultValue: Math.round(typeof e.x === "number" ? e.x : BADGE_DEFAULT.x) });
+            menuConfig.elements.push({ type: "stepper", label: "Badge Y: " + e.name, id: "BADGE_Y_" + listName + "_" + idx, min: 0, max: 1080, step: 10, defaultValue: Math.round(typeof e.y === "number" ? e.y : BADGE_DEFAULT.y) });
+            menuConfig.elements.push({ type: "stepper", label: "Badge size: " + e.name, id: "BADGE_SIZE_" + listName + "_" + idx, min: 20, max: 800, step: 10, defaultValue: Math.round(typeof e.size === "number" ? e.size : BADGE_DEFAULT.size) });
+        }
+        var i;
+        for (i = 0; i < LIBRARY.SCARES.length; i++) {
+            menuConfig.elements.push({ type: "button", label: "Test: " + LIBRARY.SCARES[i].name, id: "TEST_LIB_SCARES_" + i });
+            badgeSteppers("SCARES", i);
+        }
+        for (i = 0; i < LIBRARY.DEATHS.length; i++) {
+            menuConfig.elements.push({ type: "button", label: "Test: " + LIBRARY.DEATHS[i].name, id: "TEST_LIB_DEATHS_" + i });
+            badgeSteppers("DEATHS", i);
+        }
+        for (i = 0; i < LIBRARY.MISSES.length; i++) {
+            menuConfig.elements.push({ type: "button", label: "Test: " + LIBRARY.MISSES[i].name + (LIBRARY.MISSES[i].hit ? " (on hit)" : " (on miss)"), id: "TEST_LIB_MISSES_" + i });
+            badgeSteppers("MISSES", i);
+            // Live-tunable per entry: a window shorter than this many ms is a miss.
+            menuConfig.elements.push({ type: "stepper", label: "Miss window ms: " + LIBRARY.MISSES[i].name, id: "MISS_WINDOW_" + i, min: 50, max: 5000, step: 50, defaultValue: Math.round((LIBRARY.MISSES[i].under || 0.4) * 1000) });
+            menuConfig.elements.push({ type: "stepper", label: "Hit grace ms: " + LIBRARY.MISSES[i].name, id: "MISS_GRACE_" + i, min: 0, max: 5000, step: 50, defaultValue: Math.round((typeof LIBRARY.MISSES[i].grace === "number" ? LIBRARY.MISSES[i].grace : 0.6) * 1000) });
+        }
+        return menuConfig;
     }
-    if (LIBRARY.DEATHS.length > 0) {
-        menuConfig.elements.push({ type: "stepper", label: "Death Chance %", id: "DEATH_CHANCE", min: 0, max: 100, step: 1, defaultValue: CONFIG.DEATH_CHANCE });
-        menuConfig.elements.push({ type: "button", label: "Test Random Death", id: "TEST_DEATH" });
-    }
-    if (LIBRARY.MISSES.length > 0) {
-        menuConfig.elements.push({ type: "stepper", label: "Ability Miss Chance %", id: "MISS_CHANCE", min: 0, max: 100, step: 1, defaultValue: CONFIG.MISS_CHANCE });
-        menuConfig.elements.push({ type: "toggle", label: "Ability debug log", id: "ABILITY_DEBUG", defaultValue: !!CONFIG.ABILITY_DEBUG });
-        menuConfig.elements.push({ type: "button", label: "Test Random Miss", id: "TEST_MISS" });
-    }
-    // Badge entries get live position/size steppers (HUD 1920x1080 space):
-    // press the entry's Test button, nudge, test again.
-    function badgeSteppers(listName, idx) {
-        var e = LIBRARY[listName][idx];
-        if (!e || e.preset !== "badge") return;
-        menuConfig.elements.push({ type: "stepper", label: "Badge X: " + e.name, id: "BADGE_X_" + listName + "_" + idx, min: 0, max: 1920, step: 10, defaultValue: Math.round(typeof e.x === "number" ? e.x : BADGE_DEFAULT.x) });
-        menuConfig.elements.push({ type: "stepper", label: "Badge Y: " + e.name, id: "BADGE_Y_" + listName + "_" + idx, min: 0, max: 1080, step: 10, defaultValue: Math.round(typeof e.y === "number" ? e.y : BADGE_DEFAULT.y) });
-        menuConfig.elements.push({ type: "stepper", label: "Badge size: " + e.name, id: "BADGE_SIZE_" + listName + "_" + idx, min: 20, max: 800, step: 10, defaultValue: Math.round(typeof e.size === "number" ? e.size : BADGE_DEFAULT.size) });
-    }
-    var i;
-    for (i = 0; i < LIBRARY.SCARES.length; i++) {
-        menuConfig.elements.push({ type: "button", label: "Test: " + LIBRARY.SCARES[i].name, id: "TEST_LIB_SCARES_" + i });
-        badgeSteppers("SCARES", i);
-    }
-    for (i = 0; i < LIBRARY.DEATHS.length; i++) {
-        menuConfig.elements.push({ type: "button", label: "Test: " + LIBRARY.DEATHS[i].name, id: "TEST_LIB_DEATHS_" + i });
-        badgeSteppers("DEATHS", i);
-    }
-    for (i = 0; i < LIBRARY.MISSES.length; i++) {
-        menuConfig.elements.push({ type: "button", label: "Test: " + LIBRARY.MISSES[i].name + (LIBRARY.MISSES[i].hit ? " (on hit)" : " (on miss)"), id: "TEST_LIB_MISSES_" + i });
-        badgeSteppers("MISSES", i);
-        // Live-tunable per entry: a window shorter than this many ms is a miss.
-        menuConfig.elements.push({ type: "stepper", label: "Miss window ms: " + LIBRARY.MISSES[i].name, id: "MISS_WINDOW_" + i, min: 50, max: 5000, step: 50, defaultValue: Math.round((LIBRARY.MISSES[i].under || 0.4) * 1000) });
-        menuConfig.elements.push({ type: "stepper", label: "Hit grace ms: " + LIBRARY.MISSES[i].name, id: "MISS_GRACE_" + i, min: 0, max: 5000, step: 50, defaultValue: Math.round((typeof LIBRARY.MISSES[i].grace === "number" ? LIBRARY.MISSES[i].grace : 0.6) * 1000) });
-    }
+    var menuConfig = buildMenuConfig();
 
     $.RegisterForUnhandledEvent("ClientUI_FireOutput", function (payload) {
         try {
             var data = typeof payload === "string" ? JSON.parse(payload) : payload;
             if (data.magic_word === "ANITA_ALIVE") { _anitaConnect.done = false; _anitaConnect(); }
             if (data.magic_word === "ANITA_HANDSHAKE" && data.mod_title === menuConfig.title) {
-                if (!_anitaConnect.done) $.Msg("[MoonahUI] in-game mod menu ready: open ESC and click the gear (top right)");
+                if (!_anitaConnect.done) $.Msg("[MoonahUI] in-game mod menu ready: open ESC and click \"" + (CONFIG.MENU_LABEL || "Mods") + "\" next to Settings");
                 _anitaConnect.done = true;
             }
             if (data.magic_word === "ANITA_UPDATE" && data.mod_title === menuConfig.title) {
@@ -655,6 +923,10 @@ function anitaCallback(id, value) {
     });
     function _anitaConnect() {
         if (_anitaConnect.done) return;
+        // Saved settings first (bounded by the store's own timeouts), so the
+        // menu's steppers open on them instead of the compiled defaults.
+        if (!Store.settled) { $.Schedule(0.5, _anitaConnect); return; }
+        if (!_anitaConnect.refreshed) { menuConfig = buildMenuConfig(); _anitaConnect.refreshed = true; }
         _anitaConnect.tries = (_anitaConnect.tries || 0) + 1;
         if (_anitaConnect.tries > 30) { // anita core absent, stop retrying
             $.Msg("[MoonahUI] Anita UI core never answered - the in-game mod menu is unavailable (is another HUD mod's base_hud winning?)");

@@ -551,7 +551,25 @@ export interface HeroTextureOverride {
   sourceImage?: string | null;
   /** Hue rotation in degrees (-180..180, 0 = none). */
   hue: number;
+  /** Material parameters written into the recompiled material (tint, glow,
+   *  outline). Absent = the vanilla material's own values. */
+  look?: HeroMaterialLook | null;
   lastCompiledHash?: string | null;
+}
+
+/** The few `pbr.vfx` parameters the Material panel edits. Colours are 0..1
+ *  per channel as the artist picks them (gamma; the shader linearises). See
+ *  `data/materialParams.ts` for the shader's defaults and ranges. */
+export interface HeroMaterialLook {
+  /** `g_vColorTint1`, multiplied into the colour map (default 1 1 1). */
+  tint?: [number, number, number];
+  /** Self-illum glow (`F_SELF_ILLUM`): strength 0..10, colour, and whether
+   *  the whole material glows (mask forced white) or only the material's own
+   *  glow mask (eyes, runes), which needs the material to have one. */
+  glow?: { scale: number; tint: [number, number, number]; wholeMaterial: boolean };
+  /** Solid-colour outline (`F_SOLID_COLOR_OUTLINE`); thickness null = the
+   *  game's own (0.2). */
+  outline?: { color: [number, number, number]; thickness?: number | null };
 }
 
 /// Classification of one array entry relative to a side's project state.

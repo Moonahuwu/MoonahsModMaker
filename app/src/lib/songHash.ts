@@ -131,8 +131,10 @@ export function heroTexHash(o: {
   vmat: string;
   sourceImage?: string | null;
   hue: number;
+  look?: unknown;
 }): string {
-  return [o.vmat, o.sourceImage ?? "", o.hue].join("|");
+  // The look rides in as JSON: any tint / glow / outline change recompiles.
+  return [o.vmat, o.sourceImage ?? "", o.hue, o.look ? JSON.stringify(o.look) : ""].join("|");
 }
 
 export function modTexHash(o: {

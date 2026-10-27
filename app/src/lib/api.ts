@@ -1,7 +1,7 @@
 // Typed wrappers around the Tauri backend commands.
 import { invoke } from "@tauri-apps/api/core";
 import type { BiteMode, SongLayer, SoundFx } from "../types";
-import type { AudioInfo, DerivedPaths, EventView, Project } from "../types";
+import type { AudioInfo, DerivedPaths, EventView, HeroMaterialLook, Project } from "../types";
 
 export function probeAudio(
   path: string,
@@ -436,6 +436,8 @@ export interface HeroTexCompile {
   /** User art; null = vanilla art (hue-only recolor). */
   sourceImage?: string | null;
   hue: number;
+  /** Material parameters (tint / glow / outline); null = vanilla values. */
+  look?: HeroMaterialLook | null;
   currentHash: string;
   lastCompiledHash?: string | null;
 }
