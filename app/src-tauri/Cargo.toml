@@ -31,3 +31,9 @@ zip = "2"
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-global-shortcut = "2"
 
+
+# Process-tree control for long tool runs (the CS2 model compiler): a Job
+# Object kills every helper it started, and its CPU accounting tells a
+# working compiler from one waiting on a dialog nobody can see.
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_Security", "Win32_System_JobObjects", "Win32_System_Threading", "Win32_System_Diagnostics_ToolHelp"] }

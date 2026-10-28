@@ -2954,7 +2954,7 @@ fn build_inner(req: &ModelBuildReq, rep: &mut ModelBuildReport) -> Result<String
     // Heroes compile in CS2 (`game/bin`); the CSDK ships its compiler under
     // `bin_tools` (full installs also have `bin`).
     let compiler = match req.kind {
-        ModelKind::Hero => Some(root.join("game/bin/win64/resourcecompiler.exe"))
+        ModelKind::Hero => Some(cs2_compiler_path(&root))
             .filter(|p| p.exists())
             .ok_or_else(|| format!(
                 "CS2 Workshop Tools compiler not found under {} - install Counter-Strike 2 and check the Workshop Tools box in its Steam install options",
@@ -3080,6 +3080,18 @@ fn build_inner(req: &ModelBuildReq, rep: &mut ModelBuildReport) -> Result<String
     // 3. Compile, auto-stubbing missing materials (they live in Deadlock's
     //    pak, not CS2's content - stubs satisfy the compiler and leave no
     //    trace in the artifact, which records the real paths).
+    if req.kind == ModelKind::Hero {
+        for w in cs2_environment_warnings(&compiler) {
+            rep.note(w);
+        }
+    }
+    // Heartbeats go to the live feed only - the final report keeps the steps.
+    let feed = rep.feed.clone();
+    let mut heartbeat = |s: String| {
+        if let Some(f) = &feed {
+            let _ = f.send(s);
+        }
+    };
     let mut last_out = String::new();
     for round in 1..=4 {
         if round == 1 {
@@ -3091,7 +3103,7 @@ fn build_inner(req: &ModelBuildReq, rep: &mut ModelBuildReport) -> Result<String
         } else {
             rep.note(format!("compiling (round {round})…"));
         }
-        let out = run_model_compiler(&game_dir, &compiler, &vmdl_abs)?;
+        let out = run_model_compiler(&game_dir, &compiler, &vmdl_abs, &mut heartbeat)?;
         // Success summary reads "OK: 1 compiled, 0 failed" - or "WARNING: 1
         // compiled, 0 failed" when benign warnings fired (unresolved bare FBX
         // material names warn but compile fine).
@@ -3208,7 +3220,47 @@ fn tail(s: &str, n: usize) -> String {
     lines[lines.len().saturating_sub(n)..].join("\n")
 }
 
-fn run_model_compiler(game_dir: &Path, compiler: &Path, vmdl: &Path) -> Result<String, String> {
+/// How long the compiler may sit idle (no CPU use, no output) before the
+/// build calls it stuck. A compiler waiting on a prompt it cannot show - its
+/// window is hidden: Steam not running or signed in, a second Workshop Tools
+/// instance holding a lock - uses no CPU at all, while a working one never
+/// idles this long.
+const COMPILER_IDLE_LIMIT: std::time::Duration = std::time::Duration::from_secs(5 * 60);
+/// Hard cap for a compiler that stays busy without finishing. The longest
+/// legit build (the full baked-anim pass) runs 10-20 minutes.
+const COMPILER_HARD_LIMIT: std::time::Duration = std::time::Duration::from_secs(40 * 60);
+/// How often the build feed gets a "still compiling" line.
+const COMPILER_HEARTBEAT: std::time::Duration = std::time::Duration::from_secs(20);
+
+fn fmt_elapsed(d: std::time::Duration) -> String {
+    let s = d.as_secs();
+    if s >= 60 {
+        format!("{}m {:02}s", s / 60, s % 60)
+    } else {
+        format!("{s}s")
+    }
+}
+
+/// Run one resourcecompiler pass and return its whole output (stdout and
+/// stderr, line-interleaved) whatever the exit code - the stub loop parses
+/// failures. `progress` gets a heartbeat line every few seconds so a long
+/// build never reads as a frozen button.
+///
+/// Before this, the compiler ran behind a bare 40-minute timeout and the feed
+/// showed nothing until it exited, so a compiler stuck on a hidden prompt
+/// looked exactly like a slow one, and a kill on timeout left its helpers
+/// alive to block the next attempt (support report 2026-10-28: "stops on
+/// compiling via the Workshop Tools, tried many times"). Now the process tree
+/// lives in a Job Object: idle (no CPU, no output) for COMPILER_IDLE_LIMIT =
+/// stuck, the whole tree is ended on every exit path, and output collection
+/// is bounded so a helper holding the pipes cannot hang the build after the
+/// compiler itself finished.
+fn run_model_compiler(
+    game_dir: &Path,
+    compiler: &Path,
+    vmdl: &Path,
+    progress: &mut dyn FnMut(String),
+) -> Result<String, String> {
     let game = game_dir.to_string_lossy().into_owned();
     let input = vmdl.to_string_lossy().into_owned();
     let mut cmd = crate::procutil::quiet(compiler);
@@ -3216,56 +3268,196 @@ fn run_model_compiler(game_dir: &Path, compiler: &Path, vmdl: &Path) -> Result<S
         cmd.current_dir(dir);
     }
     cmd.args(["-i", &input, "-game", &game, "-f", "-danger_mode_ignore_schema_mismatches"]);
-    // Watchdog instead of a bare .output(): the compiler can wedge forever on
-    // a hidden dialog (Steam not running, another Workshop Tools instance) -
-    // to the user that's "the Build button is stuck". The longest LEGIT build
-    // (the full baked-anim pass) runs 10-20 min, so 40 is pure-hang territory.
-    use std::io::Read;
-    cmd.stdout(std::process::Stdio::piped()).stderr(std::process::Stdio::piped());
+    run_watched(
+        cmd,
+        WatchLimits { idle: COMPILER_IDLE_LIMIT, hard: COMPILER_HARD_LIMIT, heartbeat: COMPILER_HEARTBEAT },
+        progress,
+    )
+}
+
+/// Time limits for [`run_watched`] (tests use seconds, builds use minutes).
+#[derive(Clone, Copy)]
+struct WatchLimits {
+    idle: std::time::Duration,
+    hard: std::time::Duration,
+    heartbeat: std::time::Duration,
+}
+
+/// Run `cmd` with the stuck-compiler watchdog: see [`run_model_compiler`].
+fn run_watched(
+    mut cmd: std::process::Command,
+    limits: WatchLimits,
+    progress: &mut dyn FnMut(String),
+) -> Result<String, String> {
+    use std::io::BufRead;
+    use std::sync::{Arc, Mutex};
+    use std::time::{Duration, Instant};
+
+    cmd.stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped());
     let mut child = cmd.spawn().map_err(|e| format!("launch CS2 resourcecompiler: {e}"))?;
-    // Drain the pipes on threads - an unread full pipe would deadlock the child.
-    let mut so = child.stdout.take();
-    let mut se = child.stderr.take();
-    let h_out = std::thread::spawn(move || {
-        let mut b = Vec::new();
-        if let Some(s) = so.as_mut() {
-            let _ = s.read_to_end(&mut b);
+    let tree = crate::procutil::ProcTree::attach(&child);
+
+    // Both pipes drain on threads (an unread full pipe would deadlock the
+    // child) into one buffer, a whole line at a time.
+    let captured: Arc<Mutex<Vec<u8>>> = Arc::default();
+    let started = Instant::now();
+    let last_output: Arc<Mutex<(Instant, String)>> = Arc::new(Mutex::new((started, String::new())));
+    fn drain<R: std::io::Read + Send + 'static>(
+        stream: Option<R>,
+        captured: Arc<Mutex<Vec<u8>>>,
+        last: Arc<Mutex<(Instant, String)>>,
+    ) -> std::thread::JoinHandle<()> {
+        std::thread::spawn(move || {
+            let Some(stream) = stream else { return };
+            let mut r = std::io::BufReader::new(stream);
+            let mut line = Vec::new();
+            loop {
+                line.clear();
+                match r.read_until(b'\n', &mut line) {
+                    Ok(0) | Err(_) => break,
+                    Ok(_) => {
+                        if let Ok(mut c) = captured.lock() {
+                            c.extend_from_slice(&line);
+                        }
+                        let text = String::from_utf8_lossy(&line).trim().to_string();
+                        if !text.is_empty() {
+                            if let Ok(mut l) = last.lock() {
+                                *l = (Instant::now(), text);
+                            }
+                        }
+                    }
+                }
+            }
+        })
+    }
+    let h_out = drain(child.stdout.take(), captured.clone(), last_output.clone());
+    let h_err = drain(child.stderr.take(), captured.clone(), last_output.clone());
+
+    let last_line_hint = |line: &str| -> String {
+        if line.is_empty() {
+            " It printed nothing.".to_string()
+        } else {
+            format!(" Its last output: {}", line.chars().take(160).collect::<String>())
         }
-        b
-    });
-    let h_err = std::thread::spawn(move || {
-        let mut b = Vec::new();
-        if let Some(s) = se.as_mut() {
-            let _ = s.read_to_end(&mut b);
-        }
-        b
-    });
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(40 * 60);
+    };
+    let stop = |tree: &crate::procutil::ProcTree, child: &mut std::process::Child| {
+        tree.kill_all();
+        let _ = child.kill();
+        let _ = child.wait();
+    };
+
+    // Activity mark: when the tree last used CPU or printed something.
+    let mut mark_at = started;
+    let mut mark_cpu = tree.cpu_secs().unwrap_or(0.0);
+    let mut mark_out = started;
+    let mut next_beat = started + limits.heartbeat;
     loop {
         match child.try_wait() {
             Ok(Some(_)) => break,
-            Ok(None) => {
-                if std::time::Instant::now() >= deadline {
-                    let _ = child.kill();
-                    let _ = child.wait();
-                    return Err(
-                        "the CS2 resourcecompiler produced no result in 40 minutes - it is almost certainly stuck, not working. Make sure Steam is running, close any open CS2 / Workshop Tools windows, then Build again."
-                            .into(),
-                    );
-                }
-                std::thread::sleep(std::time::Duration::from_millis(500));
+            Ok(None) => {}
+            Err(e) => {
+                stop(&tree, &mut child);
+                return Err(format!("waiting for the compiler: {e}"));
             }
-            Err(e) => return Err(format!("waiting for the compiler: {e}")),
         }
+        let now = Instant::now();
+        let cpu = tree.cpu_secs();
+        let (out_at, out_line) = last_output.lock().map(|l| l.clone()).unwrap_or((started, String::new()));
+        // Without CPU accounting (no job) every tick counts as activity and
+        // only the hard cap applies.
+        let active = out_at > mark_out || cpu.map_or(true, |c| c - mark_cpu >= 0.5);
+        if active {
+            mark_at = now;
+            mark_cpu = cpu.unwrap_or(mark_cpu);
+            mark_out = out_at;
+        } else if now - mark_at >= limits.idle {
+            stop(&tree, &mut child);
+            return Err(format!(
+                "the CS2 compiler got stuck: it used no CPU and printed nothing for {} minutes, so it is waiting on something it cannot show. Usually that is Steam (start Steam and sign in) or an open CS2 / Workshop Tools window (close it). Then Build again.{}",
+                limits.idle.as_secs() / 60,
+                last_line_hint(&out_line)
+            ));
+        }
+        if now - started >= limits.hard {
+            stop(&tree, &mut child);
+            return Err(format!(
+                "the CS2 compiler produced no result in {} minutes - it is almost certainly stuck, not working. Make sure Steam is running, close any open CS2 / Workshop Tools windows, then Build again.{}",
+                limits.hard.as_secs() / 60,
+                last_line_hint(&out_line)
+            ));
+        }
+        if now >= next_beat {
+            next_beat += limits.heartbeat;
+            let idle = now - mark_at;
+            let mut s = format!("still compiling - {} elapsed", fmt_elapsed(now - started));
+            if cpu.is_some() {
+                if idle >= Duration::from_secs(60) {
+                    s.push_str(&format!(", no compiler activity for {}", fmt_elapsed(idle)));
+                } else {
+                    s.push_str(", compiler working");
+                }
+            }
+            if !out_line.is_empty() {
+                s.push_str(&format!(" - {}", out_line.chars().take(120).collect::<String>()));
+            }
+            progress(s);
+        }
+        std::thread::sleep(Duration::from_millis(500));
     }
-    let stdout = h_out.join().unwrap_or_default();
-    let stderr = h_err.join().unwrap_or_default();
-    // Full output regardless of exit code - the stub loop parses failures.
-    Ok(format!(
-        "{}{}",
-        String::from_utf8_lossy(&stdout),
-        String::from_utf8_lossy(&stderr)
-    ))
+
+    // The compiler exited. End any helper it left running (it could still
+    // hold our pipes open), then collect the output - bounded, so a helper
+    // the job could not reach cannot hang the build here.
+    tree.kill_all();
+    drop(tree);
+    let collect_by = Instant::now() + Duration::from_secs(10);
+    while !(h_out.is_finished() && h_err.is_finished()) && Instant::now() < collect_by {
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    let bytes = captured.lock().map(|c| c.clone()).unwrap_or_default();
+    Ok(String::from_utf8_lossy(&bytes).into_owned())
+}
+
+/// CS2 compilers already running from `compiler`'s exact file - in practice
+/// stuck ones left behind by an earlier build, which can block the next.
+pub fn leftover_compilers(compiler: &Path) -> Vec<u32> {
+    crate::procutil::processes_named("resourcecompiler.exe")
+        .into_iter()
+        .filter(|(_, p)| p.as_deref().is_some_and(|p| crate::procutil::same_file(p, compiler)))
+        .map(|(pid, _)| pid)
+        .collect()
+}
+
+/// The CS2 Workshop Tools compiler under a CS2 install root.
+pub fn cs2_compiler_path(cs2_root: &Path) -> std::path::PathBuf {
+    cs2_root.join("game/bin/win64/resourcecompiler.exe")
+}
+
+/// Things on this PC that make the CS2 compiler hang on a prompt it cannot
+/// show. Feed warnings only - none of them stops the build.
+fn cs2_environment_warnings(compiler: &Path) -> Vec<String> {
+    let mut out = Vec::new();
+    if !cfg!(windows) {
+        return out;
+    }
+    let left = leftover_compilers(compiler).len();
+    if left > 0 {
+        out.push(format!(
+            "WARNING: {left} CS2 compiler process(es) from an earlier build are still running and can block this one. If the build stalls, end resourcecompiler.exe in Task Manager and Build again."
+        ));
+    }
+    if crate::procutil::processes_named("steam.exe").is_empty() {
+        out.push(
+            "WARNING: Steam is not running - the CS2 compiler can wait for it forever. Start Steam and sign in if the build stalls."
+                .into(),
+        );
+    }
+    if !crate::procutil::processes_named("cs2.exe").is_empty() {
+        out.push("note: CS2 is open - if the build stalls, close CS2 and its Workshop Tools and Build again.".into());
+    }
+    out
 }
 
 fn copy_tree(src: &Path, dest: &Path) -> Result<(), String> {
@@ -3287,6 +3479,65 @@ fn copy_tree(src: &Path, dest: &Path) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(windows)]
+    fn quick_limits() -> WatchLimits {
+        WatchLimits {
+            idle: std::time::Duration::from_secs(4),
+            hard: std::time::Duration::from_secs(60),
+            heartbeat: std::time::Duration::from_secs(1),
+        }
+    }
+
+    /// A child that starts, then waits with no CPU and no output (what a
+    /// compiler blocked on a hidden prompt looks like) is called stuck at the
+    /// idle limit and ended - not waited on for the hard cap.
+    #[cfg(windows)]
+    #[test]
+    fn watched_run_calls_an_idle_child_stuck() {
+        let mut cmd = crate::procutil::quiet("powershell");
+        cmd.args(["-NoProfile", "-Command", "Start-Sleep -Seconds 50"]);
+        let t = std::time::Instant::now();
+        let mut beats = Vec::new();
+        let r = run_watched(cmd, quick_limits(), &mut |s| beats.push(s));
+        let took = t.elapsed();
+        let err = r.expect_err("an idle child must be reported stuck");
+        assert!(err.contains("got stuck"), "{err}");
+        assert!(took < std::time::Duration::from_secs(20), "took {took:?}");
+        assert!(beats.iter().any(|b| b.starts_with("still compiling")), "{beats:?}");
+    }
+
+    /// The child exits but leaves a helper holding our output pipes (the old
+    /// runner joined the readers with no bound and hung here). The helper is
+    /// ended with the job and the output still comes back.
+    #[cfg(windows)]
+    #[test]
+    fn watched_run_survives_a_helper_holding_the_pipes() {
+        let mut cmd = crate::procutil::quiet("cmd");
+        cmd.args(["/c", "start /b powershell -NoProfile -Command Start-Sleep -Seconds 50 & echo compiled-done"]);
+        let t = std::time::Instant::now();
+        let out = run_watched(cmd, quick_limits(), &mut |_| {}).expect("child exits normally");
+        assert!(out.contains("compiled-done"), "{out}");
+        assert!(t.elapsed() < std::time::Duration::from_secs(20), "took {:?}", t.elapsed());
+    }
+
+    /// Output that keeps arriving counts as activity even while CPU is low:
+    /// a slow printer is not stuck.
+    #[cfg(windows)]
+    #[test]
+    fn watched_run_keeps_a_printing_child_alive() {
+        let mut cmd = crate::procutil::quiet("powershell");
+        cmd.args(["-NoProfile", "-Command", "1..7 | ForEach-Object { Write-Output \"line $_\"; Start-Sleep -Seconds 1 }"]);
+        let out = run_watched(cmd, quick_limits(), &mut |_| {}).expect("a printing child is never stuck");
+        assert!(out.contains("line 7"), "{out}");
+    }
+
+    #[test]
+    fn fmt_elapsed_reads_like_a_clock() {
+        assert_eq!(fmt_elapsed(std::time::Duration::from_secs(7)), "7s");
+        assert_eq!(fmt_elapsed(std::time::Duration::from_secs(60)), "1m 00s");
+        assert_eq!(fmt_elapsed(std::time::Duration::from_secs(185)), "3m 05s");
+    }
 
     const MINI_VMDL: &str = r#"<!-- kv3 -->
 {

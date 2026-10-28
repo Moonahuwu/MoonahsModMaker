@@ -118,6 +118,8 @@ pub fn run() {
             commands::model_preflight,
             commands::model_outdated,
             commands::model_build,
+            commands::model_compiler_leftovers,
+            commands::end_model_compilers,
             commands::model_open_modeldoc,
             commands::prop_thumb,
             commands::save_prop_render,

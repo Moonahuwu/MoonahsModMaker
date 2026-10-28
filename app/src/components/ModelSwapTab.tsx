@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
-import { open as openDialog } from "@tauri-apps/plugin-dialog";
+import { ask, open as openDialog } from "@tauri-apps/plugin-dialog";
 import { openUrl, revealItemInDir } from "@tauri-apps/plugin-opener";
 import { appDataDir, join } from "@tauri-apps/api/path";
 import { convertFileSrc } from "@tauri-apps/api/core";
@@ -14,6 +14,8 @@ import {
   matchMaterialTextures,
   meshMaterials,
   modelBuild,
+  modelCompilerLeftovers,
+  endModelCompilers,
   modelAutorig,
   modelGltf,
   modelOpenModeldoc,
@@ -774,6 +776,30 @@ export function ModelSwapTab({
     if (useTextures && specs.length === 0) {
       push("error", "Assign a texture or game material to at least one material first");
       return;
+    }
+    // A stuck CS2 compiler left by an earlier build (waiting on a prompt its
+    // hidden window cannot show) blocks the next one: offer to end it first.
+    if (target.kind === "hero" && settings.cs2Root) {
+      try {
+        const left = await modelCompilerLeftovers(settings.cs2Root);
+        if (left.length > 0) {
+          const one = left.length === 1;
+          const end = await ask(
+            `${left.length} CS2 compiler process${one ? " is" : "es are"} already running, usually stuck from an earlier build. ${one ? "It" : "They"} can stop this build from ever finishing.
+
+End ${one ? "it" : "them"} first?`,
+            { title: "Model Replacement", kind: "warning", okLabel: "End and build", cancelLabel: "Build anyway" },
+          );
+          if (end) {
+            const still = await endModelCompilers(settings.cs2Root);
+            if (still > 0) {
+              push("error", `${still} compiler process(es) could not be ended - end resourcecompiler.exe in Task Manager`);
+            }
+          }
+        }
+      } catch {
+        // Best-effort check: never block a build on it.
+      }
     }
     setBuilding(true);
     setBuildSteps([]);

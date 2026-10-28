@@ -355,7 +355,23 @@ contains `{` braces).
   live hero's (rotation compared as matrices, so gimbal-equivalent angles
   match; cached per artifact+pak in `<artifact>.vmdl_c.eimcheck`): compile
   soft-fails "model outdated" per stale swap and the tab shows an "outdated -
-  rebuild" badge (cmd `model_outdated`). E2E `e2e_pivot_update_live`. E2E: ignored test
+  rebuild" badge (cmd `model_outdated`). E2E `e2e_pivot_update_live`.
+  **Compiler watchdog (2026-10-28 support case: "stops on compiling via the
+  Workshop Tools, tried many times"):** the CS2 compiler runs CREATE_NO_WINDOW,
+  so a prompt it raises (Steam not running/signed in, another Workshop Tools
+  instance) waits forever invisibly, and the old bare 40-min timeout killed only
+  the parent - helpers kept the pipes open (unbounded reader join) and blocked
+  retries. `run_watched` puts the tree in a Job Object (`procutil::ProcTree`,
+  windows-sys; KILL_ON_JOB_CLOSE), calls it stuck after `COMPILER_IDLE_LIMIT` (5
+  min) with no job CPU (`cpu_secs`, job accounting) AND no output, keeps the
+  40-min hard cap, feeds a heartbeat every 20 s (feed only, not report steps),
+  ends the whole tree on every exit path, and bounds output collection to 10 s.
+  Output arrives in bursts when piped (probe 2026-10-28: all lines at exit on
+  short builds), which is why idleness is judged by CPU, not output.
+  `cs2_environment_warnings` notes Steam not running / CS2 open / leftover
+  compilers; the tab asks to end leftovers before each hero build
+  (`model_compiler_leftovers` / `end_model_compilers`, matched by the exact
+  compiler image path). Tests `watched_run_*` drive real child processes. E2E: ignored test
   `e2e_model_build_via_cs2` + committed rigged-cube fixture
   (`testdata/eim_testcube.fbx`, generated headlessly by Blender).
 - `dynpaint.rs` — Animated paintings (Dynamic Paintings technique + registry by

@@ -997,6 +997,17 @@ export function modelPreflight(
 
 /** Generate the vmdl + compile + cache the vmdl_c artifact. Heroes compile
  *  via CS2 Workshop Tools, objects via the normal Deadlock compile tools. */
+/** CS2 compiler processes already running from this CS2 install - in
+ *  practice stuck ones an earlier model build left behind. */
+export function modelCompilerLeftovers(cs2Root: string): Promise<number[]> {
+  return invoke("model_compiler_leftovers", { cs2Root });
+}
+
+/** End those leftover CS2 compilers. Resolves to how many still run. */
+export function endModelCompilers(cs2Root: string): Promise<number> {
+  return invoke("end_model_compilers", { cs2Root });
+}
+
 export function modelBuild(req: {
   cs2Root: string;
   /** "hero" (CS2) or "prop" (CSDK). Omitted = hero, for older configs. */

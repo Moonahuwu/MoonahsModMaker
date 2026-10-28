@@ -2001,6 +2001,41 @@ pub async fn model_build(
         .map_err(|e| e.to_string())
 }
 
+/// CS2 compilers already running from this install - in practice stuck ones
+/// an earlier model build left behind, which block the next build. The tab
+/// asks before every hero build and offers to end them.
+#[tauri::command]
+pub async fn model_compiler_leftovers(cs2_root: String) -> Vec<u32> {
+    if cs2_root.trim().is_empty() {
+        return Vec::new();
+    }
+    tauri::async_runtime::spawn_blocking(move || {
+        crate::models::leftover_compilers(&crate::models::cs2_compiler_path(std::path::Path::new(&cs2_root)))
+    })
+    .await
+    .unwrap_or_default()
+}
+
+/// End the CS2 compilers `model_compiler_leftovers` reports (re-listed here,
+/// so only processes running this install's compiler are touched). Returns
+/// how many are still running afterwards.
+#[tauri::command]
+pub async fn end_model_compilers(cs2_root: String) -> usize {
+    if cs2_root.trim().is_empty() {
+        return 0;
+    }
+    tauri::async_runtime::spawn_blocking(move || {
+        let compiler = crate::models::cs2_compiler_path(std::path::Path::new(&cs2_root));
+        for pid in crate::models::leftover_compilers(&compiler) {
+            crate::procutil::terminate_pid(pid);
+        }
+        std::thread::sleep(std::time::Duration::from_millis(500));
+        crate::models::leftover_compilers(&compiler).len()
+    })
+    .await
+    .unwrap_or(0)
+}
+
 /// Export a game model as glTF. With no `dest_dir` it lands in an app-data
 /// cache and is reused (that's what the in-app 3D preview loads); with one,
 /// it exports into `<dest_dir>/<model stem>/` as a Blender starting point.
