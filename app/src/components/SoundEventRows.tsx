@@ -120,8 +120,9 @@ export function SoundEventRows({
       )}
       {error && (
         <p className="py-3 text-sm text-amber-300/90">
-          Couldn't read the game's sound events: {error}. Run Fix for new patch to pull the
-          game's sound data first.
+          Couldn't read the game's sound events: {error}. Pull the game's sound data first:
+          turn on Settings &gt; Experimental &gt; "Fix for new patch button", then run it from the
+          compile bar's options.
         </p>
       )}
       {!loading && !error && rows.length === 0 && (

@@ -394,6 +394,13 @@ export function SetupSection({
               accent="accent-amber-500"
             />
             <Toggle
+              checked={settings.experimentalPatchFix}
+              onChange={(v) => update({ experimentalPatchFix: v })}
+              title="Fix for new patch button"
+              desc="Show the one-click fix in the compile bar: after a game update it re-pulls the game's sound data, repairs tracks that drifted, finds new sound events and recompiles. Off, the button stays hidden - your compiles still pick up fresh game sound data by themselves."
+              accent="accent-amber-500"
+            />
+            <Toggle
               checked={settings.showExperimentalHeroes}
               onChange={(v) => update({ showExperimentalHeroes: v })}
               title="Show experimental heroes"

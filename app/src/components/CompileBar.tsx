@@ -157,6 +157,8 @@ export function CompileBar({
   // Game-update detection: pak01's identity vs. the stamp saved at the last
   // patch-fix. A mismatch surfaces the big "Fix for new patch" button; the
   // rest of the time it stays out of the way (a copy lives under Options).
+  // Both only show with Settings > Experimental > "Fix for new patch button"
+  // (off by default since 2026-11-27: too buggy to push on everyone).
   // First run just seeds the baseline - the wizard imported from this pak.
   const [patchDetected, setPatchDetected] = useState(false);
   const pakStampRef = useRef("");
@@ -1056,6 +1058,7 @@ export function CompileBar({
                 </label>
               )}
               <span className="truncate text-zinc-600">→ {settings.outputDir}</span>
+              {settings.experimentalPatchFix && (
               <button
                 onClick={() => void fixForNewPatch()}
                 disabled={busy || !settings.deadlockPak}
@@ -1064,6 +1067,7 @@ export function CompileBar({
               >
                 {fixing ? "Fixing…" : "⚙ Fix for new patch"}
               </button>
+              )}
             </div>
           </motion.div>
         )}
@@ -1136,7 +1140,7 @@ export function CompileBar({
           appears only when pak01 actually changed since the last fix (a copy
           always lives under Options for manual runs). */}
       <div className="flex flex-wrap items-center gap-3">
-        {(patchDetected || fixing) && (
+        {settings.experimentalPatchFix && (patchDetected || fixing) && (
           <motion.button
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}

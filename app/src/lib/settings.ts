@@ -72,6 +72,11 @@ export interface Settings {
   firstRunDone: boolean;
   /** Show disabled / in-development ("experimental") heroes in the Heroes grid. */
   showExperimentalHeroes: boolean;
+  /** Show the "Fix for new patch" buttons in the compile bar (the amber
+   *  one that appears after a game update + the copy under Options). Off by
+   *  default since 2026-11-27: the one-click fix was too buggy to push on
+   *  everyone. Compiles still refresh stale vanilla sound data on their own. */
+  experimentalPatchFix: boolean;
   /** Open the per-track "Compare to original" panel by default on each song. */
   compareByDefault: boolean;
   /** Experimental: reveal the VFX/particle recolor feature — the Effects tab and
@@ -242,6 +247,7 @@ export const DEFAULT_SETTINGS: Settings = {
   lastInstall: null,
   firstRunDone: false,
   showExperimentalHeroes: false,
+  experimentalPatchFix: false,
   compareByDefault: false,
   experimentalEffects: false,
   experimentalMaterialFx: false,

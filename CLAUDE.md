@@ -812,7 +812,9 @@ patch" (the compile bar's own stamp check).
 switches/creates/renames named mod configs; sticky `CompileBar` drives compile **and
 install** (Add-next-free vs Replace-slot-N, install-after-compile, patch-gameinfo, a
 one-shot "Compile, Install & Launch", plus "Fix for new patch" = refresh vanilla +
-rediscover events + recompile, and "Full merge" pack import). `FirstRunWizard` shows on
+rediscover events + recompile - hidden unless Settings > Experimental
+`experimentalPatchFix` since 2026-11-27 (too buggy to push on everyone; compiles
+still refresh stale vanilla events from the pak themselves) - and "Full merge" pack import). `FirstRunWizard` shows on
 first launch (`firstRunDone`) and runs one-click setup (autodetect → import live game
 music data). Waveform peaks are cached in-memory (`lib/peaksCache.ts`); `lib/songHash.ts`
 fingerprints a song to skip unchanged recompiles. `lib/dataCache.ts` session-caches all

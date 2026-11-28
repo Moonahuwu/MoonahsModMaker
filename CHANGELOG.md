@@ -4,6 +4,9 @@ All notable changes since 1.0.4. Download: https://gamebanana.com/tools/23422
 
 ## 1.5.5 (2026-10-20)
 
+### "Fix for new patch" moved to Settings
+- The one-click "Game updated - fix my mods" button no longer pops up in the compile bar after a game update; it was too unreliable to put in front of everyone. Turn it on under Settings > Experimental > "Fix for new patch button" to get it (and its copy under the compile bar's options) back. Your compiles still pick up fresh game sound data by themselves.
+
 ### Deadlock update 2026-11-27
 - Checked against the new game build (version 6880): every hero's cards, ability icons, sounds, voice lines and name logo; every curated sound slot and pin; hero textures, posters, icons, animated paintings, model attachments and the sound compile all still build. No new playable hero (Fortuna, Graf and Opera are in the files but disabled).
 - Particle Guide data regenerated: 95 new effects, 156 removed ones dropped.
