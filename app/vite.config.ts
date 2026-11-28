@@ -1,13 +1,19 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import sourceTagPlugin from "./dev/sourceTagPlugin.js";
 
 // @ts-expect-error process is a nodejs global
 const host = process.env.TAURI_DEV_HOST;
 
 // https://vite.dev/config/
-export default defineConfig(async () => ({
-  plugins: [react(), tailwindcss()],
+export default defineConfig(async ({ command }) => ({
+  plugins: [
+    // Dev server only: tag DOM elements with their source line for the
+    // Alt+click inspector (src/components/DevInspector.tsx).
+    react(command === "serve" ? { babel: { plugins: [sourceTagPlugin] } } : {}),
+    tailwindcss(),
+  ],
 
   // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`
   //
