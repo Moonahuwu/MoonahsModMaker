@@ -4,6 +4,12 @@ All notable changes since 1.0.4. Download: https://gamebanana.com/tools/23422
 
 ## 1.5.5 (2026-10-20)
 
+### Wall Art: up to date with the 2026-11-27 game, coloured graffiti, and fewer false "unused"
+- Re-mined from the current maps (game version 6880).
+- Graffiti and decals now show the colours the map actually draws them in. Most graffiti sheets are white in the texture and get their colour from each spot on the map, so the green tag by the base was only ever white in the app. Regions get coloured dots, and the region panel lists its in-game colours: click one to preview the art in it. The game multiplies your art by that colour too, so light art takes it on.
+- Art the maps show as part of a bigger placement (one tag on a composite sheet, one sign in a strip) is no longer marked unused, and those smaller regions can be clicked even where they sit inside a bigger one.
+- The illuminated signs come in blue, orange, purple, yellow and a tintable version that all share one sheet. A replacement now changes every colour version instead of only the first.
+
 ### New: ability-miss videos (Jumpscares tab)
 - A third trigger next to Jumpscares and Deaths: "Ability misses". The mod watches the HUD's ability progress bar (the one that shows the ability name while it runs, for example Holliday's Spirit Lasso) and plays a video when that bar ends well before it fills, which is what a wasted cast looks like. Deaths that cut a window short are ignored.
 - Each entry says which ability to watch (the bar's HUD class such as `ability_gravity_lasso`, or the name it displays, or empty for any ability) and optionally the hero (`hero_astro` for Holliday). Side banner or fullscreen, with a sound from the shared library, like the other entries.

@@ -27,8 +27,37 @@ for m in dl_midtown dl_hideout new_player_basics hero_testing; do
   ../vpk-helper/dist/vpk-helper.exe worldrects "<Deadlock>/game/citadel/maps/$m.vpk"     "<Deadlock>/game/citadel/pak01_dir.vpk" out/uv/${m}_rects.json     "materials/overlays/,models/hideout/materials/,materials/signage/" out/models/${m}_models.txt
 done
 # 2. curate into the manifest (+ review overlays: green = placed region, grey = unused old one)
-python curate_uv.py out/uv --overlays out/uv_overlays        # add --dry to preview only
+# 2. every material's textures, so sheets pick up their sibling materials
+../vpk-helper/dist/vpk-helper.exe matrefs "<Deadlock>/game/citadel/pak01_dir.vpk" out/matrefs.tsv
+# 3. curate into the manifest (+ review overlays: green = placed region, grey = unused old one)
+python curate_uv.py out/uv --matrefs out/matrefs.tsv --overlays out/uv_overlays   # add --dry to preview only
 ```
+
+What the 2026-11-27 regen (game 6880) added, after a report that coloured
+graffiti could not be found, that overlapping graffiti only half changed, and
+that "unused" art was on the map:
+
+- **Placements carry their colour.** Every overlay draw call has its own
+  `m_vTintColor`; the white graffiti sheets (`graffiti_tags_02..06`, the barrel
+  tag) are only ever seen tinted (orange, teal, grey...) and the game
+  multiplies the art by it. `worldrects` writes `tint` per rect, the curation
+  keeps each region's colours (`tints`, most placements first; all-white =
+  omitted) and the app shows them as dots + a multiply preview.
+  `vpk-helper worldprobe <map> <pak> <model substring>` prints every tint
+  source of a world mesh when a colour does not add up.
+- **Inside a placed area is not unused.** A region no quad samples on its own
+  can still be on the map because it lies inside a bigger placed rect (one
+  tag of a composite sheet). Those get `partOf: <placed id>` instead of
+  `unused` (273 regions on 11-27); the app draws bigger regions first so the
+  ones inside stay clickable.
+- **Sibling materials.** `--matrefs` adds every material that samples a
+  sheet's colour texture to the sheet. The illuminated signs ship one sheet
+  under posters_illum + blue/orange/purple/yellow/tintable variants, and with
+  only the first listed a replacement changed one colour and left the rest.
+- Checked and NOT needed: decal entities (Midtown has no info_overlay /
+  env_decal - every decal is baked mesh), extra world nodes (one node, n0),
+  the `maps/ui` + `maps/scenes` packages (only Ratking's hero prefab shows a
+  graffiti_tag_barrel, already placed on Midtown).
 
 Three things the 2026-10-04 regen learned the hard way (all handled by the
 recipe above - do not drop any of them):

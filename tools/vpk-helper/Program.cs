@@ -45,6 +45,7 @@ static int Dispatch(string[] args)
             "texturebatch" => TextureBatch(args),
             "heroes" => Heroes(args),
             "worldrects" => WorldRects(args),
+            "worldprobe" => WorldProbe(args),
             "matrefs" => MatRefs(args),
             "dmxsplit" => DmxSplit(args),
             "webpframes" => WebpFrames(args),
@@ -551,6 +552,105 @@ static int TextureBatch(string[] args)
 // <destDir>/<codename>.png in a single pass (one Package.Read). Prefers the
 // "_card_psd" art, falling back to _vertical/_sm/_mm. Prints "codename\tpath"
 // per hero. Variant tags (_critical/_gloat/hashed) are ignored.
+// worldprobe <mapVpk> <mainPak> <modelSubstring> [max]
+// Diagnostic: where does a world mesh's colour come from? For world-node
+// scene objects (plain + aggregate) whose model path contains the substring,
+// print the object's keys and tint, then for each of the model's draw calls:
+// material, draw-call keys + tint, the vertex layout and the first vertex
+// colours. Used to find how Midtown tints its white graffiti sheets.
+static int WorldProbe(string[] args)
+{
+    if (args.Length < 4) { Console.Error.WriteLine("usage: worldprobe <mapVpk> <mainPak> <modelSubstring> [max]"); return 2; }
+    var max = args.Length > 4 ? int.Parse(args[4]) : 6;
+    using var map = new Package(); map.Read(Path.GetFullPath(args[1]));
+    using var main = new Package(); main.Read(Path.GetFullPath(args[2]));
+    Resource LoadRes(string p)
+    {
+        p = p.Replace('\\', '/').TrimStart('/');
+        foreach (var pkg in new[] { map, main })
+        {
+            var e = pkg.FindEntry(p);
+            if (e == null) continue;
+            pkg.ReadEntry(e, out var b);
+            var r = new Resource { FileName = p }; r.Read(new MemoryStream(b)); return r;
+        }
+        return null;
+    }
+    string Floats(ValveKeyValue.KVObject o, string k)
+    {
+        try { var a = o.GetFloatArray(k); return a == null ? "-" : "[" + string.Join(" ", a.Select(x => x.ToString("0.###"))) + "]"; }
+        catch { return "?"; }
+    }
+    var worldEntry = map.Entries.Values.SelectMany(x => x).First(e => e.GetFullPath().Replace('\\', '/').EndsWith("/world.vwrld_c"));
+    using var worldRes = LoadRes(worldEntry.GetFullPath());
+    var world = (World)worldRes.DataBlock;
+    var shown = 0;
+    foreach (var nodeName in world.GetWorldNodeNames())
+    {
+        using var nodeRes = LoadRes(nodeName + ".vwnod_c");
+        var node = (WorldNode)nodeRes.DataBlock;
+        foreach (var (label, list) in new[] { ("scene", node.SceneObjects), ("aggregate", node.AggregateSceneObjects) })
+        {
+            if (list == null) continue;
+            foreach (var so in list)
+            {
+                var model = so.GetStringProperty("m_renderableModel", "");
+                if (!model.Contains(args[3], StringComparison.OrdinalIgnoreCase) || shown >= max) continue;
+                shown++;
+                Console.WriteLine($"== {label} object: {model}");
+                Console.WriteLine("   keys: " + string.Join(",", so.Keys));
+                Console.WriteLine("   m_vTintColor: " + Floats(so, "m_vTintColor"));
+                if (label == "aggregate")
+                {
+                    try
+                    {
+                        var frags = so.GetArray("m_fragments");
+                        Console.WriteLine($"   fragments: {frags?.Count}");
+                        foreach (var f in (frags ?? new List<ValveKeyValue.KVObject>()).Take(4))
+                            Console.WriteLine("     frag keys: " + string.Join(",", f.Keys) + "  tint " + Floats(f, "m_vTintColor"));
+                    }
+                    catch (Exception ex) { Console.WriteLine("   fragments: " + ex.Message); }
+                }
+                using var mres = LoadRes(model.EndsWith("_c") ? model : model + "_c");
+                if (mres?.DataBlock is not Model mdl) { Console.WriteLine("   (model not loaded)"); continue; }
+                var meshes = mdl.GetEmbeddedMeshes().Select(x => x.Mesh).ToList();
+                foreach (var (_, meshName, _) in mdl.GetReferenceMeshNamesAndLoD())
+                {
+                    var r = LoadRes(meshName + "_c"); if (r?.DataBlock is Mesh m2) meshes.Add(m2);
+                }
+                foreach (var mesh in meshes.Take(2))
+                {
+                    foreach (var mso in mesh.Data.GetArray("m_sceneObjects"))
+                    {
+                        foreach (var dc in mso.GetArray("m_drawCalls").Take(3))
+                        {
+                            Console.WriteLine("   draw: " + dc.GetStringProperty("m_material", "?"));
+                            Console.WriteLine("     keys: " + string.Join(",", dc.Keys));
+                            Console.WriteLine("     m_vTintColor: " + Floats(dc, "m_vTintColor"));
+                            var vbIndex = (int)dc.GetArray("m_vertexBuffers")[0].GetIntegerProperty("m_hBuffer", 0);
+                            var vb = mesh.VBIB.VertexBuffers[vbIndex];
+                            Console.WriteLine("     layout: " + string.Join(",", vb.InputLayoutFields.Select(f => $"{f.SemanticName}{f.SemanticIndex}:{f.Format}")));
+                            var col = vb.InputLayoutFields.FirstOrDefault(f => f.SemanticName == "COLOR");
+                            if (col.SemanticName == "COLOR")
+                            {
+                                try
+                                {
+                                    var cs = ValveResourceFormat.Blocks.VBIB.GetVector4AttributeArray(vb, col);
+                                    var baseV = (int)dc.GetIntegerProperty("m_nBaseVertex", 0);
+                                    Console.WriteLine("     colours: " + string.Join(" ", cs.Skip(baseV).Take(6).Select(c => $"({c.X:0.##},{c.Y:0.##},{c.Z:0.##},{c.W:0.##})")));
+                                }
+                                catch (Exception ex) { Console.WriteLine("     colours: " + ex.Message); }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Console.WriteLine($"{shown} object(s) shown");
+    return 0;
+}
+
 // worldrects <mapVpk> <mainPak> <out.json> [materialPrefixes]
 // Ground truth for the poster manifest: walk the compiled map's world nodes
 // (world geometry + baked static props) and its entity models, and for every
@@ -665,6 +765,10 @@ static int WorldRects(string[] args)
     // 2) Every mesh of every model: draw calls on matching materials -> UV islands.
     var rects = new Dictionary<string, Dictionary<string, (float u0, float v0, float u1, float v1, int quads, HashSet<string> models, float x0, float y0, float z0, float x1, float y1, float z1, bool hasPos)>>(StringComparer.OrdinalIgnoreCase);
     var meshesScanned = 0; var drawCallsHit = 0; var missingModels = 0;
+    // Per placement: the draw call's tint (m_vTintColor). Overlays carry the
+    // colour a mapper picked for that one decal there - Midtown's white
+    // graffiti sheets show up orange, teal, grey... only through this.
+    var tintOf = new Dictionary<string, Dictionary<string, float[]>>(StringComparer.OrdinalIgnoreCase);
 
     // Material groups ("skins") of the model being scanned: default-group
     // material -> the materials other groups put on the same triangles. A
@@ -790,6 +894,13 @@ static int WorldRects(string[] args)
                 }
                 if (islands.Count == 0) continue;
                 drawCallsHit++;
+                float[] dcTint = null;
+                try
+                {
+                    var t = dc.GetFloatArray("m_vTintColor");
+                    if (t != null && t.Length >= 3) dcTint = new[] { t[0], t[1], t[2] };
+                }
+                catch { dcTint = null; }
                 foreach (var target in targets)
                 {
                     if (!rects.TryGetValue(target, out var perMat)) { perMat = new(); rects[target] = perMat; }
@@ -803,6 +914,11 @@ static int WorldRects(string[] args)
                         var key = modelPath + "|" + perMat.Count;
                         perMat[key] = (isl.u0, isl.v0, isl.u1, isl.v1, 1, new HashSet<string> { modelPath },
                             hasPos ? bb.x0 : 0, hasPos ? bb.y0 : 0, hasPos ? bb.z0 : 0, hasPos ? bb.x1 : 0, hasPos ? bb.y1 : 0, hasPos ? bb.z1 : 0, hasPos);
+                        if (dcTint != null)
+                        {
+                            if (!tintOf.TryGetValue(target, out var tm)) { tm = new(); tintOf[target] = tm; }
+                            tm[key] = dcTint;
+                        }
                     }
                 }
             }
@@ -866,7 +982,8 @@ static int WorldRects(string[] args)
     {
         w.WritePropertyName(mat);
         w.WriteStartArray();
-        foreach (var r in perMat.Values.OrderBy(r => r.v0).ThenBy(r => r.u0))
+        tintOf.TryGetValue(mat, out var matTints);
+        foreach (var (rk, r) in perMat.OrderBy(kv => kv.Value.v0).ThenBy(kv => kv.Value.u0))
         {
             w.WriteStartObject();
             w.WriteNumber("u0", r.u0); w.WriteNumber("v0", r.v0); w.WriteNumber("u1", r.u1); w.WriteNumber("v1", r.v1);
@@ -876,6 +993,12 @@ static int WorldRects(string[] args)
             {
                 w.WritePropertyName("pos"); w.WriteStartArray();
                 foreach (var v in new[] { r.x0, r.y0, r.z0, r.x1, r.y1, r.z1 }) w.WriteNumberValue(Math.Round(v, 2));
+                w.WriteEndArray();
+            }
+            if (matTints != null && matTints.TryGetValue(rk, out var tint))
+            {
+                w.WritePropertyName("tint"); w.WriteStartArray();
+                foreach (var c in tint) w.WriteNumberValue(Math.Round(c, 3));
                 w.WriteEndArray();
             }
             w.WriteEndObject();

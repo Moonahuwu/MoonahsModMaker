@@ -1,19 +1,29 @@
 """Rebuild posterManifest.json regions from the maps' real UV rects.
 
-  python curate_uv.py <rects_dir> [--overlays <dir>] [--dry]
+  python curate_uv.py <rects_dir> [--matrefs <matrefs.tsv>] [--overlays <dir>] [--dry]
 
 rects_dir holds `<map>_rects.json` files from `vpk-helper worldrects`. For every
 sheet, the placed UV rects (fragments merged, partial placements folded into
 their full region) become the poster list; each keeps its old id when it
 overlaps an old region well enough (users' overrides reference sheet::id),
 otherwise it gets the next free item_NN. Old regions no map places anywhere are
-kept but flagged `unused: true` (the app hides them by default). alphaCoverage is
+kept but flagged `unused: true` (the app hides them by default) - unless they
+sit inside a placed area, which shows them in game too: those get
+`partOf: <placed id>` instead. Placed regions carry `tints`: the colours the
+maps draw them in (each overlay placement has its own draw-call tint; the
+white graffiti sheets are only ever seen coloured). alphaCoverage is
 recomputed from the sheet's trans mask.
+
+--matrefs (`vpk-helper matrefs <pak> out.tsv`): every material that samples a
+sheet's colour texture joins the sheet, so the compile rebuilds all of them
+and their placements count. The illuminated signs ship one sheet under
+posters_illum + blue/orange/purple/yellow/tintable variants; with only the
+first listed, a replacement changed one colour and left the rest vanilla.
 """
 import json, os, sys
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from uv_rects import load_maps, sheet_rects, MANIFEST, TEX_DIR
+from uv_rects import load_maps, sheet_rects, add_counts, MANIFEST, TEX_DIR
 
 # Sheets the maps use that the manifest never had (paintable = has a color png).
 EXTRA_SHEETS = [
@@ -87,6 +97,7 @@ def fold_partials(regions):
                 break
         if host:
             host['quads'] += a['quads']
+            host['tints'] = add_counts(host.get('tints', {}), a.get('tints', {}))
         else:
             keep.append(a)
     return keep
@@ -117,7 +128,8 @@ def union_bands(regions, edge_eps=3):
             if hit:
                 x0 = min(a['x'], hit['x']); y0 = min(a['y'], hit['y'])
                 x1 = max(a['x'] + a['w'], hit['x'] + hit['w']); y1 = max(a['y'] + a['h'], hit['y'] + hit['h'])
-                hit.update(x=x0, y=y0, w=x1 - x0, h=y1 - y0, quads=hit['quads'] + a['quads'])
+                hit.update(x=x0, y=y0, w=x1 - x0, h=y1 - y0, quads=hit['quads'] + a['quads'],
+                           tints=add_counts(hit.get('tints', {}), a.get('tints', {})))
                 changed = True
             else:
                 out.append(a)
@@ -134,6 +146,27 @@ def iou(a, b):
     return inter / (a['w'] * a['h'] + b['w'] * b['h'] - inter)
 
 
+def tint_list(counts):
+    """A region's in-game colours, most placements first. None when every
+    placement is plain white: nothing to tell the user then."""
+    if not counts:
+        return None
+    def near_white(h):
+        return all(int(h[i:i + 2], 16) >= 245 for i in (1, 3, 5))
+    if all(near_white(h) for h in counts):
+        return None
+    return [h for h, _ in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))][:8]
+
+
+def inside_share(inner, outer):
+    """Fraction of `inner`'s area that lies inside `outer`."""
+    ox = min(inner['x'] + inner['w'], outer['x'] + outer['w']) - max(inner['x'], outer['x'])
+    oy = min(inner['y'] + inner['h'], outer['y'] + outer['h']) - max(inner['y'], outer['y'])
+    if ox <= 0 or oy <= 0:
+        return 0.0
+    return ox * oy / float(inner['w'] * inner['h'])
+
+
 def alpha_coverage(trans_img, r):
     if trans_img is None:
         return 1.0
@@ -142,6 +175,31 @@ def alpha_coverage(trans_img, r):
     if len(px) == 0:
         return 1.0
     return round(sum(1 for v in px if v > 127) / len(px), 3)
+
+
+def sibling_materials(matrefs_path):
+    """vmat -> every other vmat that samples one of its colour textures."""
+    rows = []
+    for line in open(matrefs_path, encoding='utf-8'):
+        if '\t' not in line:
+            continue
+        vmat, texs = line.rstrip('\n').split('\t', 1)
+        colour = [t for t in texs.split(';') if t and not t.startswith('materials/default/')
+                  and not any(k in t for k in ('_vmat_g_', 'mask', 'normal', 'rough', 'trans'))]
+        rows.append((vmat, colour))
+    by_tex = {}
+    for vmat, colour in rows:
+        for t in colour:
+            by_tex.setdefault(t, set()).add(vmat)
+    out = {}
+    for vmat, colour in rows:
+        sib = set()
+        for t in colour:
+            sib |= by_tex.get(t, set())
+        sib.discard(vmat)
+        if sib:
+            out[vmat.lower()] = sorted(sib)
+    return out
 
 
 def main():
@@ -156,7 +214,18 @@ def main():
     for s in EXTRA_SHEETS:
         if s['id'] not in have:
             man['sheets'].append(s)
-    total_changed = 0; total_new = 0; total_unused = 0; total_kept = 0
+    if '--matrefs' in sys.argv:
+        sib = sibling_materials(sys.argv[sys.argv.index('--matrefs') + 1])
+        for s in man['sheets']:
+            mats = list(s['materials'])
+            for m in list(mats):
+                for other in sib.get(m.lower(), []):
+                    if other.lower() not in (x.lower() for x in mats):
+                        mats.append(other)
+            if len(mats) != len(s['materials']):
+                print(f"{s['id']}: + {', '.join(mats[len(s['materials']):])}")
+                s['materials'] = mats
+    total_changed = 0; total_new = 0; total_unused = 0; total_kept = 0; total_part = 0
     for s in man['sheets']:
         regions = fold_partials(union_bands(sheet_rects(uv, s)))
         # Trim slivers (cornice lines, window details sampled from the strip
@@ -191,19 +260,42 @@ def main():
                 p['alphaCoverage'] = alpha_coverage(trans_img, rect)
                 p['placements'] = r['quads']
                 p.pop('unused', None)
+                p.pop('partOf', None)
             else:
                 total_new += 1
                 p = {'id': f'item_{next_n:02d}', **rect,
                      'alphaCoverage': alpha_coverage(trans_img, rect), 'placements': r['quads']}
                 next_n += 1
+            tl = tint_list(r.get('tints'))
+            if tl:
+                p['tints'] = tl
+            else:
+                p.pop('tints', None)
             new_posters.append(p)
+        placed_now = list(new_posters)
         for j, o in enumerate(old):
             if j not in used_old:
                 p = dict(o)
-                p['unused'] = True
                 p.pop('placements', None)
+                p.pop('tints', None)
+                p.pop('partOf', None)
+                # A region no quad samples on its own can still be ON the map:
+                # it sits inside a bigger placed area (one tag of a composite
+                # sheet, one sign of a strip). Painting it changes what you see
+                # in game, so it is not "unused" (2026-11-27 report: "a lot of
+                # supposed unused artwork is currently being used").
+                host = max(placed_now, key=lambda h: inside_share(o, h), default=None)
+                if host is not None and inside_share(o, host) >= 0.5:
+                    p.pop('unused', None)
+                    p['partOf'] = host['id']
+                    p['placements'] = host.get('placements', 1)
+                    if host.get('tints'):
+                        p['tints'] = host['tints']
+                    total_part += 1
+                else:
+                    p['unused'] = True
+                    total_unused += 1
                 new_posters.append(p)
-                total_unused += 1
         new_posters.sort(key=lambda p: (p.get('unused', False), p['y'], p['x']))
         s['posters'] = new_posters
         print(f"{s['category']:10} {s['id']:38} regions={len(regions):3} (kept-id {len(match):3}, new {len(regions) - len(match):3})  unused-old {len(old) - len(used_old):3}")
@@ -226,7 +318,8 @@ def main():
                 im = im.resize((int(im.size[0] * sc), int(im.size[1] * sc)), Image.LANCZOS)
                 im.convert('RGB').save(os.path.join(overlays, f"{s['category']}__{s['id'].replace('/', '__')}.jpg"), quality=82)
     man['version'] = 2
-    print(f"\nTOTAL regions kept-as-is {total_kept}, rect-changed {total_changed}, new {total_new}, old-unused {total_unused}")
+    print(f"\nTOTAL regions kept-as-is {total_kept}, rect-changed {total_changed}, new {total_new}, "
+          f"inside-a-placed-area {total_part}, old-unused {total_unused}")
     if not dry:
         with open(MANIFEST, 'w', encoding='utf-8', newline='\n') as f:
             json.dump(man, f, indent=1)

@@ -23,22 +23,14 @@
      "placements": 1
     },
     {
-     "id": "item_07",
-     "x": 0,
-     "y": 881,
-     "w": 1024,
-     "h": 143,
-     "alphaCoverage": 0.0,
-     "placements": 1
-    },
-    {
      "id": "item_01",
      "x": 505,
      "y": 205,
      "w": 72,
      "h": 111,
      "alphaCoverage": 0.542,
-     "unused": true
+     "partOf": "item_06",
+     "placements": 1
     },
     {
      "id": "item_00",
@@ -47,7 +39,8 @@
      "w": 420,
      "h": 425,
      "alphaCoverage": 0.297,
-     "unused": true
+     "partOf": "item_06",
+     "placements": 1
     },
     {
      "id": "item_02",
@@ -56,7 +49,8 @@
      "w": 151,
      "h": 103,
      "alphaCoverage": 0.604,
-     "unused": true
+     "partOf": "item_06",
+     "placements": 1
     },
     {
      "id": "item_03",
@@ -65,7 +59,8 @@
      "w": 334,
      "h": 295,
      "alphaCoverage": 0.396,
-     "unused": true
+     "partOf": "item_06",
+     "placements": 1
     },
     {
      "id": "item_04",
@@ -74,7 +69,8 @@
      "w": 91,
      "h": 72,
      "alphaCoverage": 0.659,
-     "unused": true
+     "partOf": "item_06",
+     "placements": 1
     },
     {
      "id": "item_05",
@@ -83,7 +79,17 @@
      "w": 66,
      "h": 58,
      "alphaCoverage": 0.332,
-     "unused": true
+     "partOf": "item_06",
+     "placements": 1
+    },
+    {
+     "id": "item_07",
+     "x": 0,
+     "y": 881,
+     "w": 1024,
+     "h": 143,
+     "alphaCoverage": 0.0,
+     "placements": 1
     }
    ]
   },
@@ -106,7 +112,17 @@
      "w": 1024,
      "h": 764,
      "alphaCoverage": 0.101,
-     "placements": 138
+     "placements": 166
+    },
+    {
+     "id": "item_00",
+     "x": 496,
+     "y": 162,
+     "w": 32,
+     "h": 80,
+     "alphaCoverage": 0.45,
+     "partOf": "item_05",
+     "placements": 166
     },
     {
      "id": "item_07",
@@ -118,31 +134,14 @@
      "placements": 2
     },
     {
-     "id": "item_06",
-     "x": 0,
-     "y": 781,
-     "w": 1024,
-     "h": 243,
-     "alphaCoverage": 0.0,
-     "placements": 1
-    },
-    {
-     "id": "item_00",
-     "x": 496,
-     "y": 162,
-     "w": 32,
-     "h": 80,
-     "alphaCoverage": 0.45,
-     "unused": true
-    },
-    {
      "id": "item_01",
      "x": 11,
      "y": 360,
      "w": 323,
      "h": 285,
      "alphaCoverage": 0.345,
-     "unused": true
+     "partOf": "item_05",
+     "placements": 166
     },
     {
      "id": "item_02",
@@ -151,7 +150,8 @@
      "w": 160,
      "h": 100,
      "alphaCoverage": 0.38,
-     "unused": true
+     "partOf": "item_05",
+     "placements": 166
     },
     {
      "id": "item_03",
@@ -160,7 +160,8 @@
      "w": 349,
      "h": 228,
      "alphaCoverage": 0.401,
-     "unused": true
+     "partOf": "item_05",
+     "placements": 166
     },
     {
      "id": "item_04",
@@ -169,7 +170,17 @@
      "w": 90,
      "h": 68,
      "alphaCoverage": 0.608,
-     "unused": true
+     "partOf": "item_07",
+     "placements": 2
+    },
+    {
+     "id": "item_06",
+     "x": 0,
+     "y": 781,
+     "w": 1024,
+     "h": 243,
+     "alphaCoverage": 0.0,
+     "placements": 1
     }
    ]
   },
@@ -192,7 +203,37 @@
      "w": 2048,
      "h": 1137,
      "alphaCoverage": 0.075,
-     "placements": 65
+     "placements": 68
+    },
+    {
+     "id": "item_03",
+     "x": 1521,
+     "y": 1445,
+     "w": 285,
+     "h": 272,
+     "alphaCoverage": 0.395,
+     "partOf": "item_06",
+     "placements": 68
+    },
+    {
+     "id": "item_04",
+     "x": 108,
+     "y": 1712,
+     "w": 957,
+     "h": 262,
+     "alphaCoverage": 0.509,
+     "partOf": "item_06",
+     "placements": 68
+    },
+    {
+     "id": "item_05",
+     "x": 1484,
+     "y": 1837,
+     "w": 229,
+     "h": 117,
+     "alphaCoverage": 0.349,
+     "partOf": "item_06",
+     "placements": 68
     },
     {
      "id": "item_00",
@@ -220,33 +261,6 @@
      "h": 42,
      "alphaCoverage": 0.519,
      "unused": true
-    },
-    {
-     "id": "item_03",
-     "x": 1521,
-     "y": 1445,
-     "w": 285,
-     "h": 272,
-     "alphaCoverage": 0.395,
-     "unused": true
-    },
-    {
-     "id": "item_04",
-     "x": 108,
-     "y": 1712,
-     "w": 957,
-     "h": 262,
-     "alphaCoverage": 0.509,
-     "unused": true
-    },
-    {
-     "id": "item_05",
-     "x": 1484,
-     "y": 1837,
-     "w": 229,
-     "h": 117,
-     "alphaCoverage": 0.349,
-     "unused": true
     }
    ]
   },
@@ -269,7 +283,11 @@
      "w": 2048,
      "h": 2048,
      "alphaCoverage": 0.202,
-     "placements": 571
+     "placements": 571,
+     "tints": [
+      "#ffffff",
+      "#5a0909"
+     ]
     }
    ]
   },
@@ -292,7 +310,17 @@
      "w": 1024,
      "h": 631,
      "alphaCoverage": 0.293,
-     "placements": 28
+     "placements": 28,
+     "tints": [
+      "#949494",
+      "#ffffff",
+      "#bcbcbc",
+      "#242424",
+      "#a62402",
+      "#002100",
+      "#264603",
+      "#37ffaa"
+     ]
     },
     {
      "id": "item_57",
@@ -301,34 +329,17 @@
      "w": 1024,
      "h": 1024,
      "alphaCoverage": 0.211,
-     "placements": 506
-    },
-    {
-     "id": "item_64",
-     "x": 0,
-     "y": 512,
-     "w": 1024,
-     "h": 1024,
-     "alphaCoverage": 0.499,
-     "placements": 74
-    },
-    {
-     "id": "item_20",
-     "x": 832,
-     "y": 512,
-     "w": 1216,
-     "h": 512,
-     "alphaCoverage": 0.257,
-     "placements": 51
-    },
-    {
-     "id": "item_68",
-     "x": 0,
-     "y": 1024,
-     "w": 2048,
-     "h": 1024,
-     "alphaCoverage": 0.614,
-     "placements": 309
+     "placements": 520,
+     "tints": [
+      "#ffffff",
+      "#949494",
+      "#bcbcbc",
+      "#553333",
+      "#ff0e00",
+      "#ff952e",
+      "#e1e1e1",
+      "#000000"
+     ]
     },
     {
      "id": "item_04",
@@ -337,7 +348,18 @@
      "w": 138,
      "h": 297,
      "alphaCoverage": 0.261,
-     "unused": true
+     "partOf": "item_57",
+     "placements": 520,
+     "tints": [
+      "#ffffff",
+      "#949494",
+      "#bcbcbc",
+      "#553333",
+      "#ff0e00",
+      "#ff952e",
+      "#e1e1e1",
+      "#000000"
+     ]
     },
     {
      "id": "item_03",
@@ -346,7 +368,18 @@
      "w": 414,
      "h": 307,
      "alphaCoverage": 0.266,
-     "unused": true
+     "partOf": "item_57",
+     "placements": 520,
+     "tints": [
+      "#ffffff",
+      "#949494",
+      "#bcbcbc",
+      "#553333",
+      "#ff0e00",
+      "#ff952e",
+      "#e1e1e1",
+      "#000000"
+     ]
     },
     {
      "id": "item_01",
@@ -355,7 +388,18 @@
      "w": 500,
      "h": 496,
      "alphaCoverage": 0.35,
-     "unused": true
+     "partOf": "item_58",
+     "placements": 28,
+     "tints": [
+      "#949494",
+      "#ffffff",
+      "#bcbcbc",
+      "#242424",
+      "#a62402",
+      "#002100",
+      "#264603",
+      "#37ffaa"
+     ]
     },
     {
      "id": "item_00",
@@ -364,7 +408,18 @@
      "w": 264,
      "h": 483,
      "alphaCoverage": 0.308,
-     "unused": true
+     "partOf": "item_58",
+     "placements": 28,
+     "tints": [
+      "#949494",
+      "#ffffff",
+      "#bcbcbc",
+      "#242424",
+      "#a62402",
+      "#002100",
+      "#264603",
+      "#37ffaa"
+     ]
     },
     {
      "id": "item_06",
@@ -373,7 +428,18 @@
      "w": 235,
      "h": 472,
      "alphaCoverage": 0.482,
-     "unused": true
+     "partOf": "item_57",
+     "placements": 520,
+     "tints": [
+      "#ffffff",
+      "#949494",
+      "#bcbcbc",
+      "#553333",
+      "#ff0e00",
+      "#ff952e",
+      "#e1e1e1",
+      "#000000"
+     ]
     },
     {
      "id": "item_02",
@@ -382,7 +448,18 @@
      "w": 157,
      "h": 342,
      "alphaCoverage": 0.349,
-     "unused": true
+     "partOf": "item_58",
+     "placements": 28,
+     "tints": [
+      "#949494",
+      "#ffffff",
+      "#bcbcbc",
+      "#242424",
+      "#a62402",
+      "#002100",
+      "#264603",
+      "#37ffaa"
+     ]
     },
     {
      "id": "item_05",
@@ -391,7 +468,18 @@
      "w": 22,
      "h": 107,
      "alphaCoverage": 0.88,
-     "unused": true
+     "partOf": "item_57",
+     "placements": 520,
+     "tints": [
+      "#ffffff",
+      "#949494",
+      "#bcbcbc",
+      "#553333",
+      "#ff0e00",
+      "#ff952e",
+      "#e1e1e1",
+      "#000000"
+     ]
     },
     {
      "id": "item_07",
@@ -400,7 +488,18 @@
      "w": 271,
      "h": 184,
      "alphaCoverage": 0.268,
-     "unused": true
+     "partOf": "item_57",
+     "placements": 520,
+     "tints": [
+      "#ffffff",
+      "#949494",
+      "#bcbcbc",
+      "#553333",
+      "#ff0e00",
+      "#ff952e",
+      "#e1e1e1",
+      "#000000"
+     ]
     },
     {
      "id": "item_08",
@@ -409,7 +508,18 @@
      "w": 133,
      "h": 116,
      "alphaCoverage": 0.312,
-     "unused": true
+     "partOf": "item_57",
+     "placements": 520,
+     "tints": [
+      "#ffffff",
+      "#949494",
+      "#bcbcbc",
+      "#553333",
+      "#ff0e00",
+      "#ff952e",
+      "#e1e1e1",
+      "#000000"
+     ]
     },
     {
      "id": "item_09",
@@ -418,7 +528,18 @@
      "w": 134,
      "h": 102,
      "alphaCoverage": 0.368,
-     "unused": true
+     "partOf": "item_57",
+     "placements": 520,
+     "tints": [
+      "#ffffff",
+      "#949494",
+      "#bcbcbc",
+      "#553333",
+      "#ff0e00",
+      "#ff952e",
+      "#e1e1e1",
+      "#000000"
+     ]
     },
     {
      "id": "item_10",
@@ -427,7 +548,18 @@
      "w": 128,
      "h": 103,
      "alphaCoverage": 0.483,
-     "unused": true
+     "partOf": "item_58",
+     "placements": 28,
+     "tints": [
+      "#949494",
+      "#ffffff",
+      "#bcbcbc",
+      "#242424",
+      "#a62402",
+      "#002100",
+      "#264603",
+      "#37ffaa"
+     ]
     },
     {
      "id": "item_67",
@@ -436,7 +568,31 @@
      "w": 190,
      "h": 528,
      "alphaCoverage": 0.661,
-     "unused": true
+     "partOf": "item_64",
+     "placements": 74,
+     "tints": [
+      "#949494",
+      "#ffffff",
+      "#bcbcbc",
+      "#e1e1e1",
+      "#380000"
+     ]
+    },
+    {
+     "id": "item_64",
+     "x": 0,
+     "y": 512,
+     "w": 1024,
+     "h": 1024,
+     "alphaCoverage": 0.499,
+     "placements": 74,
+     "tints": [
+      "#949494",
+      "#ffffff",
+      "#bcbcbc",
+      "#e1e1e1",
+      "#380000"
+     ]
     },
     {
      "id": "item_66",
@@ -445,7 +601,31 @@
      "w": 832,
      "h": 528,
      "alphaCoverage": 0.314,
-     "unused": true
+     "partOf": "item_64",
+     "placements": 74,
+     "tints": [
+      "#949494",
+      "#ffffff",
+      "#bcbcbc",
+      "#e1e1e1",
+      "#380000"
+     ]
+    },
+    {
+     "id": "item_20",
+     "x": 832,
+     "y": 512,
+     "w": 1216,
+     "h": 512,
+     "alphaCoverage": 0.257,
+     "placements": 52,
+     "tints": [
+      "#ffffff",
+      "#ffff00",
+      "#151515",
+      "#0c0b0b",
+      "#b3b3b3"
+     ]
     },
     {
      "id": "item_19",
@@ -454,7 +634,15 @@
      "w": 166,
      "h": 150,
      "alphaCoverage": 0.89,
-     "unused": true
+     "partOf": "item_64",
+     "placements": 74,
+     "tints": [
+      "#949494",
+      "#ffffff",
+      "#bcbcbc",
+      "#e1e1e1",
+      "#380000"
+     ]
     },
     {
      "id": "item_11",
@@ -463,7 +651,15 @@
      "w": 77,
      "h": 79,
      "alphaCoverage": 0.268,
-     "unused": true
+     "partOf": "item_64",
+     "placements": 74,
+     "tints": [
+      "#949494",
+      "#ffffff",
+      "#bcbcbc",
+      "#e1e1e1",
+      "#380000"
+     ]
     },
     {
      "id": "item_15",
@@ -472,7 +668,15 @@
      "w": 73,
      "h": 150,
      "alphaCoverage": 0.415,
-     "unused": true
+     "partOf": "item_64",
+     "placements": 74,
+     "tints": [
+      "#949494",
+      "#ffffff",
+      "#bcbcbc",
+      "#e1e1e1",
+      "#380000"
+     ]
     },
     {
      "id": "item_16",
@@ -481,7 +685,15 @@
      "w": 201,
      "h": 149,
      "alphaCoverage": 0.267,
-     "unused": true
+     "partOf": "item_64",
+     "placements": 74,
+     "tints": [
+      "#949494",
+      "#ffffff",
+      "#bcbcbc",
+      "#e1e1e1",
+      "#380000"
+     ]
     },
     {
      "id": "item_14",
@@ -490,7 +702,15 @@
      "w": 79,
      "h": 152,
      "alphaCoverage": 0.321,
-     "unused": true
+     "partOf": "item_64",
+     "placements": 74,
+     "tints": [
+      "#949494",
+      "#ffffff",
+      "#bcbcbc",
+      "#e1e1e1",
+      "#380000"
+     ]
     },
     {
      "id": "item_13",
@@ -499,7 +719,15 @@
      "w": 76,
      "h": 16,
      "alphaCoverage": 0.762,
-     "unused": true
+     "partOf": "item_64",
+     "placements": 74,
+     "tints": [
+      "#949494",
+      "#ffffff",
+      "#bcbcbc",
+      "#e1e1e1",
+      "#380000"
+     ]
     },
     {
      "id": "item_18",
@@ -508,7 +736,15 @@
      "w": 62,
      "h": 148,
      "alphaCoverage": 0.504,
-     "unused": true
+     "partOf": "item_64",
+     "placements": 74,
+     "tints": [
+      "#949494",
+      "#ffffff",
+      "#bcbcbc",
+      "#e1e1e1",
+      "#380000"
+     ]
     },
     {
      "id": "item_17",
@@ -517,7 +753,15 @@
      "w": 72,
      "h": 121,
      "alphaCoverage": 0.285,
-     "unused": true
+     "partOf": "item_64",
+     "placements": 74,
+     "tints": [
+      "#949494",
+      "#ffffff",
+      "#bcbcbc",
+      "#e1e1e1",
+      "#380000"
+     ]
     },
     {
      "id": "item_21",
@@ -526,7 +770,18 @@
      "w": 88,
      "h": 144,
      "alphaCoverage": 0.403,
-     "unused": true
+     "partOf": "item_57",
+     "placements": 520,
+     "tints": [
+      "#ffffff",
+      "#949494",
+      "#bcbcbc",
+      "#553333",
+      "#ff0e00",
+      "#ff952e",
+      "#e1e1e1",
+      "#000000"
+     ]
     },
     {
      "id": "item_12",
@@ -535,7 +790,15 @@
      "w": 36,
      "h": 70,
      "alphaCoverage": 0.464,
-     "unused": true
+     "partOf": "item_64",
+     "placements": 74,
+     "tints": [
+      "#949494",
+      "#ffffff",
+      "#bcbcbc",
+      "#e1e1e1",
+      "#380000"
+     ]
     },
     {
      "id": "item_25",
@@ -544,7 +807,15 @@
      "w": 73,
      "h": 20,
      "alphaCoverage": 0.687,
-     "unused": true
+     "partOf": "item_64",
+     "placements": 74,
+     "tints": [
+      "#949494",
+      "#ffffff",
+      "#bcbcbc",
+      "#e1e1e1",
+      "#380000"
+     ]
     },
     {
      "id": "item_26",
@@ -553,7 +824,15 @@
      "w": 164,
      "h": 150,
      "alphaCoverage": 0.793,
-     "unused": true
+     "partOf": "item_64",
+     "placements": 74,
+     "tints": [
+      "#949494",
+      "#ffffff",
+      "#bcbcbc",
+      "#e1e1e1",
+      "#380000"
+     ]
     },
     {
      "id": "item_24",
@@ -562,7 +841,15 @@
      "w": 395,
      "h": 316,
      "alphaCoverage": 0.425,
-     "unused": true
+     "partOf": "item_64",
+     "placements": 74,
+     "tints": [
+      "#949494",
+      "#ffffff",
+      "#bcbcbc",
+      "#e1e1e1",
+      "#380000"
+     ]
     },
     {
      "id": "item_23",
@@ -571,7 +858,15 @@
      "w": 144,
      "h": 308,
      "alphaCoverage": 0.508,
-     "unused": true
+     "partOf": "item_64",
+     "placements": 74,
+     "tints": [
+      "#949494",
+      "#ffffff",
+      "#bcbcbc",
+      "#e1e1e1",
+      "#380000"
+     ]
     },
     {
      "id": "item_22",
@@ -580,7 +875,15 @@
      "w": 243,
      "h": 298,
      "alphaCoverage": 0.432,
-     "unused": true
+     "partOf": "item_64",
+     "placements": 74,
+     "tints": [
+      "#949494",
+      "#ffffff",
+      "#bcbcbc",
+      "#e1e1e1",
+      "#380000"
+     ]
     },
     {
      "id": "item_27",
@@ -589,7 +892,18 @@
      "w": 97,
      "h": 128,
      "alphaCoverage": 0.359,
-     "unused": true
+     "partOf": "item_57",
+     "placements": 520,
+     "tints": [
+      "#ffffff",
+      "#949494",
+      "#bcbcbc",
+      "#553333",
+      "#ff0e00",
+      "#ff952e",
+      "#e1e1e1",
+      "#000000"
+     ]
     },
     {
      "id": "item_28",
@@ -598,7 +912,15 @@
      "w": 158,
      "h": 170,
      "alphaCoverage": 0.893,
-     "unused": true
+     "partOf": "item_64",
+     "placements": 74,
+     "tints": [
+      "#949494",
+      "#ffffff",
+      "#bcbcbc",
+      "#e1e1e1",
+      "#380000"
+     ]
     },
     {
      "id": "item_29",
@@ -607,7 +929,18 @@
      "w": 55,
      "h": 94,
      "alphaCoverage": 0.524,
-     "unused": true
+     "partOf": "item_57",
+     "placements": 520,
+     "tints": [
+      "#ffffff",
+      "#949494",
+      "#bcbcbc",
+      "#553333",
+      "#ff0e00",
+      "#ff952e",
+      "#e1e1e1",
+      "#000000"
+     ]
     },
     {
      "id": "item_30",
@@ -616,7 +949,34 @@
      "w": 25,
      "h": 114,
      "alphaCoverage": 0.72,
-     "unused": true
+     "partOf": "item_57",
+     "placements": 520,
+     "tints": [
+      "#ffffff",
+      "#949494",
+      "#bcbcbc",
+      "#553333",
+      "#ff0e00",
+      "#ff952e",
+      "#e1e1e1",
+      "#000000"
+     ]
+    },
+    {
+     "id": "item_68",
+     "x": 0,
+     "y": 1024,
+     "w": 2048,
+     "h": 1024,
+     "alphaCoverage": 0.614,
+     "placements": 309,
+     "tints": [
+      "#ffffff",
+      "#bcbcbc",
+      "#949494",
+      "#72635f",
+      "#b3b3b3"
+     ]
     },
     {
      "id": "item_59",
@@ -625,7 +985,15 @@
      "w": 1189,
      "h": 520,
      "alphaCoverage": 0.495,
-     "unused": true
+     "partOf": "item_68",
+     "placements": 309,
+     "tints": [
+      "#ffffff",
+      "#bcbcbc",
+      "#949494",
+      "#72635f",
+      "#b3b3b3"
+     ]
     },
     {
      "id": "item_63",
@@ -634,7 +1002,15 @@
      "w": 1024,
      "h": 512,
      "alphaCoverage": 0.487,
-     "unused": true
+     "partOf": "item_68",
+     "placements": 309,
+     "tints": [
+      "#ffffff",
+      "#bcbcbc",
+      "#949494",
+      "#72635f",
+      "#b3b3b3"
+     ]
     },
     {
      "id": "item_33",
@@ -643,7 +1019,15 @@
      "w": 272,
      "h": 401,
      "alphaCoverage": 0.525,
-     "unused": true
+     "partOf": "item_68",
+     "placements": 309,
+     "tints": [
+      "#ffffff",
+      "#bcbcbc",
+      "#949494",
+      "#72635f",
+      "#b3b3b3"
+     ]
     },
     {
      "id": "item_31",
@@ -652,7 +1036,15 @@
      "w": 431,
      "h": 436,
      "alphaCoverage": 0.573,
-     "unused": true
+     "partOf": "item_68",
+     "placements": 309,
+     "tints": [
+      "#ffffff",
+      "#bcbcbc",
+      "#949494",
+      "#72635f",
+      "#b3b3b3"
+     ]
     },
     {
      "id": "item_32",
@@ -661,7 +1053,15 @@
      "w": 547,
      "h": 472,
      "alphaCoverage": 0.812,
-     "unused": true
+     "partOf": "item_68",
+     "placements": 309,
+     "tints": [
+      "#ffffff",
+      "#bcbcbc",
+      "#949494",
+      "#72635f",
+      "#b3b3b3"
+     ]
     },
     {
      "id": "item_35",
@@ -670,7 +1070,15 @@
      "w": 549,
      "h": 451,
      "alphaCoverage": 0.74,
-     "unused": true
+     "partOf": "item_68",
+     "placements": 309,
+     "tints": [
+      "#ffffff",
+      "#bcbcbc",
+      "#949494",
+      "#72635f",
+      "#b3b3b3"
+     ]
     },
     {
      "id": "item_34",
@@ -679,7 +1087,15 @@
      "w": 63,
      "h": 87,
      "alphaCoverage": 0.733,
-     "unused": true
+     "partOf": "item_68",
+     "placements": 309,
+     "tints": [
+      "#ffffff",
+      "#bcbcbc",
+      "#949494",
+      "#72635f",
+      "#b3b3b3"
+     ]
     },
     {
      "id": "item_36",
@@ -688,7 +1104,15 @@
      "w": 96,
      "h": 264,
      "alphaCoverage": 0.429,
-     "unused": true
+     "partOf": "item_68",
+     "placements": 309,
+     "tints": [
+      "#ffffff",
+      "#bcbcbc",
+      "#949494",
+      "#72635f",
+      "#b3b3b3"
+     ]
     },
     {
      "id": "item_60",
@@ -697,7 +1121,15 @@
      "w": 1012,
      "h": 520,
      "alphaCoverage": 0.702,
-     "unused": true
+     "partOf": "item_68",
+     "placements": 309,
+     "tints": [
+      "#ffffff",
+      "#bcbcbc",
+      "#949494",
+      "#72635f",
+      "#b3b3b3"
+     ]
     },
     {
      "id": "item_62",
@@ -706,7 +1138,15 @@
      "w": 1024,
      "h": 512,
      "alphaCoverage": 0.704,
-     "unused": true
+     "partOf": "item_68",
+     "placements": 309,
+     "tints": [
+      "#ffffff",
+      "#bcbcbc",
+      "#949494",
+      "#72635f",
+      "#b3b3b3"
+     ]
     },
     {
      "id": "item_61",
@@ -715,7 +1155,15 @@
      "w": 1024,
      "h": 512,
      "alphaCoverage": 0.655,
-     "unused": true
+     "partOf": "item_68",
+     "placements": 309,
+     "tints": [
+      "#ffffff",
+      "#bcbcbc",
+      "#949494",
+      "#72635f",
+      "#b3b3b3"
+     ]
     },
     {
      "id": "item_65",
@@ -724,7 +1172,15 @@
      "w": 1016,
      "h": 504,
      "alphaCoverage": 0.721,
-     "unused": true
+     "partOf": "item_68",
+     "placements": 309,
+     "tints": [
+      "#ffffff",
+      "#bcbcbc",
+      "#949494",
+      "#72635f",
+      "#b3b3b3"
+     ]
     },
     {
      "id": "item_41",
@@ -733,7 +1189,15 @@
      "w": 504,
      "h": 490,
      "alphaCoverage": 0.81,
-     "unused": true
+     "partOf": "item_68",
+     "placements": 309,
+     "tints": [
+      "#ffffff",
+      "#bcbcbc",
+      "#949494",
+      "#72635f",
+      "#b3b3b3"
+     ]
     },
     {
      "id": "item_42",
@@ -742,7 +1206,15 @@
      "w": 120,
      "h": 24,
      "alphaCoverage": 0.619,
-     "unused": true
+     "partOf": "item_68",
+     "placements": 309,
+     "tints": [
+      "#ffffff",
+      "#bcbcbc",
+      "#949494",
+      "#72635f",
+      "#b3b3b3"
+     ]
     },
     {
      "id": "item_45",
@@ -751,7 +1223,15 @@
      "w": 77,
      "h": 69,
      "alphaCoverage": 0.692,
-     "unused": true
+     "partOf": "item_68",
+     "placements": 309,
+     "tints": [
+      "#ffffff",
+      "#bcbcbc",
+      "#949494",
+      "#72635f",
+      "#b3b3b3"
+     ]
     },
     {
      "id": "item_40",
@@ -760,7 +1240,15 @@
      "w": 71,
      "h": 82,
      "alphaCoverage": 0.599,
-     "unused": true
+     "partOf": "item_68",
+     "placements": 309,
+     "tints": [
+      "#ffffff",
+      "#bcbcbc",
+      "#949494",
+      "#72635f",
+      "#b3b3b3"
+     ]
     },
     {
      "id": "item_44",
@@ -769,7 +1257,15 @@
      "w": 122,
      "h": 109,
      "alphaCoverage": 0.985,
-     "unused": true
+     "partOf": "item_68",
+     "placements": 309,
+     "tints": [
+      "#ffffff",
+      "#bcbcbc",
+      "#949494",
+      "#72635f",
+      "#b3b3b3"
+     ]
     },
     {
      "id": "item_37",
@@ -778,7 +1274,15 @@
      "w": 306,
      "h": 449,
      "alphaCoverage": 0.949,
-     "unused": true
+     "partOf": "item_68",
+     "placements": 309,
+     "tints": [
+      "#ffffff",
+      "#bcbcbc",
+      "#949494",
+      "#72635f",
+      "#b3b3b3"
+     ]
     },
     {
      "id": "item_38",
@@ -787,7 +1291,15 @@
      "w": 277,
      "h": 434,
      "alphaCoverage": 0.954,
-     "unused": true
+     "partOf": "item_68",
+     "placements": 309,
+     "tints": [
+      "#ffffff",
+      "#bcbcbc",
+      "#949494",
+      "#72635f",
+      "#b3b3b3"
+     ]
     },
     {
      "id": "item_39",
@@ -796,7 +1308,15 @@
      "w": 283,
      "h": 449,
      "alphaCoverage": 0.868,
-     "unused": true
+     "partOf": "item_68",
+     "placements": 309,
+     "tints": [
+      "#ffffff",
+      "#bcbcbc",
+      "#949494",
+      "#72635f",
+      "#b3b3b3"
+     ]
     },
     {
      "id": "item_43",
@@ -805,7 +1325,15 @@
      "w": 163,
      "h": 112,
      "alphaCoverage": 0.958,
-     "unused": true
+     "partOf": "item_68",
+     "placements": 309,
+     "tints": [
+      "#ffffff",
+      "#bcbcbc",
+      "#949494",
+      "#72635f",
+      "#b3b3b3"
+     ]
     },
     {
      "id": "item_46",
@@ -814,7 +1342,15 @@
      "w": 122,
      "h": 104,
      "alphaCoverage": 0.98,
-     "unused": true
+     "partOf": "item_68",
+     "placements": 309,
+     "tints": [
+      "#ffffff",
+      "#bcbcbc",
+      "#949494",
+      "#72635f",
+      "#b3b3b3"
+     ]
     },
     {
      "id": "item_49",
@@ -823,7 +1359,15 @@
      "w": 140,
      "h": 86,
      "alphaCoverage": 0.958,
-     "unused": true
+     "partOf": "item_68",
+     "placements": 309,
+     "tints": [
+      "#ffffff",
+      "#bcbcbc",
+      "#949494",
+      "#72635f",
+      "#b3b3b3"
+     ]
     },
     {
      "id": "item_48",
@@ -832,7 +1376,15 @@
      "w": 132,
      "h": 84,
      "alphaCoverage": 0.978,
-     "unused": true
+     "partOf": "item_68",
+     "placements": 309,
+     "tints": [
+      "#ffffff",
+      "#bcbcbc",
+      "#949494",
+      "#72635f",
+      "#b3b3b3"
+     ]
     },
     {
      "id": "item_51",
@@ -841,7 +1393,15 @@
      "w": 111,
      "h": 111,
      "alphaCoverage": 0.741,
-     "unused": true
+     "partOf": "item_68",
+     "placements": 309,
+     "tints": [
+      "#ffffff",
+      "#bcbcbc",
+      "#949494",
+      "#72635f",
+      "#b3b3b3"
+     ]
     },
     {
      "id": "item_47",
@@ -850,7 +1410,15 @@
      "w": 76,
      "h": 258,
      "alphaCoverage": 0.506,
-     "unused": true
+     "partOf": "item_68",
+     "placements": 309,
+     "tints": [
+      "#ffffff",
+      "#bcbcbc",
+      "#949494",
+      "#72635f",
+      "#b3b3b3"
+     ]
     },
     {
      "id": "item_50",
@@ -859,7 +1427,15 @@
      "w": 149,
      "h": 88,
      "alphaCoverage": 0.886,
-     "unused": true
+     "partOf": "item_68",
+     "placements": 309,
+     "tints": [
+      "#ffffff",
+      "#bcbcbc",
+      "#949494",
+      "#72635f",
+      "#b3b3b3"
+     ]
     },
     {
      "id": "item_53",
@@ -868,7 +1444,15 @@
      "w": 180,
      "h": 84,
      "alphaCoverage": 0.846,
-     "unused": true
+     "partOf": "item_68",
+     "placements": 309,
+     "tints": [
+      "#ffffff",
+      "#bcbcbc",
+      "#949494",
+      "#72635f",
+      "#b3b3b3"
+     ]
     },
     {
      "id": "item_54",
@@ -877,7 +1461,15 @@
      "w": 116,
      "h": 87,
      "alphaCoverage": 0.971,
-     "unused": true
+     "partOf": "item_68",
+     "placements": 309,
+     "tints": [
+      "#ffffff",
+      "#bcbcbc",
+      "#949494",
+      "#72635f",
+      "#b3b3b3"
+     ]
     },
     {
      "id": "item_55",
@@ -886,7 +1478,15 @@
      "w": 126,
      "h": 84,
      "alphaCoverage": 0.986,
-     "unused": true
+     "partOf": "item_68",
+     "placements": 309,
+     "tints": [
+      "#ffffff",
+      "#bcbcbc",
+      "#949494",
+      "#72635f",
+      "#b3b3b3"
+     ]
     },
     {
      "id": "item_52",
@@ -895,7 +1495,15 @@
      "w": 172,
      "h": 135,
      "alphaCoverage": 0.654,
-     "unused": true
+     "partOf": "item_68",
+     "placements": 309,
+     "tints": [
+      "#ffffff",
+      "#bcbcbc",
+      "#949494",
+      "#72635f",
+      "#b3b3b3"
+     ]
     },
     {
      "id": "item_56",
@@ -904,7 +1512,15 @@
      "w": 118,
      "h": 52,
      "alphaCoverage": 0.522,
-     "unused": true
+     "partOf": "item_68",
+     "placements": 309,
+     "tints": [
+      "#ffffff",
+      "#bcbcbc",
+      "#949494",
+      "#72635f",
+      "#b3b3b3"
+     ]
     }
    ]
   },
@@ -927,7 +1543,7 @@
      "w": 256,
      "h": 256,
      "alphaCoverage": 0.362,
-     "placements": 1496
+     "placements": 1495
     }
    ]
   },
@@ -950,7 +1566,10 @@
      "w": 768,
      "h": 1280,
      "alphaCoverage": 0.173,
-     "placements": 1
+     "placements": 1,
+     "tints": [
+      "#787878"
+     ]
     },
     {
      "id": "item_32",
@@ -959,7 +1578,10 @@
      "w": 115,
      "h": 231,
      "alphaCoverage": 0.031,
-     "placements": 1
+     "placements": 1,
+     "tints": [
+      "#acacac"
+     ]
     },
     {
      "id": "item_03",
@@ -968,7 +1590,10 @@
      "w": 768,
      "h": 768,
      "alphaCoverage": 0.18,
-     "placements": 506
+     "placements": 506,
+     "tints": [
+      "#d9660c"
+     ]
     },
     {
      "id": "item_31",
@@ -977,7 +1602,10 @@
      "w": 570,
      "h": 361,
      "alphaCoverage": 0.122,
-     "placements": 4
+     "placements": 4,
+     "tints": [
+      "#acacac"
+     ]
     },
     {
      "id": "item_07",
@@ -986,7 +1614,10 @@
      "w": 1792,
      "h": 870,
      "alphaCoverage": 0.381,
-     "placements": 1
+     "placements": 1,
+     "tints": [
+      "#89665a"
+     ]
     },
     {
      "id": "item_09",
@@ -995,7 +1626,10 @@
      "w": 1024,
      "h": 768,
      "alphaCoverage": 0.079,
-     "placements": 1821
+     "placements": 1821,
+     "tints": [
+      "#d9660c"
+     ]
     },
     {
      "id": "item_10",
@@ -1016,13 +1650,52 @@
      "placements": 10
     },
     {
+     "id": "item_12",
+     "x": 627,
+     "y": 2324,
+     "w": 309,
+     "h": 126,
+     "alphaCoverage": 0.633,
+     "partOf": "item_13",
+     "placements": 10
+    },
+    {
      "id": "item_25",
      "x": 0,
      "y": 3584,
      "w": 768,
      "h": 512,
      "alphaCoverage": 0.154,
-     "placements": 1
+     "placements": 1,
+     "tints": [
+      "#898989"
+     ]
+    },
+    {
+     "id": "item_29",
+     "x": 631,
+     "y": 3774,
+     "w": 106,
+     "h": 170,
+     "alphaCoverage": 0.351,
+     "partOf": "item_25",
+     "placements": 1,
+     "tints": [
+      "#898989"
+     ]
+    },
+    {
+     "id": "item_28",
+     "x": 572,
+     "y": 3818,
+     "w": 42,
+     "h": 88,
+     "alphaCoverage": 0.608,
+     "partOf": "item_25",
+     "placements": 1,
+     "tints": [
+      "#898989"
+     ]
     },
     {
      "id": "item_01",
@@ -1094,15 +1767,6 @@
      "w": 921,
      "h": 535,
      "alphaCoverage": 0.24,
-     "unused": true
-    },
-    {
-     "id": "item_12",
-     "x": 627,
-     "y": 2324,
-     "w": 309,
-     "h": 126,
-     "alphaCoverage": 0.633,
      "unused": true
     },
     {
@@ -1239,24 +1903,6 @@
      "h": 367,
      "alphaCoverage": 0.298,
      "unused": true
-    },
-    {
-     "id": "item_29",
-     "x": 631,
-     "y": 3774,
-     "w": 106,
-     "h": 170,
-     "alphaCoverage": 0.351,
-     "unused": true
-    },
-    {
-     "id": "item_28",
-     "x": 572,
-     "y": 3818,
-     "w": 42,
-     "h": 88,
-     "alphaCoverage": 0.608,
-     "unused": true
     }
    ]
   },
@@ -1273,13 +1919,42 @@
    "height": 2048,
    "posters": [
     {
+     "id": "item_03",
+     "x": 768,
+     "y": 512,
+     "w": 256,
+     "h": 752,
+     "alphaCoverage": 0.265,
+     "partOf": "item_19",
+     "placements": 6,
+     "tints": [
+      "#18111c"
+     ]
+    },
+    {
      "id": "item_19",
      "x": 749,
      "y": 543,
      "w": 313,
      "h": 663,
      "alphaCoverage": 0.245,
-     "placements": 6
+     "placements": 6,
+     "tints": [
+      "#18111c"
+     ]
+    },
+    {
+     "id": "item_05",
+     "x": 992,
+     "y": 691,
+     "w": 31,
+     "h": 228,
+     "alphaCoverage": 0.586,
+     "partOf": "item_19",
+     "placements": 6,
+     "tints": [
+      "#18111c"
+     ]
     },
     {
      "id": "item_00",
@@ -1309,15 +1984,6 @@
      "unused": true
     },
     {
-     "id": "item_03",
-     "x": 768,
-     "y": 512,
-     "w": 256,
-     "h": 752,
-     "alphaCoverage": 0.265,
-     "unused": true
-    },
-    {
      "id": "item_04",
      "x": 1024,
      "y": 512,
@@ -1333,15 +1999,6 @@
      "w": 651,
      "h": 242,
      "alphaCoverage": 0.774,
-     "unused": true
-    },
-    {
-     "id": "item_05",
-     "x": 992,
-     "y": 691,
-     "w": 31,
-     "h": 228,
-     "alphaCoverage": 0.586,
      "unused": true
     },
     {
@@ -1482,7 +2139,12 @@
      "w": 768,
      "h": 512,
      "alphaCoverage": 0.457,
-     "placements": 50
+     "placements": 50,
+     "tints": [
+      "#1b524d",
+      "#ffffff",
+      "#1c2f2c"
+     ]
     },
     {
      "id": "item_02",
@@ -1491,7 +2153,10 @@
      "w": 1024,
      "h": 512,
      "alphaCoverage": 0.218,
-     "placements": 7
+     "placements": 7,
+     "tints": [
+      "#0e7b26"
+     ]
     },
     {
      "id": "item_08",
@@ -1500,7 +2165,12 @@
      "w": 768,
      "h": 512,
      "alphaCoverage": 0.159,
-     "placements": 11
+     "placements": 11,
+     "tints": [
+      "#0e7b26",
+      "#5f2020",
+      "#dfcb44"
+     ]
     },
     {
      "id": "item_15",
@@ -1527,7 +2197,50 @@
      "w": 256,
      "h": 256,
      "alphaCoverage": 0.181,
-     "placements": 5
+     "placements": 5,
+     "tints": [
+      "#1e775f"
+     ]
+    },
+    {
+     "id": "item_42",
+     "x": 576,
+     "y": 1168,
+     "w": 144,
+     "h": 96,
+     "alphaCoverage": 0.14,
+     "partOf": "item_35",
+     "placements": 363,
+     "tints": [
+      "#947922",
+      "#16ff47",
+      "#cd8f54",
+      "#ffffff",
+      "#66784e",
+      "#928f3d",
+      "#0d6b6d",
+      "#a17e13"
+     ]
+    },
+    {
+     "id": "item_21",
+     "x": 585,
+     "y": 1189,
+     "w": 90,
+     "h": 56,
+     "alphaCoverage": 0.337,
+     "partOf": "item_35",
+     "placements": 363,
+     "tints": [
+      "#947922",
+      "#16ff47",
+      "#cd8f54",
+      "#ffffff",
+      "#66784e",
+      "#928f3d",
+      "#0d6b6d",
+      "#a17e13"
+     ]
     },
     {
      "id": "item_35",
@@ -1536,7 +2249,77 @@
      "w": 576,
      "h": 512,
      "alphaCoverage": 0.243,
-     "placements": 364
+     "placements": 363,
+     "tints": [
+      "#947922",
+      "#16ff47",
+      "#cd8f54",
+      "#ffffff",
+      "#66784e",
+      "#928f3d",
+      "#0d6b6d",
+      "#a17e13"
+     ]
+    },
+    {
+     "id": "item_36",
+     "x": 192,
+     "y": 1208,
+     "w": 344,
+     "h": 328,
+     "alphaCoverage": 0.255,
+     "partOf": "item_35",
+     "placements": 363,
+     "tints": [
+      "#947922",
+      "#16ff47",
+      "#cd8f54",
+      "#ffffff",
+      "#66784e",
+      "#928f3d",
+      "#0d6b6d",
+      "#a17e13"
+     ]
+    },
+    {
+     "id": "item_20",
+     "x": 276,
+     "y": 1220,
+     "w": 121,
+     "h": 54,
+     "alphaCoverage": 0.318,
+     "partOf": "item_35",
+     "placements": 363,
+     "tints": [
+      "#947922",
+      "#16ff47",
+      "#cd8f54",
+      "#ffffff",
+      "#66784e",
+      "#928f3d",
+      "#0d6b6d",
+      "#a17e13"
+     ]
+    },
+    {
+     "id": "item_22",
+     "x": 192,
+     "y": 1280,
+     "w": 576,
+     "h": 256,
+     "alphaCoverage": 0.282,
+     "partOf": "item_35",
+     "placements": 363,
+     "tints": [
+      "#947922",
+      "#16ff47",
+      "#cd8f54",
+      "#ffffff",
+      "#66784e",
+      "#928f3d",
+      "#0d6b6d",
+      "#a17e13"
+     ]
     },
     {
      "id": "item_24",
@@ -1548,13 +2331,36 @@
      "placements": 9
     },
     {
+     "id": "item_26",
+     "x": 576,
+     "y": 1568,
+     "w": 192,
+     "h": 160,
+     "alphaCoverage": 0.191,
+     "partOf": "item_35",
+     "placements": 363,
+     "tints": [
+      "#947922",
+      "#16ff47",
+      "#cd8f54",
+      "#ffffff",
+      "#66784e",
+      "#928f3d",
+      "#0d6b6d",
+      "#a17e13"
+     ]
+    },
+    {
      "id": "item_32",
      "x": 576,
      "y": 1792,
      "w": 448,
      "h": 256,
      "alphaCoverage": 0.249,
-     "placements": 7
+     "placements": 7,
+     "tints": [
+      "#28392a"
+     ]
     },
     {
      "id": "item_33",
@@ -1563,7 +2369,23 @@
      "w": 512,
      "h": 256,
      "alphaCoverage": 0.279,
-     "placements": 1
+     "placements": 1,
+     "tints": [
+      "#85271e"
+     ]
+    },
+    {
+     "id": "item_34",
+     "x": 1984,
+     "y": 1884,
+     "w": 42,
+     "h": 83,
+     "alphaCoverage": 0.602,
+     "partOf": "item_33",
+     "placements": 1,
+     "tints": [
+      "#85271e"
+     ]
     },
     {
      "id": "item_38",
@@ -1728,57 +2550,12 @@
      "unused": true
     },
     {
-     "id": "item_42",
-     "x": 576,
-     "y": 1168,
-     "w": 144,
-     "h": 96,
-     "alphaCoverage": 0.14,
-     "unused": true
-    },
-    {
-     "id": "item_21",
-     "x": 585,
-     "y": 1189,
-     "w": 90,
-     "h": 56,
-     "alphaCoverage": 0.337,
-     "unused": true
-    },
-    {
-     "id": "item_36",
-     "x": 192,
-     "y": 1208,
-     "w": 344,
-     "h": 328,
-     "alphaCoverage": 0.255,
-     "unused": true
-    },
-    {
-     "id": "item_20",
-     "x": 276,
-     "y": 1220,
-     "w": 121,
-     "h": 54,
-     "alphaCoverage": 0.318,
-     "unused": true
-    },
-    {
      "id": "item_19",
      "x": 8,
      "y": 1229,
      "w": 175,
      "h": 169,
      "alphaCoverage": 0.368,
-     "unused": true
-    },
-    {
-     "id": "item_22",
-     "x": 192,
-     "y": 1280,
-     "w": 576,
-     "h": 256,
-     "alphaCoverage": 0.282,
      "unused": true
     },
     {
@@ -1806,15 +2583,6 @@
      "w": 544,
      "h": 480,
      "alphaCoverage": 0.503,
-     "unused": true
-    },
-    {
-     "id": "item_26",
-     "x": 576,
-     "y": 1568,
-     "w": 192,
-     "h": 160,
-     "alphaCoverage": 0.191,
      "unused": true
     },
     {
@@ -1852,15 +2620,6 @@
      "h": 60,
      "alphaCoverage": 0.325,
      "unused": true
-    },
-    {
-     "id": "item_34",
-     "x": 1984,
-     "y": 1884,
-     "w": 42,
-     "h": 83,
-     "alphaCoverage": 0.602,
-     "unused": true
     }
    ]
   },
@@ -1883,7 +2642,17 @@
      "w": 2048,
      "h": 2048,
      "alphaCoverage": 0.17,
-     "placements": 1197
+     "placements": 1186,
+     "tints": [
+      "#946e66",
+      "#ff9c00",
+      "#01ff00",
+      "#090707",
+      "#927858",
+      "#0079ff",
+      "#1f1f1f",
+      "#5c514b"
+     ]
     },
     {
      "id": "item_05",
@@ -1892,7 +2661,18 @@
      "w": 1024,
      "h": 2048,
      "alphaCoverage": 0.203,
-     "unused": true
+     "partOf": "item_00",
+     "placements": 1186,
+     "tints": [
+      "#946e66",
+      "#ff9c00",
+      "#01ff00",
+      "#090707",
+      "#927858",
+      "#0079ff",
+      "#1f1f1f",
+      "#5c514b"
+     ]
     },
     {
      "id": "item_01",
@@ -1901,7 +2681,18 @@
      "w": 512,
      "h": 512,
      "alphaCoverage": 0.289,
-     "unused": true
+     "partOf": "item_00",
+     "placements": 1186,
+     "tints": [
+      "#946e66",
+      "#ff9c00",
+      "#01ff00",
+      "#090707",
+      "#927858",
+      "#0079ff",
+      "#1f1f1f",
+      "#5c514b"
+     ]
     },
     {
      "id": "item_02",
@@ -1910,7 +2701,18 @@
      "w": 512,
      "h": 512,
      "alphaCoverage": 0.272,
-     "unused": true
+     "partOf": "item_00",
+     "placements": 1186,
+     "tints": [
+      "#946e66",
+      "#ff9c00",
+      "#01ff00",
+      "#090707",
+      "#927858",
+      "#0079ff",
+      "#1f1f1f",
+      "#5c514b"
+     ]
     },
     {
      "id": "item_03",
@@ -1919,7 +2721,18 @@
      "w": 640,
      "h": 768,
      "alphaCoverage": 0.132,
-     "unused": true
+     "partOf": "item_00",
+     "placements": 1186,
+     "tints": [
+      "#946e66",
+      "#ff9c00",
+      "#01ff00",
+      "#090707",
+      "#927858",
+      "#0079ff",
+      "#1f1f1f",
+      "#5c514b"
+     ]
     },
     {
      "id": "item_04",
@@ -1928,7 +2741,18 @@
      "w": 168,
      "h": 197,
      "alphaCoverage": 0.386,
-     "unused": true
+     "partOf": "item_00",
+     "placements": 1186,
+     "tints": [
+      "#946e66",
+      "#ff9c00",
+      "#01ff00",
+      "#090707",
+      "#927858",
+      "#0079ff",
+      "#1f1f1f",
+      "#5c514b"
+     ]
     }
    ]
   },
@@ -1951,7 +2775,137 @@
      "w": 2048,
      "h": 976,
      "alphaCoverage": 0.144,
-     "placements": 628
+     "placements": 626,
+     "tints": [
+      "#8ca50c",
+      "#ffffff",
+      "#0e0e0e",
+      "#6f2a26",
+      "#879f0c",
+      "#bc7c3f",
+      "#37ffaa",
+      "#a62402"
+     ]
+    },
+    {
+     "id": "item_18",
+     "x": 0,
+     "y": 0,
+     "w": 1024,
+     "h": 768,
+     "alphaCoverage": 0.098,
+     "partOf": "item_20",
+     "placements": 626,
+     "tints": [
+      "#8ca50c",
+      "#ffffff",
+      "#0e0e0e",
+      "#6f2a26",
+      "#879f0c",
+      "#bc7c3f",
+      "#37ffaa",
+      "#a62402"
+     ]
+    },
+    {
+     "id": "item_17",
+     "x": 192,
+     "y": 0,
+     "w": 832,
+     "h": 1024,
+     "alphaCoverage": 0.092,
+     "partOf": "item_20",
+     "placements": 626,
+     "tints": [
+      "#8ca50c",
+      "#ffffff",
+      "#0e0e0e",
+      "#6f2a26",
+      "#879f0c",
+      "#bc7c3f",
+      "#37ffaa",
+      "#a62402"
+     ]
+    },
+    {
+     "id": "item_03",
+     "x": 1024,
+     "y": 0,
+     "w": 1024,
+     "h": 1024,
+     "alphaCoverage": 0.16,
+     "partOf": "item_20",
+     "placements": 626,
+     "tints": [
+      "#8ca50c",
+      "#ffffff",
+      "#0e0e0e",
+      "#6f2a26",
+      "#879f0c",
+      "#bc7c3f",
+      "#37ffaa",
+      "#a62402"
+     ]
+    },
+    {
+     "id": "item_00",
+     "x": 11,
+     "y": 15,
+     "w": 219,
+     "h": 710,
+     "alphaCoverage": 0.273,
+     "partOf": "item_20",
+     "placements": 626,
+     "tints": [
+      "#8ca50c",
+      "#ffffff",
+      "#0e0e0e",
+      "#6f2a26",
+      "#879f0c",
+      "#bc7c3f",
+      "#37ffaa",
+      "#a62402"
+     ]
+    },
+    {
+     "id": "item_01",
+     "x": 415,
+     "y": 20,
+     "w": 119,
+     "h": 466,
+     "alphaCoverage": 0.361,
+     "partOf": "item_20",
+     "placements": 626,
+     "tints": [
+      "#8ca50c",
+      "#ffffff",
+      "#0e0e0e",
+      "#6f2a26",
+      "#879f0c",
+      "#bc7c3f",
+      "#37ffaa",
+      "#a62402"
+     ]
+    },
+    {
+     "id": "item_02",
+     "x": 842,
+     "y": 28,
+     "w": 114,
+     "h": 376,
+     "alphaCoverage": 0.333,
+     "partOf": "item_20",
+     "placements": 626,
+     "tints": [
+      "#8ca50c",
+      "#ffffff",
+      "#0e0e0e",
+      "#6f2a26",
+      "#879f0c",
+      "#bc7c3f",
+      "#37ffaa",
+      "#a62402"
+     ]
     },
     {
      "id": "item_22",
@@ -1969,7 +2923,17 @@
      "w": 608,
      "h": 544,
      "alphaCoverage": 0.177,
-     "placements": 281
+     "placements": 282,
+     "tints": [
+      "#ffffff",
+      "#6f2a26",
+      "#e8611e",
+      "#ffaf00",
+      "#8d332f",
+      "#8c3732",
+      "#079e07",
+      "#ff9c00"
+     ]
     },
     {
      "id": "item_07",
@@ -1978,106 +2942,15 @@
      "w": 256,
      "h": 256,
      "alphaCoverage": 0.403,
-     "placements": 47
-    },
-    {
-     "id": "item_12",
-     "x": 1024,
-     "y": 992,
-     "w": 1024,
-     "h": 1056,
-     "alphaCoverage": 0.364,
-     "placements": 630
-    },
-    {
-     "id": "item_11",
-     "x": 768,
-     "y": 1024,
-     "w": 256,
-     "h": 256,
-     "alphaCoverage": 0.37,
-     "placements": 25
-    },
-    {
-     "id": "item_21",
-     "x": 1024,
-     "y": 1024,
-     "w": 999,
-     "h": 1024,
-     "alphaCoverage": 0.384,
-     "placements": 42
-    },
-    {
-     "id": "item_13",
-     "x": 768,
-     "y": 1280,
-     "w": 256,
-     "h": 256,
-     "alphaCoverage": 0.427,
-     "placements": 29
-    },
-    {
-     "id": "item_14",
-     "x": 0,
-     "y": 1408,
-     "w": 1024,
-     "h": 640,
-     "alphaCoverage": 0.185,
-     "placements": 1471
-    },
-    {
-     "id": "item_18",
-     "x": 0,
-     "y": 0,
-     "w": 1024,
-     "h": 768,
-     "alphaCoverage": 0.098,
-     "unused": true
-    },
-    {
-     "id": "item_17",
-     "x": 192,
-     "y": 0,
-     "w": 832,
-     "h": 1024,
-     "alphaCoverage": 0.092,
-     "unused": true
-    },
-    {
-     "id": "item_03",
-     "x": 1024,
-     "y": 0,
-     "w": 1024,
-     "h": 1024,
-     "alphaCoverage": 0.16,
-     "unused": true
-    },
-    {
-     "id": "item_00",
-     "x": 11,
-     "y": 15,
-     "w": 219,
-     "h": 710,
-     "alphaCoverage": 0.273,
-     "unused": true
-    },
-    {
-     "id": "item_01",
-     "x": 415,
-     "y": 20,
-     "w": 119,
-     "h": 466,
-     "alphaCoverage": 0.361,
-     "unused": true
-    },
-    {
-     "id": "item_02",
-     "x": 842,
-     "y": 28,
-     "w": 114,
-     "h": 376,
-     "alphaCoverage": 0.333,
-     "unused": true
+     "placements": 48,
+     "tints": [
+      "#ffffff",
+      "#386444",
+      "#847b26",
+      "#079e07",
+      "#6fdbdb",
+      "#ffaf00"
+     ]
     },
     {
      "id": "item_04",
@@ -2086,7 +2959,18 @@
      "w": 120,
      "h": 239,
      "alphaCoverage": 0.267,
-     "unused": true
+     "partOf": "item_19",
+     "placements": 282,
+     "tints": [
+      "#ffffff",
+      "#6f2a26",
+      "#e8611e",
+      "#ffaf00",
+      "#8d332f",
+      "#8c3732",
+      "#079e07",
+      "#ff9c00"
+     ]
     },
     {
      "id": "item_05",
@@ -2095,7 +2979,18 @@
      "w": 101,
      "h": 217,
      "alphaCoverage": 0.295,
-     "unused": true
+     "partOf": "item_19",
+     "placements": 282,
+     "tints": [
+      "#ffffff",
+      "#6f2a26",
+      "#e8611e",
+      "#ffaf00",
+      "#8d332f",
+      "#8c3732",
+      "#079e07",
+      "#ff9c00"
+     ]
     },
     {
      "id": "item_06",
@@ -2104,7 +2999,65 @@
      "w": 130,
      "h": 220,
      "alphaCoverage": 0.297,
-     "unused": true
+     "partOf": "item_19",
+     "placements": 282,
+     "tints": [
+      "#ffffff",
+      "#6f2a26",
+      "#e8611e",
+      "#ffaf00",
+      "#8d332f",
+      "#8c3732",
+      "#079e07",
+      "#ff9c00"
+     ]
+    },
+    {
+     "id": "item_12",
+     "x": 1024,
+     "y": 992,
+     "w": 1024,
+     "h": 1056,
+     "alphaCoverage": 0.364,
+     "placements": 633,
+     "tints": [
+      "#0e0e0e",
+      "#25b8b8",
+      "#358f8f",
+      "#ffffff",
+      "#6f2a26",
+      "#d79f41",
+      "#6e6e6e",
+      "#255dff"
+     ]
+    },
+    {
+     "id": "item_11",
+     "x": 768,
+     "y": 1024,
+     "w": 256,
+     "h": 256,
+     "alphaCoverage": 0.37,
+     "placements": 26,
+     "tints": [
+      "#845c5c",
+      "#386444",
+      "#000000"
+     ]
+    },
+    {
+     "id": "item_21",
+     "x": 1024,
+     "y": 1024,
+     "w": 999,
+     "h": 1024,
+     "alphaCoverage": 0.384,
+     "placements": 42,
+     "tints": [
+      "#8c3732",
+      "#6f2a26",
+      "#000000"
+     ]
     },
     {
      "id": "item_10",
@@ -2113,7 +3066,18 @@
      "w": 161,
      "h": 213,
      "alphaCoverage": 0.383,
-     "unused": true
+     "partOf": "item_19",
+     "placements": 282,
+     "tints": [
+      "#ffffff",
+      "#6f2a26",
+      "#e8611e",
+      "#ffaf00",
+      "#8d332f",
+      "#8c3732",
+      "#079e07",
+      "#ff9c00"
+     ]
     },
     {
      "id": "item_08",
@@ -2122,7 +3086,18 @@
      "w": 146,
      "h": 194,
      "alphaCoverage": 0.305,
-     "unused": true
+     "partOf": "item_19",
+     "placements": 282,
+     "tints": [
+      "#ffffff",
+      "#6f2a26",
+      "#e8611e",
+      "#ffaf00",
+      "#8d332f",
+      "#8c3732",
+      "#079e07",
+      "#ff9c00"
+     ]
     },
     {
      "id": "item_09",
@@ -2131,7 +3106,52 @@
      "w": 164,
      "h": 221,
      "alphaCoverage": 0.381,
-     "unused": true
+     "partOf": "item_19",
+     "placements": 282,
+     "tints": [
+      "#ffffff",
+      "#6f2a26",
+      "#e8611e",
+      "#ffaf00",
+      "#8d332f",
+      "#8c3732",
+      "#079e07",
+      "#ff9c00"
+     ]
+    },
+    {
+     "id": "item_13",
+     "x": 768,
+     "y": 1280,
+     "w": 256,
+     "h": 256,
+     "alphaCoverage": 0.427,
+     "placements": 28,
+     "tints": [
+      "#845c5c",
+      "#386444",
+      "#ffffff",
+      "#ffff00"
+     ]
+    },
+    {
+     "id": "item_14",
+     "x": 0,
+     "y": 1408,
+     "w": 1024,
+     "h": 640,
+     "alphaCoverage": 0.185,
+     "placements": 1485,
+     "tints": [
+      "#070707",
+      "#ffffff",
+      "#0e6791",
+      "#000000",
+      "#5c514b",
+      "#845c5c",
+      "#386444",
+      "#6b6b6b"
+     ]
     },
     {
      "id": "item_15",
@@ -2140,7 +3160,18 @@
      "w": 242,
      "h": 242,
      "alphaCoverage": 0.383,
-     "unused": true
+     "partOf": "item_14",
+     "placements": 1485,
+     "tints": [
+      "#070707",
+      "#ffffff",
+      "#0e6791",
+      "#000000",
+      "#5c514b",
+      "#845c5c",
+      "#386444",
+      "#6b6b6b"
+     ]
     },
     {
      "id": "item_16",
@@ -2149,7 +3180,18 @@
      "w": 242,
      "h": 242,
      "alphaCoverage": 0.317,
-     "unused": true
+     "partOf": "item_14",
+     "placements": 1485,
+     "tints": [
+      "#070707",
+      "#ffffff",
+      "#0e6791",
+      "#000000",
+      "#5c514b",
+      "#845c5c",
+      "#386444",
+      "#6b6b6b"
+     ]
     }
    ]
   },
@@ -2165,6 +3207,15 @@
    "width": 2048,
    "height": 2048,
    "posters": [
+    {
+     "id": "item_22",
+     "x": 1536,
+     "y": 1,
+     "w": 512,
+     "h": 511,
+     "alphaCoverage": 0.346,
+     "placements": 1
+    },
     {
      "id": "item_63",
      "x": 619,
@@ -2184,6 +3235,186 @@
      "placements": 9
     },
     {
+     "id": "item_10",
+     "x": 681,
+     "y": 35,
+     "w": 40,
+     "h": 67,
+     "alphaCoverage": 0.482,
+     "partOf": "item_63",
+     "placements": 3
+    },
+    {
+     "id": "item_12",
+     "x": 797,
+     "y": 35,
+     "w": 49,
+     "h": 64,
+     "alphaCoverage": 0.521,
+     "partOf": "item_63",
+     "placements": 3
+    },
+    {
+     "id": "item_13",
+     "x": 851,
+     "y": 36,
+     "w": 39,
+     "h": 62,
+     "alphaCoverage": 0.398,
+     "partOf": "item_63",
+     "placements": 3
+    },
+    {
+     "id": "item_16",
+     "x": 992,
+     "y": 36,
+     "w": 38,
+     "h": 64,
+     "alphaCoverage": 0.49,
+     "partOf": "item_63",
+     "placements": 3
+    },
+    {
+     "id": "item_14",
+     "x": 945,
+     "y": 37,
+     "w": 39,
+     "h": 65,
+     "alphaCoverage": 0.548,
+     "partOf": "item_63",
+     "placements": 3
+    },
+    {
+     "id": "item_11",
+     "x": 751,
+     "y": 38,
+     "w": 39,
+     "h": 63,
+     "alphaCoverage": 0.685,
+     "partOf": "item_63",
+     "placements": 3
+    },
+    {
+     "id": "item_09",
+     "x": 633,
+     "y": 39,
+     "w": 42,
+     "h": 62,
+     "alphaCoverage": 0.602,
+     "partOf": "item_63",
+     "placements": 3
+    },
+    {
+     "id": "item_19",
+     "x": 1121,
+     "y": 39,
+     "w": 35,
+     "h": 64,
+     "alphaCoverage": 0.494,
+     "partOf": "item_63",
+     "placements": 3
+    },
+    {
+     "id": "item_20",
+     "x": 1162,
+     "y": 39,
+     "w": 35,
+     "h": 64,
+     "alphaCoverage": 0.485,
+     "partOf": "item_63",
+     "placements": 3
+    },
+    {
+     "id": "item_17",
+     "x": 1080,
+     "y": 40,
+     "w": 35,
+     "h": 64,
+     "alphaCoverage": 0.761,
+     "partOf": "item_63",
+     "placements": 3
+    },
+    {
+     "id": "item_06",
+     "x": 428,
+     "y": 45,
+     "w": 44,
+     "h": 67,
+     "alphaCoverage": 0.546,
+     "partOf": "item_62",
+     "placements": 9
+    },
+    {
+     "id": "item_01",
+     "x": 105,
+     "y": 47,
+     "w": 38,
+     "h": 63,
+     "alphaCoverage": 0.435,
+     "partOf": "item_62",
+     "placements": 9
+    },
+    {
+     "id": "item_04",
+     "x": 305,
+     "y": 47,
+     "w": 43,
+     "h": 63,
+     "alphaCoverage": 0.609,
+     "partOf": "item_62",
+     "placements": 9
+    },
+    {
+     "id": "item_05",
+     "x": 356,
+     "y": 47,
+     "w": 37,
+     "h": 63,
+     "alphaCoverage": 0.561,
+     "partOf": "item_62",
+     "placements": 9
+    },
+    {
+     "id": "item_07",
+     "x": 483,
+     "y": 47,
+     "w": 42,
+     "h": 63,
+     "alphaCoverage": 0.552,
+     "partOf": "item_62",
+     "placements": 9
+    },
+    {
+     "id": "item_00",
+     "x": 35,
+     "y": 48,
+     "w": 69,
+     "h": 63,
+     "alphaCoverage": 0.593,
+     "partOf": "item_62",
+     "placements": 9
+    },
+    {
+     "id": "item_03",
+     "x": 264,
+     "y": 49,
+     "w": 35,
+     "h": 62,
+     "alphaCoverage": 0.518,
+     "partOf": "item_62",
+     "placements": 9
+    },
+    {
+     "id": "item_02",
+     "x": 163,
+     "y": 51,
+     "w": 49,
+     "h": 63,
+     "alphaCoverage": 0.462,
+     "partOf": "item_62",
+     "placements": 9
+    },
+    {
      "id": "item_65",
      "x": 614,
      "y": 117,
@@ -2193,256 +3424,14 @@
      "placements": 13
     },
     {
-     "id": "item_61",
-     "x": 608,
-     "y": 200,
-     "w": 511,
-     "h": 134,
-     "alphaCoverage": 0.245,
-     "placements": 39
-    },
-    {
-     "id": "item_66",
-     "x": 1133,
-     "y": 210,
-     "w": 158,
-     "h": 211,
-     "alphaCoverage": 0.254,
-     "placements": 21
-    },
-    {
-     "id": "item_64",
-     "x": 19,
-     "y": 226,
-     "w": 494,
-     "h": 93,
-     "alphaCoverage": 0.23,
-     "placements": 5
-    },
-    {
-     "id": "item_56",
-     "x": 1291,
-     "y": 256,
-     "w": 253,
-     "h": 251,
-     "alphaCoverage": 0.321,
-     "placements": 32
-    },
-    {
-     "id": "item_53",
-     "x": 613,
-     "y": 310,
-     "w": 208,
-     "h": 198,
-     "alphaCoverage": 0.402,
-     "placements": 6
-    },
-    {
-     "id": "item_60",
-     "x": 5,
-     "y": 322,
-     "w": 608,
-     "h": 200,
-     "alphaCoverage": 0.276,
-     "placements": 30
-    },
-    {
-     "id": "item_59",
-     "x": 0,
-     "y": 598,
-     "w": 2048,
-     "h": 1450,
-     "alphaCoverage": 0.658,
-     "placements": 221
-    },
-    {
-     "id": "item_22",
-     "x": 1557,
-     "y": 20,
-     "w": 477,
-     "h": 477,
-     "alphaCoverage": 0.398,
-     "unused": true
-    },
-    {
-     "id": "item_21",
-     "x": 1316,
-     "y": 25,
-     "w": 217,
-     "h": 217,
-     "alphaCoverage": 0.43,
-     "unused": true
-    },
-    {
-     "id": "item_10",
-     "x": 681,
-     "y": 35,
-     "w": 40,
-     "h": 67,
-     "alphaCoverage": 0.482,
-     "unused": true
-    },
-    {
-     "id": "item_12",
-     "x": 797,
-     "y": 35,
-     "w": 49,
-     "h": 64,
-     "alphaCoverage": 0.521,
-     "unused": true
-    },
-    {
-     "id": "item_13",
-     "x": 851,
-     "y": 36,
-     "w": 39,
-     "h": 62,
-     "alphaCoverage": 0.398,
-     "unused": true
-    },
-    {
-     "id": "item_16",
-     "x": 992,
-     "y": 36,
-     "w": 38,
-     "h": 64,
-     "alphaCoverage": 0.49,
-     "unused": true
-    },
-    {
-     "id": "item_14",
-     "x": 945,
-     "y": 37,
-     "w": 39,
-     "h": 65,
-     "alphaCoverage": 0.548,
-     "unused": true
-    },
-    {
-     "id": "item_11",
-     "x": 751,
-     "y": 38,
-     "w": 39,
-     "h": 63,
-     "alphaCoverage": 0.685,
-     "unused": true
-    },
-    {
-     "id": "item_09",
-     "x": 633,
-     "y": 39,
-     "w": 42,
-     "h": 62,
-     "alphaCoverage": 0.602,
-     "unused": true
-    },
-    {
-     "id": "item_19",
-     "x": 1121,
-     "y": 39,
-     "w": 35,
-     "h": 64,
-     "alphaCoverage": 0.494,
-     "unused": true
-    },
-    {
-     "id": "item_20",
-     "x": 1162,
-     "y": 39,
-     "w": 35,
-     "h": 64,
-     "alphaCoverage": 0.485,
-     "unused": true
-    },
-    {
-     "id": "item_17",
-     "x": 1080,
-     "y": 40,
-     "w": 35,
-     "h": 64,
-     "alphaCoverage": 0.761,
-     "unused": true
-    },
-    {
-     "id": "item_06",
-     "x": 428,
-     "y": 45,
-     "w": 44,
-     "h": 67,
-     "alphaCoverage": 0.546,
-     "unused": true
-    },
-    {
-     "id": "item_01",
-     "x": 105,
-     "y": 47,
-     "w": 38,
-     "h": 63,
-     "alphaCoverage": 0.435,
-     "unused": true
-    },
-    {
-     "id": "item_04",
-     "x": 305,
-     "y": 47,
-     "w": 43,
-     "h": 63,
-     "alphaCoverage": 0.609,
-     "unused": true
-    },
-    {
-     "id": "item_05",
-     "x": 356,
-     "y": 47,
-     "w": 37,
-     "h": 63,
-     "alphaCoverage": 0.561,
-     "unused": true
-    },
-    {
-     "id": "item_07",
-     "x": 483,
-     "y": 47,
-     "w": 42,
-     "h": 63,
-     "alphaCoverage": 0.552,
-     "unused": true
-    },
-    {
-     "id": "item_00",
-     "x": 35,
-     "y": 48,
-     "w": 69,
-     "h": 63,
-     "alphaCoverage": 0.593,
-     "unused": true
-    },
-    {
-     "id": "item_03",
-     "x": 264,
-     "y": 49,
-     "w": 35,
-     "h": 62,
-     "alphaCoverage": 0.518,
-     "unused": true
-    },
-    {
-     "id": "item_02",
-     "x": 163,
-     "y": 51,
-     "w": 49,
-     "h": 63,
-     "alphaCoverage": 0.462,
-     "unused": true
-    },
-    {
      "id": "item_18",
      "x": 1118,
      "y": 126,
      "w": 37,
      "h": 61,
      "alphaCoverage": 0.465,
-     "unused": true
+     "partOf": "item_65",
+     "placements": 13
     },
     {
      "id": "item_08",
@@ -2451,7 +3440,8 @@
      "w": 41,
      "h": 62,
      "alphaCoverage": 0.527,
-     "unused": true
+     "partOf": "item_65",
+     "placements": 13
     },
     {
      "id": "item_15",
@@ -2460,7 +3450,8 @@
      "w": 37,
      "h": 61,
      "alphaCoverage": 0.444,
-     "unused": true
+     "partOf": "item_65",
+     "placements": 13
     },
     {
      "id": "item_43",
@@ -2469,7 +3460,8 @@
      "w": 37,
      "h": 61,
      "alphaCoverage": 0.54,
-     "unused": true
+     "partOf": "item_65",
+     "placements": 13
     },
     {
      "id": "item_45",
@@ -2478,7 +3470,8 @@
      "w": 37,
      "h": 61,
      "alphaCoverage": 0.53,
-     "unused": true
+     "partOf": "item_65",
+     "placements": 13
     },
     {
      "id": "item_48",
@@ -2487,7 +3480,8 @@
      "w": 39,
      "h": 59,
      "alphaCoverage": 0.714,
-     "unused": true
+     "partOf": "item_65",
+     "placements": 13
     },
     {
      "id": "item_36",
@@ -2496,7 +3490,8 @@
      "w": 44,
      "h": 58,
      "alphaCoverage": 0.45,
-     "unused": true
+     "partOf": "item_65",
+     "placements": 13
     },
     {
      "id": "item_41",
@@ -2505,7 +3500,8 @@
      "w": 39,
      "h": 59,
      "alphaCoverage": 0.457,
-     "unused": true
+     "partOf": "item_65",
+     "placements": 13
     },
     {
      "id": "item_38",
@@ -2514,6 +3510,391 @@
      "w": 62,
      "h": 56,
      "alphaCoverage": 0.607,
+     "partOf": "item_65",
+     "placements": 13
+    },
+    {
+     "id": "item_61",
+     "x": 608,
+     "y": 200,
+     "w": 511,
+     "h": 134,
+     "alphaCoverage": 0.245,
+     "placements": 39,
+     "tints": [
+      "#ffffff",
+      "#cfcfcf"
+     ]
+    },
+    {
+     "id": "item_47",
+     "x": 1036,
+     "y": 207,
+     "w": 59,
+     "h": 117,
+     "alphaCoverage": 0.471,
+     "partOf": "item_61",
+     "placements": 39,
+     "tints": [
+      "#ffffff",
+      "#cfcfcf"
+     ]
+    },
+    {
+     "id": "item_66",
+     "x": 1133,
+     "y": 210,
+     "w": 158,
+     "h": 211,
+     "alphaCoverage": 0.254,
+     "placements": 21,
+     "tints": [
+      "#cfcfcf"
+     ]
+    },
+    {
+     "id": "item_37",
+     "x": 723,
+     "y": 220,
+     "w": 38,
+     "h": 75,
+     "alphaCoverage": 0.706,
+     "partOf": "item_61",
+     "placements": 39,
+     "tints": [
+      "#ffffff",
+      "#cfcfcf"
+     ]
+    },
+    {
+     "id": "item_34",
+     "x": 632,
+     "y": 221,
+     "w": 38,
+     "h": 78,
+     "alphaCoverage": 0.537,
+     "partOf": "item_61",
+     "placements": 39,
+     "tints": [
+      "#ffffff",
+      "#cfcfcf"
+     ]
+    },
+    {
+     "id": "item_40",
+     "x": 828,
+     "y": 221,
+     "w": 41,
+     "h": 78,
+     "alphaCoverage": 0.606,
+     "partOf": "item_61",
+     "placements": 39,
+     "tints": [
+      "#ffffff",
+      "#cfcfcf"
+     ]
+    },
+    {
+     "id": "item_44",
+     "x": 913,
+     "y": 221,
+     "w": 40,
+     "h": 78,
+     "alphaCoverage": 0.611,
+     "partOf": "item_61",
+     "placements": 39,
+     "tints": [
+      "#ffffff",
+      "#cfcfcf"
+     ]
+    },
+    {
+     "id": "item_35",
+     "x": 674,
+     "y": 222,
+     "w": 45,
+     "h": 76,
+     "alphaCoverage": 0.489,
+     "partOf": "item_61",
+     "placements": 39,
+     "tints": [
+      "#ffffff",
+      "#cfcfcf"
+     ]
+    },
+    {
+     "id": "item_39",
+     "x": 768,
+     "y": 222,
+     "w": 26,
+     "h": 76,
+     "alphaCoverage": 0.623,
+     "partOf": "item_61",
+     "placements": 39,
+     "tints": [
+      "#ffffff",
+      "#cfcfcf"
+     ]
+    },
+    {
+     "id": "item_42",
+     "x": 873,
+     "y": 222,
+     "w": 33,
+     "h": 76,
+     "alphaCoverage": 0.442,
+     "partOf": "item_61",
+     "placements": 39,
+     "tints": [
+      "#ffffff",
+      "#cfcfcf"
+     ]
+    },
+    {
+     "id": "item_46",
+     "x": 960,
+     "y": 222,
+     "w": 38,
+     "h": 56,
+     "alphaCoverage": 0.528,
+     "partOf": "item_61",
+     "placements": 39,
+     "tints": [
+      "#ffffff",
+      "#cfcfcf"
+     ]
+    },
+    {
+     "id": "item_49",
+     "x": 1146,
+     "y": 223,
+     "w": 129,
+     "h": 108,
+     "alphaCoverage": 0.415,
+     "partOf": "item_66",
+     "placements": 21,
+     "tints": [
+      "#cfcfcf"
+     ]
+    },
+    {
+     "id": "item_64",
+     "x": 19,
+     "y": 226,
+     "w": 494,
+     "h": 93,
+     "alphaCoverage": 0.23,
+     "placements": 5,
+     "tints": [
+      "#cfcfcf"
+     ]
+    },
+    {
+     "id": "item_26",
+     "x": 97,
+     "y": 235,
+     "w": 41,
+     "h": 65,
+     "alphaCoverage": 0.5,
+     "partOf": "item_64",
+     "placements": 5,
+     "tints": [
+      "#cfcfcf"
+     ]
+    },
+    {
+     "id": "item_30",
+     "x": 225,
+     "y": 236,
+     "w": 44,
+     "h": 63,
+     "alphaCoverage": 0.355,
+     "partOf": "item_64",
+     "placements": 5,
+     "tints": [
+      "#cfcfcf"
+     ]
+    },
+    {
+     "id": "item_23",
+     "x": 34,
+     "y": 237,
+     "w": 28,
+     "h": 63,
+     "alphaCoverage": 0.511,
+     "partOf": "item_64",
+     "placements": 5,
+     "tints": [
+      "#cfcfcf"
+     ]
+    },
+    {
+     "id": "item_28",
+     "x": 174,
+     "y": 237,
+     "w": 45,
+     "h": 62,
+     "alphaCoverage": 0.621,
+     "partOf": "item_64",
+     "placements": 5,
+     "tints": [
+      "#cfcfcf"
+     ]
+    },
+    {
+     "id": "item_33",
+     "x": 417,
+     "y": 238,
+     "w": 42,
+     "h": 65,
+     "alphaCoverage": 0.533,
+     "partOf": "item_64",
+     "placements": 5,
+     "tints": [
+      "#cfcfcf"
+     ]
+    },
+    {
+     "id": "item_56",
+     "x": 1291,
+     "y": 256,
+     "w": 253,
+     "h": 251,
+     "alphaCoverage": 0.321,
+     "placements": 32,
+     "tints": [
+      "#cfcfcf",
+      "#ffffff"
+     ]
+    },
+    {
+     "id": "item_53",
+     "x": 613,
+     "y": 310,
+     "w": 208,
+     "h": 198,
+     "alphaCoverage": 0.402,
+     "placements": 6,
+     "tints": [
+      "#cfcfcf"
+     ]
+    },
+    {
+     "id": "item_60",
+     "x": 5,
+     "y": 322,
+     "w": 608,
+     "h": 200,
+     "alphaCoverage": 0.276,
+     "placements": 30,
+     "tints": [
+      "#cfcfcf",
+      "#ffffff"
+     ]
+    },
+    {
+     "id": "item_55",
+     "x": 1228,
+     "y": 336,
+     "w": 37,
+     "h": 66,
+     "alphaCoverage": 0.715,
+     "partOf": "item_66",
+     "placements": 21,
+     "tints": [
+      "#cfcfcf"
+     ]
+    },
+    {
+     "id": "item_50",
+     "x": 19,
+     "y": 337,
+     "w": 117,
+     "h": 120,
+     "alphaCoverage": 0.486,
+     "partOf": "item_60",
+     "placements": 30,
+     "tints": [
+      "#cfcfcf",
+      "#ffffff"
+     ]
+    },
+    {
+     "id": "item_51",
+     "x": 145,
+     "y": 358,
+     "w": 119,
+     "h": 69,
+     "alphaCoverage": 0.588,
+     "partOf": "item_60",
+     "placements": 30,
+     "tints": [
+      "#cfcfcf",
+      "#ffffff"
+     ]
+    },
+    {
+     "id": "item_52",
+     "x": 274,
+     "y": 358,
+     "w": 324,
+     "h": 68,
+     "alphaCoverage": 0.542,
+     "partOf": "item_60",
+     "placements": 30,
+     "tints": [
+      "#cfcfcf",
+      "#ffffff"
+     ]
+    },
+    {
+     "id": "item_57",
+     "x": 137,
+     "y": 438,
+     "w": 435,
+     "h": 16,
+     "alphaCoverage": 0.987,
+     "partOf": "item_60",
+     "placements": 30,
+     "tints": [
+      "#cfcfcf",
+      "#ffffff"
+     ]
+    },
+    {
+     "id": "item_58",
+     "x": 445,
+     "y": 459,
+     "w": 48,
+     "h": 40,
+     "alphaCoverage": 0.639,
+     "partOf": "item_60",
+     "placements": 30,
+     "tints": [
+      "#cfcfcf",
+      "#ffffff"
+     ]
+    },
+    {
+     "id": "item_59",
+     "x": 0,
+     "y": 598,
+     "w": 2048,
+     "h": 1450,
+     "alphaCoverage": 0.658,
+     "placements": 223,
+     "tints": [
+      "#cfcfcf",
+      "#ffffff"
+     ]
+    },
+    {
+     "id": "item_21",
+     "x": 1316,
+     "y": 25,
+     "w": 217,
+     "h": 217,
+     "alphaCoverage": 0.43,
      "unused": true
     },
     {
@@ -2571,201 +3952,12 @@
      "unused": true
     },
     {
-     "id": "item_47",
-     "x": 1036,
-     "y": 207,
-     "w": 59,
-     "h": 117,
-     "alphaCoverage": 0.471,
-     "unused": true
-    },
-    {
-     "id": "item_37",
-     "x": 723,
-     "y": 220,
-     "w": 38,
-     "h": 75,
-     "alphaCoverage": 0.706,
-     "unused": true
-    },
-    {
-     "id": "item_34",
-     "x": 632,
-     "y": 221,
-     "w": 38,
-     "h": 78,
-     "alphaCoverage": 0.537,
-     "unused": true
-    },
-    {
-     "id": "item_40",
-     "x": 828,
-     "y": 221,
-     "w": 41,
-     "h": 78,
-     "alphaCoverage": 0.606,
-     "unused": true
-    },
-    {
-     "id": "item_44",
-     "x": 913,
-     "y": 221,
-     "w": 40,
-     "h": 78,
-     "alphaCoverage": 0.611,
-     "unused": true
-    },
-    {
-     "id": "item_35",
-     "x": 674,
-     "y": 222,
-     "w": 45,
-     "h": 76,
-     "alphaCoverage": 0.489,
-     "unused": true
-    },
-    {
-     "id": "item_39",
-     "x": 768,
-     "y": 222,
-     "w": 26,
-     "h": 76,
-     "alphaCoverage": 0.623,
-     "unused": true
-    },
-    {
-     "id": "item_42",
-     "x": 873,
-     "y": 222,
-     "w": 33,
-     "h": 76,
-     "alphaCoverage": 0.442,
-     "unused": true
-    },
-    {
-     "id": "item_46",
-     "x": 960,
-     "y": 222,
-     "w": 38,
-     "h": 56,
-     "alphaCoverage": 0.528,
-     "unused": true
-    },
-    {
-     "id": "item_49",
-     "x": 1146,
-     "y": 223,
-     "w": 129,
-     "h": 108,
-     "alphaCoverage": 0.415,
-     "unused": true
-    },
-    {
-     "id": "item_26",
-     "x": 97,
-     "y": 235,
-     "w": 41,
-     "h": 65,
-     "alphaCoverage": 0.5,
-     "unused": true
-    },
-    {
-     "id": "item_30",
-     "x": 225,
-     "y": 236,
-     "w": 44,
-     "h": 63,
-     "alphaCoverage": 0.355,
-     "unused": true
-    },
-    {
-     "id": "item_23",
-     "x": 34,
-     "y": 237,
-     "w": 28,
-     "h": 63,
-     "alphaCoverage": 0.511,
-     "unused": true
-    },
-    {
-     "id": "item_28",
-     "x": 174,
-     "y": 237,
-     "w": 45,
-     "h": 62,
-     "alphaCoverage": 0.621,
-     "unused": true
-    },
-    {
-     "id": "item_33",
-     "x": 417,
-     "y": 238,
-     "w": 42,
-     "h": 65,
-     "alphaCoverage": 0.533,
-     "unused": true
-    },
-    {
      "id": "item_54",
      "x": 827,
      "y": 336,
      "w": 168,
      "h": 165,
      "alphaCoverage": 0.748,
-     "unused": true
-    },
-    {
-     "id": "item_55",
-     "x": 1228,
-     "y": 336,
-     "w": 37,
-     "h": 66,
-     "alphaCoverage": 0.715,
-     "unused": true
-    },
-    {
-     "id": "item_50",
-     "x": 19,
-     "y": 337,
-     "w": 117,
-     "h": 120,
-     "alphaCoverage": 0.486,
-     "unused": true
-    },
-    {
-     "id": "item_51",
-     "x": 145,
-     "y": 358,
-     "w": 119,
-     "h": 69,
-     "alphaCoverage": 0.588,
-     "unused": true
-    },
-    {
-     "id": "item_52",
-     "x": 274,
-     "y": 358,
-     "w": 324,
-     "h": 68,
-     "alphaCoverage": 0.542,
-     "unused": true
-    },
-    {
-     "id": "item_57",
-     "x": 137,
-     "y": 438,
-     "w": 435,
-     "h": 16,
-     "alphaCoverage": 0.987,
-     "unused": true
-    },
-    {
-     "id": "item_58",
-     "x": 445,
-     "y": 459,
-     "w": 48,
-     "h": 40,
-     "alphaCoverage": 0.639,
      "unused": true
     }
    ]
@@ -3697,7 +4889,37 @@
      "w": 2304,
      "h": 1280,
      "alphaCoverage": 0.157,
-     "placements": 166
+     "placements": 168
+    },
+    {
+     "id": "item_19",
+     "x": 256,
+     "y": 0,
+     "w": 1608,
+     "h": 923,
+     "alphaCoverage": 0.193,
+     "partOf": "item_16",
+     "placements": 168
+    },
+    {
+     "id": "item_17",
+     "x": 256,
+     "y": 128,
+     "w": 2270,
+     "h": 1113,
+     "alphaCoverage": 0.182,
+     "partOf": "item_16",
+     "placements": 168
+    },
+    {
+     "id": "item_00",
+     "x": 354,
+     "y": 141,
+     "w": 2206,
+     "h": 1139,
+     "alphaCoverage": 0.184,
+     "partOf": "item_16",
+     "placements": 168
     },
     {
      "id": "item_20",
@@ -3706,7 +4928,27 @@
      "w": 1024,
      "h": 1024,
      "alphaCoverage": 0.05,
-     "placements": 44
+     "placements": 43
+    },
+    {
+     "id": "item_01",
+     "x": 2796,
+     "y": 308,
+     "w": 620,
+     "h": 676,
+     "alphaCoverage": 0.121,
+     "partOf": "item_20",
+     "placements": 43
+    },
+    {
+     "id": "item_02",
+     "x": 3083,
+     "y": 989,
+     "w": 41,
+     "h": 44,
+     "alphaCoverage": 0.777,
+     "partOf": "item_20",
+     "placements": 43
     },
     {
      "id": "item_25",
@@ -3715,7 +4957,12 @@
      "w": 768,
      "h": 768,
      "alphaCoverage": 0.137,
-     "placements": 114
+     "placements": 106,
+     "tints": [
+      "#ffffff",
+      "#451717",
+      "#777777"
+     ]
     },
     {
      "id": "item_27",
@@ -3724,7 +4971,11 @@
      "w": 512,
      "h": 768,
      "alphaCoverage": 0.143,
-     "placements": 7
+     "placements": 4,
+     "tints": [
+      "#777777",
+      "#ffffff"
+     ]
     },
     {
      "id": "item_04",
@@ -3736,6 +4987,21 @@
      "placements": 62
     },
     {
+     "id": "item_03",
+     "x": 694,
+     "y": 1437,
+     "w": 350,
+     "h": 548,
+     "alphaCoverage": 0.423,
+     "partOf": "item_25",
+     "placements": 106,
+     "tints": [
+      "#ffffff",
+      "#451717",
+      "#777777"
+     ]
+    },
+    {
      "id": "item_21",
      "x": 2209,
      "y": 1472,
@@ -3745,13 +5011,56 @@
      "placements": 1
     },
     {
+     "id": "item_05",
+     "x": 3028,
+     "y": 1535,
+     "w": 237,
+     "h": 240,
+     "alphaCoverage": 0.53,
+     "partOf": "item_21",
+     "placements": 1
+    },
+    {
      "id": "item_22",
-     "x": 2048,
+     "x": 2050,
      "y": 1536,
-     "w": 1740,
+     "w": 1738,
      "h": 512,
      "alphaCoverage": 0.122,
-     "placements": 18
+     "placements": 5,
+     "tints": [
+      "#080808"
+     ]
+    },
+    {
+     "id": "item_07",
+     "x": 2645,
+     "y": 1560,
+     "w": 253,
+     "h": 226,
+     "alphaCoverage": 0.474,
+     "partOf": "item_21",
+     "placements": 1
+    },
+    {
+     "id": "item_08",
+     "x": 3351,
+     "y": 1610,
+     "w": 343,
+     "h": 320,
+     "alphaCoverage": 0.273,
+     "partOf": "item_21",
+     "placements": 1
+    },
+    {
+     "id": "item_06",
+     "x": 2282,
+     "y": 1655,
+     "w": 274,
+     "h": 283,
+     "alphaCoverage": 0.278,
+     "partOf": "item_21",
+     "placements": 1
     },
     {
      "id": "item_24",
@@ -3760,7 +5069,11 @@
      "w": 768,
      "h": 768,
      "alphaCoverage": 0.138,
-     "placements": 60
+     "placements": 51,
+     "tints": [
+      "#ffffff",
+      "#74587b"
+     ]
     },
     {
      "id": "item_09",
@@ -3772,13 +5085,45 @@
      "placements": 5
     },
     {
+     "id": "item_10",
+     "x": 425,
+     "y": 2197,
+     "w": 461,
+     "h": 404,
+     "alphaCoverage": 0.435,
+     "partOf": "item_24",
+     "placements": 51,
+     "tints": [
+      "#ffffff",
+      "#74587b"
+     ]
+    },
+    {
      "id": "item_23",
      "x": 2816,
      "y": 2304,
      "w": 768,
      "h": 768,
      "alphaCoverage": 0.133,
-     "placements": 13
+     "placements": 13,
+     "tints": [
+      "#ffffff",
+      "#74587b"
+     ]
+    },
+    {
+     "id": "item_11",
+     "x": 2895,
+     "y": 2329,
+     "w": 433,
+     "h": 624,
+     "alphaCoverage": 0.288,
+     "partOf": "item_23",
+     "placements": 13,
+     "tints": [
+      "#ffffff",
+      "#74587b"
+     ]
     },
     {
      "id": "item_26",
@@ -3805,7 +5150,12 @@
      "w": 2304,
      "h": 768,
      "alphaCoverage": 0.241,
-     "placements": 241
+     "placements": 221,
+     "tints": [
+      "#ffffff",
+      "#c9c9c9",
+      "#020202"
+     ]
     },
     {
      "id": "item_29",
@@ -3814,7 +5164,11 @@
      "w": 1024,
      "h": 512,
      "alphaCoverage": 0.192,
-     "placements": 690
+     "placements": 671,
+     "tints": [
+      "#ffffff",
+      "#74587b"
+     ]
     },
     {
      "id": "item_15",
@@ -3823,7 +5177,41 @@
      "w": 953,
      "h": 576,
      "alphaCoverage": 0.182,
-     "placements": 14
+     "placements": 14,
+     "tints": [
+      "#74587b",
+      "#ffffff"
+     ]
+    },
+    {
+     "id": "item_13",
+     "x": 321,
+     "y": 3409,
+     "w": 1337,
+     "h": 493,
+     "alphaCoverage": 0.465,
+     "partOf": "item_18",
+     "placements": 221,
+     "tints": [
+      "#ffffff",
+      "#c9c9c9",
+      "#020202"
+     ]
+    },
+    {
+     "id": "item_14",
+     "x": 1686,
+     "y": 3412,
+     "w": 856,
+     "h": 461,
+     "alphaCoverage": 0.298,
+     "partOf": "item_18",
+     "placements": 221,
+     "tints": [
+      "#ffffff",
+      "#c9c9c9",
+      "#020202"
+     ]
     },
     {
      "id": "item_30",
@@ -3835,139 +5223,19 @@
      "placements": 6
     },
     {
-     "id": "item_19",
-     "x": 256,
-     "y": 0,
-     "w": 1608,
-     "h": 923,
-     "alphaCoverage": 0.193,
-     "unused": true
-    },
-    {
-     "id": "item_17",
-     "x": 256,
-     "y": 128,
-     "w": 2270,
-     "h": 1113,
-     "alphaCoverage": 0.182,
-     "unused": true
-    },
-    {
-     "id": "item_00",
-     "x": 354,
-     "y": 141,
-     "w": 2206,
-     "h": 1139,
-     "alphaCoverage": 0.184,
-     "unused": true
-    },
-    {
-     "id": "item_01",
-     "x": 2796,
-     "y": 308,
-     "w": 620,
-     "h": 676,
-     "alphaCoverage": 0.121,
-     "unused": true
-    },
-    {
-     "id": "item_02",
-     "x": 3083,
-     "y": 989,
-     "w": 41,
-     "h": 44,
-     "alphaCoverage": 0.777,
-     "unused": true
-    },
-    {
-     "id": "item_03",
-     "x": 694,
-     "y": 1437,
-     "w": 350,
-     "h": 548,
-     "alphaCoverage": 0.423,
-     "unused": true
-    },
-    {
-     "id": "item_05",
-     "x": 3028,
-     "y": 1535,
-     "w": 237,
-     "h": 240,
-     "alphaCoverage": 0.53,
-     "unused": true
-    },
-    {
-     "id": "item_07",
-     "x": 2645,
-     "y": 1560,
-     "w": 253,
-     "h": 226,
-     "alphaCoverage": 0.474,
-     "unused": true
-    },
-    {
-     "id": "item_08",
-     "x": 3351,
-     "y": 1610,
-     "w": 343,
-     "h": 320,
-     "alphaCoverage": 0.273,
-     "unused": true
-    },
-    {
-     "id": "item_06",
-     "x": 2282,
-     "y": 1655,
-     "w": 274,
-     "h": 283,
-     "alphaCoverage": 0.278,
-     "unused": true
-    },
-    {
-     "id": "item_10",
-     "x": 425,
-     "y": 2197,
-     "w": 461,
-     "h": 404,
-     "alphaCoverage": 0.435,
-     "unused": true
-    },
-    {
-     "id": "item_11",
-     "x": 2895,
-     "y": 2329,
-     "w": 433,
-     "h": 624,
-     "alphaCoverage": 0.288,
-     "unused": true
-    },
-    {
-     "id": "item_13",
-     "x": 321,
-     "y": 3409,
-     "w": 1337,
-     "h": 493,
-     "alphaCoverage": 0.465,
-     "unused": true
-    },
-    {
-     "id": "item_14",
-     "x": 1686,
-     "y": 3412,
-     "w": 856,
-     "h": 461,
-     "alphaCoverage": 0.298,
-     "unused": true
-    },
-    {
      "id": "item_28",
      "x": 2433,
      "y": 3803,
      "w": 191,
      "h": 165,
      "alphaCoverage": 0.043,
-     "unused": true
+     "partOf": "item_18",
+     "placements": 221,
+     "tints": [
+      "#ffffff",
+      "#c9c9c9",
+      "#020202"
+     ]
     }
    ]
   },
@@ -3990,16 +5258,26 @@
      "w": 960,
      "h": 896,
      "alphaCoverage": 0.084,
-     "placements": 4
+     "placements": 4,
+     "tints": [
+      "#7b8a87",
+      "#8f8f8f"
+     ]
     },
     {
      "id": "item_03",
      "x": 640,
-     "y": 937,
-     "w": 812,
-     "h": 1047,
-     "alphaCoverage": 0.201,
-     "placements": 14
+     "y": 896,
+     "w": 832,
+     "h": 1088,
+     "alphaCoverage": 0.189,
+     "placements": 19,
+     "tints": [
+      "#ffffff",
+      "#817171",
+      "#383838",
+      "#5a646e"
+     ]
     },
     {
      "id": "item_01",
@@ -4008,7 +5286,14 @@
      "w": 582,
      "h": 466,
      "alphaCoverage": 0.26,
-     "unused": true
+     "partOf": "item_03",
+     "placements": 19,
+     "tints": [
+      "#ffffff",
+      "#817171",
+      "#383838",
+      "#5a646e"
+     ]
     },
     {
      "id": "item_02",
@@ -4017,7 +5302,14 @@
      "w": 660,
      "h": 316,
      "alphaCoverage": 0.427,
-     "unused": true
+     "partOf": "item_03",
+     "placements": 19,
+     "tints": [
+      "#ffffff",
+      "#817171",
+      "#383838",
+      "#5a646e"
+     ]
     }
    ]
   },
@@ -4059,7 +5351,17 @@
      "w": 382,
      "h": 1500,
      "alphaCoverage": 0.951,
-     "placements": 52
+     "placements": 53
+    },
+    {
+     "id": "item_01",
+     "x": 1504,
+     "y": 552,
+     "w": 400,
+     "h": 1496,
+     "alphaCoverage": 0.953,
+     "partOf": "item_03",
+     "placements": 53
     },
     {
      "id": "item_05",
@@ -4077,16 +5379,7 @@
      "w": 1504,
      "h": 389,
      "alphaCoverage": 0.823,
-     "placements": 50
-    },
-    {
-     "id": "item_01",
-     "x": 1504,
-     "y": 552,
-     "w": 400,
-     "h": 1496,
-     "alphaCoverage": 0.953,
-     "unused": true
+     "placements": 51
     },
     {
      "id": "item_04",
@@ -4095,7 +5388,8 @@
      "w": 1500,
      "h": 381,
      "alphaCoverage": 0.828,
-     "unused": true
+     "partOf": "item_02",
+     "placements": 51
     }
    ]
   },
@@ -4127,7 +5421,10 @@
      "w": 2048,
      "h": 360,
      "alphaCoverage": 0.819,
-     "placements": 1
+     "placements": 1,
+     "tints": [
+      "#787878"
+     ]
     },
     {
      "id": "item_02",
@@ -4136,7 +5433,10 @@
      "w": 36,
      "h": 331,
      "alphaCoverage": 0.992,
-     "placements": 1
+     "placements": 1,
+     "tints": [
+      "#f2f2f2"
+     ]
     }
    ]
   },
@@ -4214,7 +5514,8 @@
      "w": 72,
      "h": 2048,
      "alphaCoverage": 0.839,
-     "unused": true
+     "partOf": "item_00",
+     "placements": 77
     }
    ]
   },
@@ -4237,7 +5538,7 @@
      "w": 1024,
      "h": 2048,
      "alphaCoverage": 0.267,
-     "placements": 278
+     "placements": 280
     },
     {
      "id": "item_01",
@@ -4246,7 +5547,8 @@
      "w": 946,
      "h": 591,
      "alphaCoverage": 0.407,
-     "unused": true
+     "partOf": "item_00",
+     "placements": 280
     }
    ]
   },
@@ -4434,7 +5736,7 @@
      "w": 2048,
      "h": 1024,
      "alphaCoverage": 0.965,
-     "placements": 22
+     "placements": 28
     }
    ]
   },
@@ -4457,7 +5759,7 @@
      "w": 256,
      "h": 862,
      "alphaCoverage": 0.462,
-     "placements": 3
+     "placements": 4
     },
     {
      "id": "hotel_vertical",
@@ -4561,7 +5863,10 @@
      "w": 592,
      "h": 392,
      "alphaCoverage": 0.944,
-     "placements": 3
+     "placements": 3,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "item_04",
@@ -4570,61 +5875,10 @@
      "w": 35,
      "h": 1024,
      "alphaCoverage": 0.53,
-     "placements": 7
-    },
-    {
-     "id": "item_01",
-     "x": 1,
-     "y": 16,
-     "w": 1463,
-     "h": 694,
-     "alphaCoverage": 0.847,
-     "placements": 9
-    },
-    {
-     "id": "plaza_classy_fridge",
-     "x": 1616,
-     "y": 440,
-     "w": 424,
-     "h": 776,
-     "alphaCoverage": 0.963,
-     "placements": 1
-    },
-    {
-     "id": "liberty_beef_franks",
-     "x": 1024,
-     "y": 680,
-     "w": 576,
-     "h": 344,
-     "alphaCoverage": 0.965,
-     "placements": 2
-    },
-    {
-     "id": "atm",
-     "x": 536,
-     "y": 776,
-     "w": 368,
-     "h": 240,
-     "alphaCoverage": 0.992,
-     "placements": 11
-    },
-    {
-     "id": "item_02",
-     "x": 8,
-     "y": 877,
-     "w": 768,
-     "h": 403,
-     "alphaCoverage": 0.942,
-     "placements": 1
-    },
-    {
-     "id": "item_00",
-     "x": 0,
-     "y": 1024,
-     "w": 2048,
-     "h": 1024,
-     "alphaCoverage": 0.932,
-     "placements": 40
+     "placements": 7,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "canned_spirits",
@@ -4633,7 +5887,25 @@
      "w": 368,
      "h": 670,
      "alphaCoverage": 0.956,
-     "unused": true
+     "partOf": "item_01",
+     "placements": 8,
+     "tints": [
+      "#949494",
+      "#ffffff"
+     ]
+    },
+    {
+     "id": "item_01",
+     "x": 1,
+     "y": 16,
+     "w": 1463,
+     "h": 694,
+     "alphaCoverage": 0.847,
+     "placements": 8,
+     "tints": [
+      "#949494",
+      "#ffffff"
+     ]
     },
     {
      "id": "bread_daily",
@@ -4642,7 +5914,12 @@
      "w": 444,
      "h": 628,
      "alphaCoverage": 0.958,
-     "unused": true
+     "partOf": "item_01",
+     "placements": 8,
+     "tints": [
+      "#949494",
+      "#ffffff"
+     ]
     },
     {
      "id": "fresh_eggs",
@@ -4651,7 +5928,24 @@
      "w": 430,
      "h": 624,
      "alphaCoverage": 0.996,
-     "unused": true
+     "partOf": "item_01",
+     "placements": 8,
+     "tints": [
+      "#949494",
+      "#ffffff"
+     ]
+    },
+    {
+     "id": "plaza_classy_fridge",
+     "x": 1616,
+     "y": 440,
+     "w": 424,
+     "h": 776,
+     "alphaCoverage": 0.963,
+     "placements": 1,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "more_less_sticker",
@@ -4660,16 +5954,48 @@
      "w": 99,
      "h": 109,
      "alphaCoverage": 0.876,
-     "unused": true
+     "partOf": "item_01",
+     "placements": 8,
+     "tints": [
+      "#949494",
+      "#ffffff"
+     ]
     },
     {
-     "id": "life_beer",
-     "x": 9,
-     "y": 634,
-     "w": 516,
-     "h": 327,
+     "id": "liberty_beef_franks",
+     "x": 1024,
+     "y": 680,
+     "w": 576,
+     "h": 344,
+     "alphaCoverage": 0.965,
+     "placements": 2,
+     "tints": [
+      "#949494"
+     ]
+    },
+    {
+     "id": "atm",
+     "x": 536,
+     "y": 776,
+     "w": 368,
+     "h": 240,
      "alphaCoverage": 0.992,
-     "unused": true
+     "placements": 11,
+     "tints": [
+      "#949494"
+     ]
+    },
+    {
+     "id": "item_02",
+     "x": 8,
+     "y": 877,
+     "w": 768,
+     "h": 403,
+     "alphaCoverage": 0.942,
+     "placements": 1,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "item_03",
@@ -4678,7 +6004,11 @@
      "w": 35,
      "h": 85,
      "alphaCoverage": 0.372,
-     "unused": true
+     "partOf": "item_04",
+     "placements": 7,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "newspapers_mid_left",
@@ -4687,7 +6017,23 @@
      "w": 1012,
      "h": 484,
      "alphaCoverage": 0.953,
-     "unused": true
+     "partOf": "item_00",
+     "placements": 40,
+     "tints": [
+      "#949494"
+     ]
+    },
+    {
+     "id": "item_00",
+     "x": 0,
+     "y": 1024,
+     "w": 2048,
+     "h": 1024,
+     "alphaCoverage": 0.932,
+     "placements": 40,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "newspapers_mid_right",
@@ -4696,7 +6042,11 @@
      "w": 1017,
      "h": 497,
      "alphaCoverage": 0.98,
-     "unused": true
+     "partOf": "item_00",
+     "placements": 40,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "brosef_100k",
@@ -4705,7 +6055,11 @@
      "w": 420,
      "h": 520,
      "alphaCoverage": 1,
-     "unused": true
+     "partOf": "item_00",
+     "placements": 40,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "obituaries_page",
@@ -4714,7 +6068,11 @@
      "w": 527,
      "h": 535,
      "alphaCoverage": 0.966,
-     "unused": true
+     "partOf": "item_00",
+     "placements": 40,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "black_cauldron",
@@ -4723,7 +6081,11 @@
      "w": 967,
      "h": 493,
      "alphaCoverage": 0.998,
-     "unused": true
+     "partOf": "item_00",
+     "placements": 40,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "red_white_sticker",
@@ -4732,6 +6094,19 @@
      "w": 138,
      "h": 79,
      "alphaCoverage": 0.957,
+     "partOf": "item_00",
+     "placements": 40,
+     "tints": [
+      "#949494"
+     ]
+    },
+    {
+     "id": "life_beer",
+     "x": 9,
+     "y": 634,
+     "w": 516,
+     "h": 327,
+     "alphaCoverage": 0.992,
      "unused": true
     }
    ]
@@ -4755,16 +6130,10 @@
      "w": 2032,
      "h": 992,
      "alphaCoverage": 0.964,
-     "placements": 28
-    },
-    {
-     "id": "oracle_paper_sign",
-     "x": 0,
-     "y": 1528,
-     "w": 1024,
-     "h": 520,
-     "alphaCoverage": 1.0,
-     "placements": 5
+     "placements": 29,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "np_map_page",
@@ -4773,7 +6142,11 @@
      "w": 151,
      "h": 488,
      "alphaCoverage": 0.996,
-     "unused": true
+     "partOf": "item_00",
+     "placements": 29,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "np_oracle_gas_leaks",
@@ -4782,7 +6155,11 @@
      "w": 257,
      "h": 457,
      "alphaCoverage": 0.996,
-     "unused": true
+     "partOf": "item_00",
+     "placements": 29,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "np_obituaries_1",
@@ -4791,7 +6168,11 @@
      "w": 394,
      "h": 471,
      "alphaCoverage": 0.969,
-     "unused": true
+     "partOf": "item_00",
+     "placements": 29,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "np_edge_partial",
@@ -4800,7 +6181,11 @@
      "w": 98,
      "h": 473,
      "alphaCoverage": 0.435,
-     "unused": true
+     "partOf": "item_00",
+     "placements": 29,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "np_cite_societe_1",
@@ -4809,7 +6194,11 @@
      "w": 307,
      "h": 472,
      "alphaCoverage": 0.999,
-     "unused": true
+     "partOf": "item_00",
+     "placements": 29,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "np_rich_battle_1",
@@ -4818,7 +6207,11 @@
      "w": 285,
      "h": 472,
      "alphaCoverage": 1,
-     "unused": true
+     "partOf": "item_00",
+     "placements": 29,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "np_foreigners_moon",
@@ -4827,7 +6220,11 @@
      "w": 293,
      "h": 452,
      "alphaCoverage": 0.99,
-     "unused": true
+     "partOf": "item_00",
+     "placements": 29,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "np_columns_1",
@@ -4836,7 +6233,11 @@
      "w": 259,
      "h": 455,
      "alphaCoverage": 1,
-     "unused": true
+     "partOf": "item_00",
+     "placements": 29,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "np_today_1",
@@ -4845,7 +6246,11 @@
      "w": 277,
      "h": 502,
      "alphaCoverage": 0.977,
-     "unused": true
+     "partOf": "item_00",
+     "placements": 29,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "np_today_2",
@@ -4854,7 +6259,11 @@
      "w": 123,
      "h": 490,
      "alphaCoverage": 0.918,
-     "unused": true
+     "partOf": "item_00",
+     "placements": 29,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "np_columns_2",
@@ -4863,7 +6272,11 @@
      "w": 309,
      "h": 502,
      "alphaCoverage": 0.993,
-     "unused": true
+     "partOf": "item_00",
+     "placements": 29,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "np_soap_societe",
@@ -4872,7 +6285,11 @@
      "w": 269,
      "h": 489,
      "alphaCoverage": 1,
-     "unused": true
+     "partOf": "item_00",
+     "placements": 29,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "np_obituaries_2",
@@ -4881,7 +6298,11 @@
      "w": 283,
      "h": 497,
      "alphaCoverage": 0.994,
-     "unused": true
+     "partOf": "item_00",
+     "placements": 29,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "np_rich_battle_2",
@@ -4890,7 +6311,11 @@
      "w": 283,
      "h": 496,
      "alphaCoverage": 0.994,
-     "unused": true
+     "partOf": "item_00",
+     "placements": 29,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "np_oracle_partial",
@@ -4899,7 +6324,11 @@
      "w": 94,
      "h": 476,
      "alphaCoverage": 0.933,
-     "unused": true
+     "partOf": "item_00",
+     "placements": 29,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "np_foreigners_2",
@@ -4908,7 +6337,23 @@
      "w": 296,
      "h": 464,
      "alphaCoverage": 1,
-     "unused": true
+     "partOf": "item_00",
+     "placements": 29,
+     "tints": [
+      "#949494"
+     ]
+    },
+    {
+     "id": "oracle_paper_sign",
+     "x": 0,
+     "y": 1528,
+     "w": 1024,
+     "h": 520,
+     "alphaCoverage": 1.0,
+     "placements": 5,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "read_oracle_sign",
@@ -4940,7 +6385,10 @@
      "w": 1927,
      "h": 1985,
      "alphaCoverage": 0.16,
-     "placements": 10
+     "placements": 10,
+     "tints": [
+      "#4c7bff"
+     ]
     },
     {
      "id": "item_01",
@@ -4949,7 +6397,10 @@
      "w": 1929,
      "h": 1920,
      "alphaCoverage": 0.161,
-     "placements": 6
+     "placements": 6,
+     "tints": [
+      "#4c7bff"
+     ]
     },
     {
      "id": "item_02",
@@ -4958,7 +6409,10 @@
      "w": 40,
      "h": 143,
      "alphaCoverage": 0.02,
-     "placements": 2
+     "placements": 2,
+     "tints": [
+      "#4c7bff"
+     ]
     }
    ]
   },
@@ -4981,7 +6435,7 @@
      "w": 2048,
      "h": 2048,
      "alphaCoverage": 0.036,
-     "placements": 699
+     "placements": 745
     },
     {
      "id": "item_01",
@@ -4990,7 +6444,8 @@
      "w": 1024,
      "h": 1024,
      "alphaCoverage": 0.035,
-     "unused": true
+     "partOf": "item_00",
+     "placements": 745
     }
    ]
   },
@@ -5013,7 +6468,12 @@
      "w": 512,
      "h": 384,
      "alphaCoverage": 0.268,
-     "placements": 78
+     "placements": 79,
+     "tints": [
+      "#000000",
+      "#ffffff",
+      "#020202"
+     ]
     },
     {
      "id": "item_00",
@@ -5298,7 +6758,10 @@
      "w": 1088,
      "h": 128,
      "alphaCoverage": 0.441,
-     "placements": 10
+     "placements": 10,
+     "tints": [
+      "#180f0f"
+     ]
     },
     {
      "id": "item_36",
@@ -5307,7 +6770,10 @@
      "w": 960,
      "h": 128,
      "alphaCoverage": 0.442,
-     "placements": 4
+     "placements": 4,
+     "tints": [
+      "#cdd540"
+     ]
     },
     {
      "id": "item_37",
@@ -5771,7 +7237,36 @@
      "w": 1152,
      "h": 128,
      "alphaCoverage": 0.442,
-     "placements": 9
+     "placements": 9,
+     "tints": [
+      "#020202"
+     ]
+    },
+    {
+     "id": "item_01",
+     "x": 16,
+     "y": 262,
+     "w": 463,
+     "h": 111,
+     "alphaCoverage": 0.562,
+     "partOf": "item_18",
+     "placements": 9,
+     "tints": [
+      "#020202"
+     ]
+    },
+    {
+     "id": "item_02",
+     "x": 519,
+     "y": 262,
+     "w": 619,
+     "h": 111,
+     "alphaCoverage": 0.528,
+     "partOf": "item_18",
+     "placements": 9,
+     "tints": [
+      "#020202"
+     ]
     },
     {
      "id": "item_06",
@@ -5780,7 +7275,10 @@
      "w": 422,
      "h": 128,
      "alphaCoverage": 0.408,
-     "placements": 2
+     "placements": 2,
+     "tints": [
+      "#484848"
+     ]
     },
     {
      "id": "item_20",
@@ -5789,7 +7287,10 @@
      "w": 494,
      "h": 128,
      "alphaCoverage": 0.441,
-     "placements": 2
+     "placements": 2,
+     "tints": [
+      "#7b7b7b"
+     ]
     },
     {
      "id": "item_26",
@@ -5798,7 +7299,10 @@
      "w": 768,
      "h": 128,
      "alphaCoverage": 0.443,
-     "placements": 4
+     "placements": 4,
+     "tints": [
+      "#484848"
+     ]
     },
     {
      "id": "item_12",
@@ -5825,24 +7329,6 @@
      "w": 1461,
      "h": 235,
      "alphaCoverage": 0.479,
-     "unused": true
-    },
-    {
-     "id": "item_01",
-     "x": 16,
-     "y": 262,
-     "w": 463,
-     "h": 111,
-     "alphaCoverage": 0.562,
-     "unused": true
-    },
-    {
-     "id": "item_02",
-     "x": 519,
-     "y": 262,
-     "w": 619,
-     "h": 111,
-     "alphaCoverage": 0.528,
      "unused": true
     },
     {
@@ -6100,7 +7586,11 @@
      "w": 704,
      "h": 1360,
      "alphaCoverage": 1.0,
-     "placements": 71
+     "placements": 70,
+     "tints": [
+      "#ffffff",
+      "#bcbcbc"
+     ]
     },
     {
      "id": "item_00",
@@ -6119,6 +7609,16 @@
      "h": 481,
      "alphaCoverage": 1.0,
      "placements": 8
+    },
+    {
+     "id": "mosquito_prince",
+     "x": 1088,
+     "y": 1408,
+     "w": 960,
+     "h": 640,
+     "alphaCoverage": 1,
+     "partOf": "item_01",
+     "placements": 2
     },
     {
      "id": "item_01",
@@ -6162,15 +7662,6 @@
      "y": 8,
      "w": 54,
      "h": 577,
-     "alphaCoverage": 1,
-     "unused": true
-    },
-    {
-     "id": "mosquito_prince",
-     "x": 1088,
-     "y": 1408,
-     "w": 960,
-     "h": 640,
      "alphaCoverage": 1,
      "unused": true
     },
@@ -6496,7 +7987,11 @@
      "w": 640,
      "h": 1192,
      "alphaCoverage": 0.0,
-     "placements": 23
+     "placements": 23,
+     "tints": [
+      "#ffffff",
+      "#bcbcbc"
+     ]
     },
     {
      "id": "golden_loops_cereal",
@@ -6884,7 +8379,11 @@
      "w": 448,
      "h": 1312,
      "alphaCoverage": 1.0,
-     "placements": 196
+     "placements": 196,
+     "tints": [
+      "#ffffff",
+      "#bcbcbc"
+     ]
     },
     {
      "id": "item_04",
@@ -6970,7 +8469,29 @@
      "w": 1376,
      "h": 512,
      "alphaCoverage": 0.292,
-     "placements": 42
+     "placements": 42,
+     "tints": [
+      "#ffffff",
+      "#000000",
+      "#ff9c00",
+      "#020202"
+     ]
+    },
+    {
+     "id": "item_29",
+     "x": 0,
+     "y": 0,
+     "w": 1024,
+     "h": 256,
+     "alphaCoverage": 0.263,
+     "partOf": "item_33",
+     "placements": 42,
+     "tints": [
+      "#ffffff",
+      "#000000",
+      "#ff9c00",
+      "#020202"
+     ]
     },
     {
      "id": "item_02",
@@ -6982,13 +8503,65 @@
      "placements": 1
     },
     {
+     "id": "item_00",
+     "x": 35,
+     "y": 44,
+     "w": 524,
+     "h": 158,
+     "alphaCoverage": 0.482,
+     "partOf": "item_33",
+     "placements": 42,
+     "tints": [
+      "#ffffff",
+      "#000000",
+      "#ff9c00",
+      "#020202"
+     ]
+    },
+    {
+     "id": "item_01",
+     "x": 611,
+     "y": 44,
+     "w": 373,
+     "h": 156,
+     "alphaCoverage": 0.497,
+     "partOf": "item_33",
+     "placements": 42,
+     "tints": [
+      "#ffffff",
+      "#000000",
+      "#ff9c00",
+      "#020202"
+     ]
+    },
+    {
+     "id": "item_03",
+     "x": 0,
+     "y": 256,
+     "w": 1792,
+     "h": 256,
+     "alphaCoverage": 0.292,
+     "partOf": "item_33",
+     "placements": 42,
+     "tints": [
+      "#ffffff",
+      "#000000",
+      "#ff9c00",
+      "#020202"
+     ]
+    },
+    {
      "id": "item_05",
      "x": 0,
      "y": 512,
      "w": 1280,
      "h": 256,
      "alphaCoverage": 0.325,
-     "placements": 7
+     "placements": 7,
+     "tints": [
+      "#ffffff",
+      "#0062ff"
+     ]
     },
     {
      "id": "item_06",
@@ -7006,7 +8579,39 @@
      "w": 1152,
      "h": 256,
      "alphaCoverage": 0.309,
-     "placements": 4
+     "placements": 4,
+     "tints": [
+      "#000000",
+      "#436435"
+     ]
+    },
+    {
+     "id": "item_07",
+     "x": 53,
+     "y": 806,
+     "w": 583,
+     "h": 178,
+     "alphaCoverage": 0.516,
+     "partOf": "item_28",
+     "placements": 4,
+     "tints": [
+      "#000000",
+      "#436435"
+     ]
+    },
+    {
+     "id": "item_08",
+     "x": 694,
+     "y": 809,
+     "w": 426,
+     "h": 177,
+     "alphaCoverage": 0.499,
+     "partOf": "item_28",
+     "placements": 4,
+     "tints": [
+      "#000000",
+      "#436435"
+     ]
     },
     {
      "id": "item_31",
@@ -7015,7 +8620,173 @@
      "w": 2048,
      "h": 640,
      "alphaCoverage": 0.198,
-     "placements": 82
+     "placements": 86,
+     "tints": [
+      "#ffffff",
+      "#ffaf00",
+      "#000000",
+      "#023802"
+     ]
+    },
+    {
+     "id": "item_26",
+     "x": 0,
+     "y": 1024,
+     "w": 1536,
+     "h": 256,
+     "alphaCoverage": 0.239,
+     "partOf": "item_31",
+     "placements": 86,
+     "tints": [
+      "#ffffff",
+      "#ffaf00",
+      "#000000",
+      "#023802"
+     ]
+    },
+    {
+     "id": "item_09",
+     "x": 45,
+     "y": 1079,
+     "w": 608,
+     "h": 147,
+     "alphaCoverage": 0.481,
+     "partOf": "item_31",
+     "placements": 86,
+     "tints": [
+      "#ffffff",
+      "#ffaf00",
+      "#000000",
+      "#023802"
+     ]
+    },
+    {
+     "id": "item_10",
+     "x": 706,
+     "y": 1079,
+     "w": 797,
+     "h": 146,
+     "alphaCoverage": 0.438,
+     "partOf": "item_31",
+     "placements": 86,
+     "tints": [
+      "#ffffff",
+      "#ffaf00",
+      "#000000",
+      "#023802"
+     ]
+    },
+    {
+     "id": "item_27",
+     "x": 0,
+     "y": 1280,
+     "w": 1408,
+     "h": 256,
+     "alphaCoverage": 0.234,
+     "partOf": "item_31",
+     "placements": 86,
+     "tints": [
+      "#ffffff",
+      "#ffaf00",
+      "#000000",
+      "#023802"
+     ]
+    },
+    {
+     "id": "item_12",
+     "x": 602,
+     "y": 1334,
+     "w": 725,
+     "h": 148,
+     "alphaCoverage": 0.453,
+     "partOf": "item_31",
+     "placements": 86,
+     "tints": [
+      "#ffffff",
+      "#ffaf00",
+      "#000000",
+      "#023802"
+     ]
+    },
+    {
+     "id": "item_11",
+     "x": 78,
+     "y": 1336,
+     "w": 471,
+     "h": 144,
+     "alphaCoverage": 0.521,
+     "partOf": "item_31",
+     "placements": 86,
+     "tints": [
+      "#ffffff",
+      "#ffaf00",
+      "#000000",
+      "#023802"
+     ]
+    },
+    {
+     "id": "item_13",
+     "x": 1664,
+     "y": 1408,
+     "w": 128,
+     "h": 128,
+     "alphaCoverage": 0.354,
+     "partOf": "item_31",
+     "placements": 86,
+     "tints": [
+      "#ffffff",
+      "#ffaf00",
+      "#000000",
+      "#023802"
+     ]
+    },
+    {
+     "id": "item_14",
+     "x": 1792,
+     "y": 1408,
+     "w": 128,
+     "h": 128,
+     "alphaCoverage": 0.36,
+     "partOf": "item_31",
+     "placements": 86,
+     "tints": [
+      "#ffffff",
+      "#ffaf00",
+      "#000000",
+      "#023802"
+     ]
+    },
+    {
+     "id": "item_15",
+     "x": 0,
+     "y": 1536,
+     "w": 640,
+     "h": 128,
+     "alphaCoverage": 0.351,
+     "partOf": "item_31",
+     "placements": 86,
+     "tints": [
+      "#ffffff",
+      "#ffaf00",
+      "#000000",
+      "#023802"
+     ]
+    },
+    {
+     "id": "item_16",
+     "x": 1152,
+     "y": 1536,
+     "w": 896,
+     "h": 128,
+     "alphaCoverage": 0.355,
+     "partOf": "item_31",
+     "placements": 86,
+     "tints": [
+      "#ffffff",
+      "#ffaf00",
+      "#000000",
+      "#023802"
+     ]
     },
     {
      "id": "item_30",
@@ -7024,7 +8795,65 @@
      "w": 896,
      "h": 256,
      "alphaCoverage": 0.228,
-     "placements": 143
+     "placements": 143,
+     "tints": [
+      "#ffffff",
+      "#000000",
+      "#020202",
+      "#ffaf00",
+      "#d7d7d7"
+     ]
+    },
+    {
+     "id": "item_17",
+     "x": 58,
+     "y": 1690,
+     "w": 135,
+     "h": 74,
+     "alphaCoverage": 0.482,
+     "partOf": "item_30",
+     "placements": 143,
+     "tints": [
+      "#ffffff",
+      "#000000",
+      "#020202",
+      "#ffaf00",
+      "#d7d7d7"
+     ]
+    },
+    {
+     "id": "item_18",
+     "x": 279,
+     "y": 1694,
+     "w": 210,
+     "h": 72,
+     "alphaCoverage": 0.57,
+     "partOf": "item_30",
+     "placements": 143,
+     "tints": [
+      "#ffffff",
+      "#000000",
+      "#020202",
+      "#ffaf00",
+      "#d7d7d7"
+     ]
+    },
+    {
+     "id": "item_19",
+     "x": 527,
+     "y": 1694,
+     "w": 225,
+     "h": 72,
+     "alphaCoverage": 0.513,
+     "partOf": "item_30",
+     "placements": 143,
+     "tints": [
+      "#ffffff",
+      "#000000",
+      "#020202",
+      "#ffaf00",
+      "#d7d7d7"
+     ]
     },
     {
      "id": "item_32",
@@ -7036,202 +8865,14 @@
      "placements": 1
     },
     {
-     "id": "item_25",
-     "x": 32,
-     "y": 1920,
-     "w": 704,
-     "h": 128,
-     "alphaCoverage": 0.273,
-     "placements": 17
-    },
-    {
-     "id": "item_29",
-     "x": 0,
-     "y": 0,
-     "w": 1024,
-     "h": 256,
-     "alphaCoverage": 0.263,
-     "unused": true
-    },
-    {
-     "id": "item_00",
-     "x": 35,
-     "y": 44,
-     "w": 524,
-     "h": 158,
-     "alphaCoverage": 0.482,
-     "unused": true
-    },
-    {
-     "id": "item_01",
-     "x": 611,
-     "y": 44,
-     "w": 373,
-     "h": 156,
-     "alphaCoverage": 0.497,
-     "unused": true
-    },
-    {
-     "id": "item_03",
-     "x": 0,
-     "y": 256,
-     "w": 1792,
-     "h": 256,
-     "alphaCoverage": 0.292,
-     "unused": true
-    },
-    {
-     "id": "item_04",
-     "x": 1388,
-     "y": 294,
-     "w": 272,
-     "h": 185,
-     "alphaCoverage": 0.47,
-     "unused": true
-    },
-    {
-     "id": "item_07",
-     "x": 53,
-     "y": 806,
-     "w": 583,
-     "h": 178,
-     "alphaCoverage": 0.516,
-     "unused": true
-    },
-    {
-     "id": "item_08",
-     "x": 694,
-     "y": 809,
-     "w": 426,
-     "h": 177,
-     "alphaCoverage": 0.499,
-     "unused": true
-    },
-    {
-     "id": "item_26",
-     "x": 0,
-     "y": 1024,
-     "w": 1536,
-     "h": 256,
-     "alphaCoverage": 0.239,
-     "unused": true
-    },
-    {
-     "id": "item_09",
-     "x": 45,
-     "y": 1079,
-     "w": 608,
-     "h": 147,
-     "alphaCoverage": 0.481,
-     "unused": true
-    },
-    {
-     "id": "item_10",
-     "x": 706,
-     "y": 1079,
-     "w": 797,
-     "h": 146,
-     "alphaCoverage": 0.438,
-     "unused": true
-    },
-    {
-     "id": "item_27",
-     "x": 0,
-     "y": 1280,
-     "w": 1408,
-     "h": 256,
-     "alphaCoverage": 0.234,
-     "unused": true
-    },
-    {
-     "id": "item_12",
-     "x": 602,
-     "y": 1334,
-     "w": 725,
-     "h": 148,
-     "alphaCoverage": 0.453,
-     "unused": true
-    },
-    {
-     "id": "item_11",
-     "x": 78,
-     "y": 1336,
-     "w": 471,
-     "h": 144,
-     "alphaCoverage": 0.521,
-     "unused": true
-    },
-    {
-     "id": "item_13",
-     "x": 1664,
-     "y": 1408,
-     "w": 128,
-     "h": 128,
-     "alphaCoverage": 0.354,
-     "unused": true
-    },
-    {
-     "id": "item_14",
-     "x": 1792,
-     "y": 1408,
-     "w": 128,
-     "h": 128,
-     "alphaCoverage": 0.36,
-     "unused": true
-    },
-    {
-     "id": "item_15",
-     "x": 0,
-     "y": 1536,
-     "w": 640,
-     "h": 128,
-     "alphaCoverage": 0.351,
-     "unused": true
-    },
-    {
-     "id": "item_16",
-     "x": 1152,
-     "y": 1536,
-     "w": 896,
-     "h": 128,
-     "alphaCoverage": 0.355,
-     "unused": true
-    },
-    {
-     "id": "item_17",
-     "x": 58,
-     "y": 1690,
-     "w": 135,
-     "h": 74,
-     "alphaCoverage": 0.482,
-     "unused": true
-    },
-    {
-     "id": "item_18",
-     "x": 279,
-     "y": 1694,
-     "w": 210,
-     "h": 72,
-     "alphaCoverage": 0.57,
-     "unused": true
-    },
-    {
-     "id": "item_19",
-     "x": 527,
-     "y": 1694,
-     "w": 225,
-     "h": 72,
-     "alphaCoverage": 0.513,
-     "unused": true
-    },
-    {
      "id": "item_22",
      "x": 1299,
      "y": 1801,
      "w": 225,
      "h": 230,
      "alphaCoverage": 0.424,
-     "unused": true
+     "partOf": "item_32",
+     "placements": 1
     },
     {
      "id": "item_24",
@@ -7240,7 +8881,8 @@
      "w": 230,
      "h": 227,
      "alphaCoverage": 0.375,
-     "unused": true
+     "partOf": "item_32",
+     "placements": 1
     },
     {
      "id": "item_23",
@@ -7249,7 +8891,8 @@
      "w": 225,
      "h": 214,
      "alphaCoverage": 0.198,
-     "unused": true
+     "partOf": "item_32",
+     "placements": 1
     },
     {
      "id": "item_20",
@@ -7258,7 +8901,15 @@
      "w": 532,
      "h": 74,
      "alphaCoverage": 0.502,
-     "unused": true
+     "partOf": "item_30",
+     "placements": 143,
+     "tints": [
+      "#ffffff",
+      "#000000",
+      "#020202",
+      "#ffaf00",
+      "#d7d7d7"
+     ]
     },
     {
      "id": "item_21",
@@ -7267,6 +8918,37 @@
      "w": 267,
      "h": 74,
      "alphaCoverage": 0.551,
+     "partOf": "item_30",
+     "placements": 143,
+     "tints": [
+      "#ffffff",
+      "#000000",
+      "#020202",
+      "#ffaf00",
+      "#d7d7d7"
+     ]
+    },
+    {
+     "id": "item_25",
+     "x": 32,
+     "y": 1920,
+     "w": 704,
+     "h": 128,
+     "alphaCoverage": 0.273,
+     "placements": 17,
+     "tints": [
+      "#ffffff",
+      "#000000",
+      "#020202"
+     ]
+    },
+    {
+     "id": "item_04",
+     "x": 1388,
+     "y": 294,
+     "w": 272,
+     "h": 185,
+     "alphaCoverage": 0.47,
      "unused": true
     }
    ]
@@ -7290,7 +8972,11 @@
      "w": 448,
      "h": 128,
      "alphaCoverage": 0.456,
-     "placements": 3
+     "placements": 3,
+     "tints": [
+      "#000000",
+      "#ffffff"
+     ]
     },
     {
      "id": "item_11",
@@ -7299,7 +8985,10 @@
      "w": 895,
      "h": 256,
      "alphaCoverage": 0.455,
-     "placements": 3
+     "placements": 3,
+     "tints": [
+      "#020202"
+     ]
     },
     {
      "id": "item_37",
@@ -7308,7 +8997,49 @@
      "w": 1183,
      "h": 256,
      "alphaCoverage": 0.438,
-     "placements": 3
+     "placements": 3,
+     "tints": [
+      "#020202"
+     ]
+    },
+    {
+     "id": "item_43",
+     "x": 896,
+     "y": 1024,
+     "w": 560,
+     "h": 128,
+     "alphaCoverage": 0.457,
+     "partOf": "item_37",
+     "placements": 3,
+     "tints": [
+      "#020202"
+     ]
+    },
+    {
+     "id": "item_20",
+     "x": 12,
+     "y": 1029,
+     "w": 806,
+     "h": 108,
+     "alphaCoverage": 0.53,
+     "partOf": "item_37",
+     "placements": 3,
+     "tints": [
+      "#020202"
+     ]
+    },
+    {
+     "id": "item_22",
+     "x": 19,
+     "y": 1156,
+     "w": 806,
+     "h": 111,
+     "alphaCoverage": 0.569,
+     "partOf": "item_37",
+     "placements": 3,
+     "tints": [
+      "#020202"
+     ]
     },
     {
      "id": "item_39",
@@ -7317,7 +9048,36 @@
      "w": 1024,
      "h": 256,
      "alphaCoverage": 0.412,
-     "placements": 2
+     "placements": 2,
+     "tints": [
+      "#020202"
+     ]
+    },
+    {
+     "id": "item_23",
+     "x": 12,
+     "y": 1288,
+     "w": 768,
+     "h": 109,
+     "alphaCoverage": 0.534,
+     "partOf": "item_39",
+     "placements": 2,
+     "tints": [
+      "#020202"
+     ]
+    },
+    {
+     "id": "item_25",
+     "x": 15,
+     "y": 1418,
+     "w": 690,
+     "h": 110,
+     "alphaCoverage": 0.548,
+     "partOf": "item_39",
+     "placements": 2,
+     "tints": [
+      "#020202"
+     ]
     },
     {
      "id": "item_38",
@@ -7326,7 +9086,25 @@
      "w": 1153,
      "h": 256,
      "alphaCoverage": 0.324,
-     "placements": 4
+     "placements": 4,
+     "tints": [
+      "#020202",
+      "#ffffff"
+     ]
+    },
+    {
+     "id": "item_28",
+     "x": 1550,
+     "y": 1547,
+     "w": 318,
+     "h": 110,
+     "alphaCoverage": 0.534,
+     "partOf": "item_38",
+     "placements": 4,
+     "tints": [
+      "#020202",
+      "#ffffff"
+     ]
     },
     {
      "id": "item_29",
@@ -7336,6 +9114,34 @@
      "h": 128,
      "alphaCoverage": 0.437,
      "placements": 2
+    },
+    {
+     "id": "item_30",
+     "x": 780,
+     "y": 1670,
+     "w": 619,
+     "h": 111,
+     "alphaCoverage": 0.528,
+     "partOf": "item_38",
+     "placements": 4,
+     "tints": [
+      "#020202",
+      "#ffffff"
+     ]
+    },
+    {
+     "id": "item_31",
+     "x": 1547,
+     "y": 1674,
+     "w": 293,
+     "h": 109,
+     "alphaCoverage": 0.613,
+     "partOf": "item_38",
+     "placements": 4,
+     "tints": [
+      "#020202",
+      "#ffffff"
+     ]
     },
     {
      "id": "item_01",
@@ -7536,15 +9342,6 @@
      "unused": true
     },
     {
-     "id": "item_43",
-     "x": 896,
-     "y": 1024,
-     "w": 560,
-     "h": 128,
-     "alphaCoverage": 0.457,
-     "unused": true
-    },
-    {
      "id": "item_46",
      "x": 1868,
      "y": 1024,
@@ -7563,15 +9360,6 @@
      "unused": true
     },
     {
-     "id": "item_20",
-     "x": 12,
-     "y": 1029,
-     "w": 806,
-     "h": 108,
-     "alphaCoverage": 0.53,
-     "unused": true
-    },
-    {
      "id": "item_21",
      "x": 907,
      "y": 1034,
@@ -7581,39 +9369,12 @@
      "unused": true
     },
     {
-     "id": "item_22",
-     "x": 19,
-     "y": 1156,
-     "w": 806,
-     "h": 111,
-     "alphaCoverage": 0.569,
-     "unused": true
-    },
-    {
-     "id": "item_23",
-     "x": 12,
-     "y": 1288,
-     "w": 768,
-     "h": 109,
-     "alphaCoverage": 0.534,
-     "unused": true
-    },
-    {
      "id": "item_24",
      "x": 907,
      "y": 1289,
      "w": 574,
      "h": 109,
      "alphaCoverage": 0.554,
-     "unused": true
-    },
-    {
-     "id": "item_25",
-     "x": 15,
-     "y": 1418,
-     "w": 690,
-     "h": 110,
-     "alphaCoverage": 0.548,
      "unused": true
     },
     {
@@ -7632,33 +9393,6 @@
      "w": 704,
      "h": 128,
      "alphaCoverage": 0.404,
-     "unused": true
-    },
-    {
-     "id": "item_28",
-     "x": 1550,
-     "y": 1547,
-     "w": 318,
-     "h": 110,
-     "alphaCoverage": 0.534,
-     "unused": true
-    },
-    {
-     "id": "item_30",
-     "x": 780,
-     "y": 1670,
-     "w": 619,
-     "h": 111,
-     "alphaCoverage": 0.528,
-     "unused": true
-    },
-    {
-     "id": "item_31",
-     "x": 1547,
-     "y": 1674,
-     "w": 293,
-     "h": 109,
-     "alphaCoverage": 0.613,
      "unused": true
     },
     {
@@ -7736,7 +9470,10 @@
      "w": 2048,
      "h": 512,
      "alphaCoverage": 1.0,
-     "placements": 8
+     "placements": 7,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "item_24",
@@ -7745,7 +9482,10 @@
      "w": 2046,
      "h": 481,
      "alphaCoverage": 1.0,
-     "placements": 3
+     "placements": 3,
+     "tints": [
+      "#b1b1b1"
+     ]
     },
     {
      "id": "item_25",
@@ -7754,7 +9494,10 @@
      "w": 2048,
      "h": 128,
      "alphaCoverage": 0.124,
-     "placements": 19
+     "placements": 19,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "item_12",
@@ -7763,7 +9506,11 @@
      "w": 37,
      "h": 55,
      "alphaCoverage": 0.518,
-     "unused": true
+     "partOf": "item_25",
+     "placements": 19,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "item_16",
@@ -7772,7 +9519,11 @@
      "w": 35,
      "h": 55,
      "alphaCoverage": 0.577,
-     "unused": true
+     "partOf": "item_25",
+     "placements": 19,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "item_07",
@@ -7781,7 +9532,11 @@
      "w": 38,
      "h": 55,
      "alphaCoverage": 0.597,
-     "unused": true
+     "partOf": "item_25",
+     "placements": 19,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "item_10",
@@ -7790,7 +9545,11 @@
      "w": 37,
      "h": 55,
      "alphaCoverage": 0.514,
-     "unused": true
+     "partOf": "item_25",
+     "placements": 19,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "item_13",
@@ -7799,7 +9558,11 @@
      "w": 38,
      "h": 53,
      "alphaCoverage": 0.65,
-     "unused": true
+     "partOf": "item_25",
+     "placements": 19,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "item_14",
@@ -7808,7 +9571,11 @@
      "w": 30,
      "h": 53,
      "alphaCoverage": 0.672,
-     "unused": true
+     "partOf": "item_25",
+     "placements": 19,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "item_15",
@@ -7817,7 +9584,11 @@
      "w": 30,
      "h": 53,
      "alphaCoverage": 0.672,
-     "unused": true
+     "partOf": "item_25",
+     "placements": 19,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "item_17",
@@ -7826,7 +9597,11 @@
      "w": 31,
      "h": 53,
      "alphaCoverage": 0.667,
-     "unused": true
+     "partOf": "item_25",
+     "placements": 19,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "item_18",
@@ -7835,7 +9610,11 @@
      "w": 38,
      "h": 55,
      "alphaCoverage": 0.595,
-     "unused": true
+     "partOf": "item_25",
+     "placements": 19,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "item_19",
@@ -7844,7 +9623,11 @@
      "w": 38,
      "h": 55,
      "alphaCoverage": 0.594,
-     "unused": true
+     "partOf": "item_25",
+     "placements": 19,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "item_04",
@@ -7853,7 +9636,11 @@
      "w": 35,
      "h": 55,
      "alphaCoverage": 0.577,
-     "unused": true
+     "partOf": "item_25",
+     "placements": 19,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "item_05",
@@ -7862,7 +9649,11 @@
      "w": 35,
      "h": 54,
      "alphaCoverage": 0.59,
-     "unused": true
+     "partOf": "item_25",
+     "placements": 19,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "item_06",
@@ -7871,7 +9662,11 @@
      "w": 35,
      "h": 54,
      "alphaCoverage": 0.702,
-     "unused": true
+     "partOf": "item_25",
+     "placements": 19,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "item_08",
@@ -7880,7 +9675,11 @@
      "w": 34,
      "h": 54,
      "alphaCoverage": 0.68,
-     "unused": true
+     "partOf": "item_25",
+     "placements": 19,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "item_09",
@@ -7889,7 +9688,11 @@
      "w": 36,
      "h": 54,
      "alphaCoverage": 0.606,
-     "unused": true
+     "partOf": "item_25",
+     "placements": 19,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "item_11",
@@ -7898,7 +9701,11 @@
      "w": 31,
      "h": 54,
      "alphaCoverage": 0.651,
-     "unused": true
+     "partOf": "item_25",
+     "placements": 19,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "item_01",
@@ -7907,7 +9714,11 @@
      "w": 48,
      "h": 53,
      "alphaCoverage": 0.721,
-     "unused": true
+     "partOf": "item_25",
+     "placements": 19,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "item_02",
@@ -7916,7 +9727,11 @@
      "w": 31,
      "h": 53,
      "alphaCoverage": 0.667,
-     "unused": true
+     "partOf": "item_25",
+     "placements": 19,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "item_03",
@@ -7925,7 +9740,11 @@
      "w": 43,
      "h": 53,
      "alphaCoverage": 0.496,
-     "unused": true
+     "partOf": "item_25",
+     "placements": 19,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "item_20",
@@ -7934,7 +9753,11 @@
      "w": 35,
      "h": 55,
      "alphaCoverage": 0.576,
-     "unused": true
+     "partOf": "item_25",
+     "placements": 19,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "item_23",
@@ -7943,7 +9766,11 @@
      "w": 35,
      "h": 55,
      "alphaCoverage": 0.577,
-     "unused": true
+     "partOf": "item_25",
+     "placements": 19,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "item_21",
@@ -7952,7 +9779,11 @@
      "w": 35,
      "h": 53,
      "alphaCoverage": 0.596,
-     "unused": true
+     "partOf": "item_25",
+     "placements": 19,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "item_22",
@@ -7961,7 +9792,11 @@
      "w": 36,
      "h": 53,
      "alphaCoverage": 0.689,
-     "unused": true
+     "partOf": "item_25",
+     "placements": 19,
+     "tints": [
+      "#949494"
+     ]
     }
    ]
   },
@@ -7987,13 +9822,23 @@
      "placements": 2
     },
     {
+     "id": "item_03",
+     "x": 1136,
+     "y": 1376,
+     "w": 912,
+     "h": 672,
+     "alphaCoverage": 0.491,
+     "partOf": "item_01",
+     "placements": 36
+    },
+    {
      "id": "item_01",
      "x": 3,
      "y": 1384,
      "w": 2045,
      "h": 664,
      "alphaCoverage": 0.458,
-     "placements": 33
+     "placements": 36
     },
     {
      "id": "item_02",
@@ -8002,15 +9847,6 @@
      "w": 2048,
      "h": 360,
      "alphaCoverage": 0.755,
-     "unused": true
-    },
-    {
-     "id": "item_03",
-     "x": 1136,
-     "y": 1376,
-     "w": 912,
-     "h": 672,
-     "alphaCoverage": 0.491,
      "unused": true
     }
    ]
@@ -8043,7 +9879,8 @@
      "w": 1576,
      "h": 904,
      "alphaCoverage": 1,
-     "unused": true
+     "partOf": "item_05",
+     "placements": 1
     },
     {
      "id": "item_00",
@@ -8138,7 +9975,7 @@
      "w": 1024,
      "h": 512,
      "alphaCoverage": 1.0,
-     "placements": 221
+     "placements": 238
     },
     {
      "id": "item_02",
@@ -8147,7 +9984,11 @@
      "w": 1024,
      "h": 512,
      "alphaCoverage": 1.0,
-     "placements": 5
+     "placements": 5,
+     "tints": [
+      "#bcbcbc",
+      "#ffffff"
+     ]
     },
     {
      "id": "item_05",
@@ -8156,7 +9997,10 @@
      "w": 999,
      "h": 480,
      "alphaCoverage": 1.0,
-     "placements": 9
+     "placements": 8,
+     "tints": [
+      "#949494"
+     ]
     },
     {
      "id": "item_08",
@@ -8165,7 +10009,10 @@
      "w": 256,
      "h": 1024,
      "alphaCoverage": 1.0,
-     "placements": 1
+     "placements": 2,
+     "tints": [
+      "#ff6a02"
+     ]
     },
     {
      "id": "item_01",
@@ -8174,7 +10021,10 @@
      "w": 1025,
      "h": 387,
      "alphaCoverage": 1.0,
-     "placements": 2
+     "placements": 2,
+     "tints": [
+      "#bcbcbc"
+     ]
     },
     {
      "id": "item_04",
@@ -8224,7 +10074,10 @@
      "w": 242,
      "h": 414,
      "alphaCoverage": 0.275,
-     "placements": 17
+     "placements": 17,
+     "tints": [
+      "#5e3500"
+     ]
     },
     {
      "id": "item_01",
@@ -8233,7 +10086,10 @@
      "w": 320,
      "h": 414,
      "alphaCoverage": 0.332,
-     "placements": 19
+     "placements": 19,
+     "tints": [
+      "#5e3500"
+     ]
     },
     {
      "id": "item_02",
@@ -8242,7 +10098,10 @@
      "w": 320,
      "h": 414,
      "alphaCoverage": 0.345,
-     "placements": 18
+     "placements": 18,
+     "tints": [
+      "#5e3500"
+     ]
     },
     {
      "id": "item_15",
@@ -8251,7 +10110,10 @@
      "w": 633,
      "h": 414,
      "alphaCoverage": 0.335,
-     "placements": 44
+     "placements": 44,
+     "tints": [
+      "#5e3500"
+     ]
     },
     {
      "id": "item_09",
@@ -8260,43 +10122,10 @@
      "w": 320,
      "h": 414,
      "alphaCoverage": 0.391,
-     "placements": 39
-    },
-    {
-     "id": "item_10",
-     "x": 64,
-     "y": 636,
-     "w": 768,
-     "h": 512,
-     "alphaCoverage": 0.744,
-     "placements": 4
-    },
-    {
-     "id": "item_11",
-     "x": 896,
-     "y": 636,
-     "w": 64,
-     "h": 512,
-     "alphaCoverage": 0.992,
-     "placements": 93
-    },
-    {
-     "id": "item_12",
-     "x": 1024,
-     "y": 636,
-     "w": 2048,
-     "h": 512,
-     "alphaCoverage": 0.569,
-     "placements": 54
-    },
-    {
-     "id": "item_14",
-     "x": 3264,
-     "y": 636,
-     "w": 768,
-     "h": 512,
-     "alphaCoverage": 0.747,
-     "placements": 5
+     "placements": 39,
+     "tints": [
+      "#5e3500"
+     ]
     },
     {
      "id": "item_03",
@@ -8305,7 +10134,11 @@
      "w": 252,
      "h": 334,
      "alphaCoverage": 0.486,
-     "unused": true
+     "partOf": "item_15",
+     "placements": 44,
+     "tints": [
+      "#5e3500"
+     ]
     },
     {
      "id": "item_04",
@@ -8314,7 +10147,59 @@
      "w": 251,
      "h": 334,
      "alphaCoverage": 0.561,
-     "unused": true
+     "partOf": "item_15",
+     "placements": 44,
+     "tints": [
+      "#5e3500"
+     ]
+    },
+    {
+     "id": "item_10",
+     "x": 64,
+     "y": 636,
+     "w": 768,
+     "h": 512,
+     "alphaCoverage": 0.744,
+     "placements": 4,
+     "tints": [
+      "#5e3500"
+     ]
+    },
+    {
+     "id": "item_11",
+     "x": 896,
+     "y": 636,
+     "w": 64,
+     "h": 512,
+     "alphaCoverage": 0.992,
+     "placements": 93,
+     "tints": [
+      "#5e3500"
+     ]
+    },
+    {
+     "id": "item_12",
+     "x": 1024,
+     "y": 636,
+     "w": 2048,
+     "h": 512,
+     "alphaCoverage": 0.569,
+     "placements": 54,
+     "tints": [
+      "#5e3500"
+     ]
+    },
+    {
+     "id": "item_14",
+     "x": 3264,
+     "y": 636,
+     "w": 768,
+     "h": 512,
+     "alphaCoverage": 0.747,
+     "placements": 5,
+     "tints": [
+      "#5e3500"
+     ]
     },
     {
      "id": "item_05",
@@ -8597,6 +10482,16 @@
      "placements": 1
     },
     {
+     "id": "painting_21",
+     "x": 913,
+     "y": 508,
+     "w": 111,
+     "h": 189,
+     "alphaCoverage": 1,
+     "partOf": "item_03",
+     "placements": 1
+    },
+    {
      "id": "item_05",
      "x": 748,
      "y": 513,
@@ -8640,6 +10535,26 @@
      "h": 148,
      "alphaCoverage": 1.0,
      "placements": 2
+    },
+    {
+     "id": "painting_30",
+     "x": 751,
+     "y": 697,
+     "w": 163,
+     "h": 44,
+     "alphaCoverage": 1,
+     "partOf": "item_04",
+     "placements": 1
+    },
+    {
+     "id": "painting_31",
+     "x": 914,
+     "y": 697,
+     "w": 110,
+     "h": 149,
+     "alphaCoverage": 1,
+     "partOf": "item_03",
+     "placements": 1
     },
     {
      "id": "painting_22",
@@ -8764,33 +10679,6 @@
      "y": 508,
      "w": 181,
      "h": 189,
-     "alphaCoverage": 1,
-     "unused": true
-    },
-    {
-     "id": "painting_21",
-     "x": 913,
-     "y": 508,
-     "w": 111,
-     "h": 189,
-     "alphaCoverage": 1,
-     "unused": true
-    },
-    {
-     "id": "painting_30",
-     "x": 751,
-     "y": 697,
-     "w": 163,
-     "h": 44,
-     "alphaCoverage": 1,
-     "unused": true
-    },
-    {
-     "id": "painting_31",
-     "x": 914,
-     "y": 697,
-     "w": 110,
-     "h": 149,
      "alphaCoverage": 1,
      "unused": true
     },
@@ -8956,7 +10844,17 @@
      "w": 382,
      "h": 1500,
      "alphaCoverage": 1.0,
-     "placements": 52
+     "placements": 53
+    },
+    {
+     "id": "item_01",
+     "x": 1504,
+     "y": 552,
+     "w": 400,
+     "h": 1496,
+     "alphaCoverage": 1,
+     "partOf": "item_03",
+     "placements": 53
     },
     {
      "id": "item_05",
@@ -8974,16 +10872,7 @@
      "w": 1504,
      "h": 389,
      "alphaCoverage": 1.0,
-     "placements": 49
-    },
-    {
-     "id": "item_01",
-     "x": 1504,
-     "y": 552,
-     "w": 400,
-     "h": 1496,
-     "alphaCoverage": 1,
-     "unused": true
+     "placements": 50
     },
     {
      "id": "item_04",
@@ -8992,7 +10881,8 @@
      "w": 1500,
      "h": 381,
      "alphaCoverage": 1,
-     "unused": true
+     "partOf": "item_02",
+     "placements": 50
     }
    ]
   },
@@ -9001,7 +10891,12 @@
    "category": "signage",
    "curated": true,
    "materials": [
-    "materials/signage/posters_illum.vmat"
+    "materials/signage/posters_illum.vmat",
+    "materials/signage/blue_illum.vmat",
+    "materials/signage/lightbox_tintable_illum.vmat",
+    "materials/signage/orange_illum.vmat",
+    "materials/signage/purple_illum.vmat",
+    "materials/signage/yellow_illum.vmat"
    ],
    "colorTexture": "signage_posters_01_color.png",
    "transTexture": null,
@@ -9233,7 +11128,10 @@
      "w": 52,
      "h": 1792,
      "alphaCoverage": 0.062,
-     "placements": 15
+     "placements": 15,
+     "tints": [
+      "#8d8d8d"
+     ]
     },
     {
      "id": "item_01",
@@ -9242,7 +11140,10 @@
      "w": 202,
      "h": 1792,
      "alphaCoverage": 0.356,
-     "placements": 17
+     "placements": 17,
+     "tints": [
+      "#8d8d8d"
+     ]
     },
     {
      "id": "item_15",
@@ -9618,7 +11519,10 @@
      "w": 512,
      "h": 384,
      "alphaCoverage": 0.241,
-     "placements": 4
+     "placements": 4,
+     "tints": [
+      "#020202"
+     ]
     },
     {
      "id": "item_07",
@@ -9627,7 +11531,11 @@
      "w": 256,
      "h": 384,
      "alphaCoverage": 0.059,
-     "placements": 11
+     "placements": 11,
+     "tints": [
+      "#ffaf00",
+      "#37ffaa"
+     ]
     },
     {
      "id": "item_06",
@@ -9636,7 +11544,10 @@
      "w": 512,
      "h": 362,
      "alphaCoverage": 0.275,
-     "placements": 1
+     "placements": 1,
+     "tints": [
+      "#6fdbdb"
+     ]
     },
     {
      "id": "item_04",
@@ -9645,7 +11556,10 @@
      "w": 384,
      "h": 512,
      "alphaCoverage": 0.187,
-     "placements": 2
+     "placements": 2,
+     "tints": [
+      "#37ff00"
+     ]
     },
     {
      "id": "item_05",
@@ -9654,7 +11568,11 @@
      "w": 512,
      "h": 384,
      "alphaCoverage": 0.08,
-     "placements": 2
+     "placements": 2,
+     "tints": [
+      "#df3838",
+      "#ff9c00"
+     ]
     },
     {
      "id": "item_02",
@@ -9663,7 +11581,10 @@
      "w": 512,
      "h": 512,
      "alphaCoverage": 0.255,
-     "placements": 1
+     "placements": 1,
+     "tints": [
+      "#430e01"
+     ]
     },
     {
      "id": "item_00",
@@ -9672,7 +11593,11 @@
      "w": 512,
      "h": 512,
      "alphaCoverage": 0.136,
-     "placements": 42
+     "placements": 41,
+     "tints": [
+      "#ff9c00",
+      "#a67206"
+     ]
     },
     {
      "id": "item_01",
@@ -9681,7 +11606,10 @@
      "w": 512,
      "h": 512,
      "alphaCoverage": 0.219,
-     "placements": 1
+     "placements": 1,
+     "tints": [
+      "#e8611e"
+     ]
     }
    ]
   },
@@ -9754,7 +11682,7 @@
      "w": 502,
      "h": 1024,
      "alphaCoverage": 1.0,
-     "placements": 2
+     "placements": 1
     },
     {
      "id": "item_06",

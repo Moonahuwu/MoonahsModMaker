@@ -24,6 +24,14 @@ interface ManifestPoster {
   unused?: boolean;
   /** How many times the maps place this region (manifest v2). */
   placements?: number;
+  /** The colours the maps draw this region in, most placements first
+   *  (#rrggbb). Every overlay placement carries its own tint, and the white
+   *  graffiti sheets are only ever seen coloured: the game multiplies the
+   *  art by it. Absent = always shown untinted. */
+  tints?: string[];
+  /** No quad samples this region on its own, but it lies inside the placed
+   *  region with this id, so it IS on the map (one tag of a composite). */
+  partOf?: string;
 }
 interface ManifestSheet {
   id: string;
@@ -254,6 +262,10 @@ export function PostersTab({
   const [downloading, setDownloading] = useState(false);
   // Rect being live-dragged (rendered instead of the committed rect).
   const [live, setLive] = useState<{ id: string; rect: Rect } | null>(null);
+  // Details panel: preview the selected region multiplied by one of its
+  // in-game tints (null = the texture as stored).
+  const [tintPreview, setTintPreview] = useState<string | null>(null);
+  useEffect(() => setTintPreview(null), [selected]);
   const liveRef = useRef<{ id: string; rect: Rect } | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
@@ -1055,7 +1067,9 @@ export function PostersTab({
               draggable={false}
             />
           )}
-          {allPosters.map((p) => {
+          {/* Biggest first: a region that sits inside a bigger placed one
+              (partOf) must render on top or it could never be clicked. */}
+          {[...allPosters].sort((a, b) => b.w * b.h - a.w * a.h).map((p) => {
             const id = `${sheet.id}::${p.id}`;
             const isHidden = hiddenSet.has(id);
             if (isHidden && !showUnused) return null;
@@ -1137,6 +1151,31 @@ export function PostersTab({
                       draggable={false}
                     />
                   </>
+                )}
+                {isSel && tintPreview && (
+                  <div
+                    className="pointer-events-none absolute inset-0"
+                    style={{ background: tintPreview, mixBlendMode: "multiply" }}
+                  />
+                )}
+                {!isHidden && p.tints && p.tints.length > 0 && (
+                  <span
+                    className="pointer-events-none absolute right-0 top-0 flex"
+                    style={{ gap: 2 / view.zoom, padding: 2 / view.zoom }}
+                  >
+                    {p.tints.slice(0, 4).map((c) => (
+                      <span
+                        key={c}
+                        className="rounded-full"
+                        style={{
+                          width: 7 / view.zoom,
+                          height: 7 / view.zoom,
+                          background: c,
+                          boxShadow: `0 0 0 ${1 / view.zoom}px rgba(0,0,0,0.7)`,
+                        }}
+                      />
+                    ))}
+                  </span>
                 )}
                 {isHidden && (
                   <span className="absolute left-0 top-0 bg-amber-400/90 px-1 text-[9px] font-bold text-zinc-900">
@@ -1221,6 +1260,35 @@ export function PostersTab({
                   </span>
                 )}
               </div>
+              {selectedDef.partOf && (
+                <div className="mb-2 text-[11px] text-zinc-500">
+                  Shown in game as part of {pretty(selectedDef.partOf)}: the maps place that bigger area, and this
+                  one sits inside it.
+                </div>
+              )}
+              {selectedDef.tints && selectedDef.tints.length > 0 && (
+                <div className="mb-3 flex flex-wrap items-center gap-1.5 text-[11px] text-zinc-400">
+                  <span title="Each placement on the map has its own colour. The game multiplies the art by it, so white or light art takes the colour, and dark art stays dark.">
+                    In game it is coloured:
+                  </span>
+                  {selectedDef.tints.map((c) => (
+                    <button
+                      key={c}
+                      onClick={() => setTintPreview((cur) => (cur === c ? null : c))}
+                      title={tintPreview === c ? "Stop previewing this colour" : `Preview the region in ${c}`}
+                      className="h-4 w-4 rounded-full"
+                      style={{
+                        background: c,
+                        boxShadow:
+                          tintPreview === c ? `0 0 0 2px ${accent}` : "0 0 0 1px rgba(255,255,255,0.25)",
+                      }}
+                    />
+                  ))}
+                  <span className="text-zinc-600">
+                    {tintPreview ? "previewing on the sheet" : "click a colour to preview"}
+                  </span>
+                </div>
+              )}
               {editMode ? (
                 <>
                   <div className="mb-3 grid grid-cols-4 gap-2">

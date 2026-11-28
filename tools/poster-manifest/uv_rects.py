@@ -13,8 +13,23 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MANIFEST = os.path.join(HERE, '..', '..', 'app', 'src', 'data', 'posterManifest.json')
 TEX_DIR = os.path.join(HERE, '..', '..', 'VanillaFiles', 'materials', 'overlays')
 
+def tint_hex(t):
+    """A placement's draw-call tint (0..1 RGB, as the mapper picked it) as
+    #rrggbb; no tint = white."""
+    if not t:
+        return '#ffffff'
+    return '#' + ''.join('%02x' % max(0, min(255, int(round(c * 255)))) for c in t[:3])
+
+
+def add_counts(a, b):
+    out = dict(a)
+    for k, v in b.items():
+        out[k] = out.get(k, 0) + v
+    return out
+
+
 def load_maps(rects_dir):
-    """material -> list of (map, model, u0, v0, u1, v1, quads)"""
+    """material -> list of (map, model, u0, v0, u1, v1, quads, pos, tint_hex)"""
     out = defaultdict(list)
     for f in sorted(glob.glob(os.path.join(rects_dir, '*_rects.json'))):
         d = json.load(open(f, encoding='utf-8'))
@@ -43,12 +58,13 @@ def load_maps(rects_dir):
                 if u1 is None or v1 is None:
                     continue
                 pos = r.get('pos')  # model-space bounds [x0,y0,z0,x1,y1,z1] or None
+                tint = tint_hex(r.get('tint'))
                 for m in (r.get('models') or ['?']):
-                    out[mat.lower()].append((mp, m, u0, v0, u1, v1, r['quads'], pos))
+                    out[mat.lower()].append((mp, m, u0, v0, u1, v1, r['quads'], pos, tint))
     return out
 
 def merge_touching(rects, eps, world_eps=4.0):
-    """Iteratively merge pieces (x0,y0,x1,y1,n,pos) that touch/overlap in UV
+    """Iteratively merge pieces (x0,y0,x1,y1,n,pos,tints) that touch/overlap in UV
     space AND (when both carry world bounds) touch/overlap in world space too.
     Pieces of one decal split by a wall seam satisfy both; two different signs
     that merely sit next to each other in a gutterless atlas satisfy only the
@@ -69,6 +85,7 @@ def merge_touching(rects, eps, world_eps=4.0):
                 if (a[0] <= b[2] + eps and b[0] <= a[2] + eps and a[1] <= b[3] + eps and b[1] <= a[3] + eps
                         and world_touch(a[5], b[5])):
                     b[0] = min(a[0], b[0]); b[1] = min(a[1], b[1]); b[2] = max(a[2], b[2]); b[3] = max(a[3], b[3]); b[4] += a[4]
+                    b[6] = add_counts(b[6], a[6])
                     if a[5] is not None and b[5] is not None:
                         b[5] = [min(a[5][i], b[5][i]) for i in range(3)] + [max(a[5][i + 3], b[5][i + 3]) for i in range(3)]
                     merged = True; changed = True; break
@@ -83,12 +100,12 @@ def sheet_rects(uv, sheet, frag_eps_px=1.5, dedupe_px=3.0):
     mats = [m.lower() for m in sheet['materials']]
     per_place = defaultdict(list)
     for mat in mats:
-        for (mp, model, u0, v0, u1, v1, q, pos) in uv.get(mat, []):
-            per_place[(mp, model)].append((u0 * W, v0 * H, u1 * W, v1 * H, q, pos))
+        for (mp, model, u0, v0, u1, v1, q, pos, tint) in uv.get(mat, []):
+            per_place[(mp, model)].append((u0 * W, v0 * H, u1 * W, v1 * H, q, pos, {tint: q}))
     cands = []
     for k, frs in per_place.items():
         for r in merge_touching(frs, frag_eps_px):
-            cands.append(r[:5])
+            cands.append(r[:5] + [r[6]])
     # Collapse near-identical rects across placements (same atlas region).
     final = []
     for r in sorted(cands, key=lambda r: (r[1], r[0])):
@@ -96,15 +113,18 @@ def sheet_rects(uv, sheet, frag_eps_px=1.5, dedupe_px=3.0):
         for f in final:
             if abs(f[0]-r[0]) <= dedupe_px and abs(f[1]-r[1]) <= dedupe_px and abs(f[2]-r[2]) <= dedupe_px and abs(f[3]-r[3]) <= dedupe_px:
                 hit = f; break
-        if hit: hit[4] += r[4]
+        if hit:
+            hit[4] += r[4]
+            hit[5] = add_counts(hit[5], r[5])
         else: final.append(list(r))
     # Clamp + round to pixels; drop degenerate/tiling (bigger than the sheet).
     out = []
-    for x0, y0, x1, y1, n in final:
+    for x0, y0, x1, y1, n, tints in final:
         x0 = max(0.0, x0); y0 = max(0.0, y0); x1 = min(float(W), x1); y1 = min(float(H), y1)
         w, h = x1 - x0, y1 - y0
         if w < 4 or h < 4: continue
-        out.append({'x': int(round(x0)), 'y': int(round(y0)), 'w': int(round(w)), 'h': int(round(h)), 'quads': n})
+        out.append({'x': int(round(x0)), 'y': int(round(y0)), 'w': int(round(w)), 'h': int(round(h)), 'quads': n,
+                    'tints': tints})
     return out
 
 if __name__ == '__main__':
