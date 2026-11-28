@@ -59,6 +59,12 @@ EXTRA_SHEETS = [
      "materials": ["materials/signage/campus_banner_02.vmat"],
      "colorTexture": "campus_banner_02_color.png", "transTexture": None,
      "width": 2048, "height": 512, "posters": []},
+    # 2026-10-20 (Nurse Harrow update): the Midtown diner's sign sheet
+    # (environment_layer shader, plain colour texture, 8 quads).
+    {"id": "signage/diner_01", "category": "signage", "curated": False,
+     "materials": ["materials/signage/signage_diner_01.vmat"],
+     "colorTexture": "signage_diner_01_color.png", "transTexture": None,
+     "width": 2048, "height": 2048, "posters": []},
 ]
 
 

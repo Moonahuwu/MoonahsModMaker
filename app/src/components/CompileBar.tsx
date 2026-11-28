@@ -12,6 +12,7 @@ import {
   launchGame,
   packUnchangedFiles,
   scanAddonSlots,
+  enableAddons,
   scanPackContents,
   type CompileReport,
   type SlotScan,
@@ -241,6 +242,19 @@ export function CompileBar({
   useEffect(() => {
     rescanSlots();
   }, [rescanSlots]);
+
+  /** A game update rewrites gameinfo.gi back to vanilla, which silently
+   *  unloads every installed pak. Put the addons search path back. */
+  async function enableMods() {
+    if (!settings.addonsDir) return;
+    try {
+      const [changed, note] = await enableAddons(settings.addonsDir);
+      push(changed ? "success" : "info", changed ? "Mods enabled: gameinfo.gi loads citadel/addons again" : note);
+      rescanSlots();
+    } catch (e) {
+      push("error", `Could not patch gameinfo.gi: ${e}`);
+    }
+  }
 
   /** Copy the freshly-compiled .vpk into the game's addons folder. */
   async function install(): Promise<boolean> {
@@ -864,6 +878,23 @@ export function CompileBar({
                 </button>
               </span>
             </div>
+            {/* Steam rewrites gameinfo.gi on every game update: the installed
+                paks stay in addons but nothing mounts them any more. */}
+            {slots?.addonsMounted === false && slots.used.length > 0 && (
+              <div className="mb-2 flex flex-wrap items-center gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-xs text-amber-200">
+                <span>
+                  Mods are not loading: gameinfo.gi has no addons search path (a game update resets it).
+                </span>
+                <button
+                  onClick={() => void enableMods()}
+                  disabled={busy}
+                  className="rounded-md border border-amber-400/60 px-2 py-0.5 font-medium text-amber-100 transition hover:bg-amber-400/20 disabled:opacity-40"
+                  title="Add the citadel/addons search path back to gameinfo.gi (the file is backed up first)"
+                >
+                  Enable mods
+                </button>
+              </div>
+            )}
             {/* Where the mod lands in the game. The slot decides the in-game
                 pakNN name - shown in both modes so that's never a mystery. */}
             <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">

@@ -1307,6 +1307,14 @@ pub fn scan_addon_slots(addons_dir: String) -> SlotScan {
     install::scan_slots(std::path::Path::new(&addons_dir))
 }
 
+/// Put the `citadel/addons` search path back into gameinfo.gi after a game
+/// update rewrote the file (installed paks silently stop loading until then).
+/// Returns `(changed, note)`; a mod manager's profile mount is left alone.
+#[tauri::command]
+pub fn enable_addons_searchpath(addons_dir: String) -> Result<(bool, String), String> {
+    install::enable_addons(std::path::Path::new(&addons_dir))
+}
+
 /// Install a compiled `.vpk` into Deadlock's `game/citadel/addons` folder.
 /// `slot = None` auto-picks: the remembered `reuse_slot` when its file still
 /// byte-matches `reuse_bytes` (our previous install), else the lowest free

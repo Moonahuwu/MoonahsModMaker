@@ -192,7 +192,7 @@
      "w": 2048,
      "h": 1137,
      "alphaCoverage": 0.075,
-     "placements": 68
+     "placements": 65
     },
     {
      "id": "item_00",
@@ -269,7 +269,7 @@
      "w": 2048,
      "h": 2048,
      "alphaCoverage": 0.202,
-     "placements": 572
+     "placements": 571
     }
    ]
   },
@@ -290,7 +290,7 @@
      "x": 0,
      "y": 0,
      "w": 1024,
-     "h": 680,
+     "h": 631,
      "alphaCoverage": 0.293,
      "placements": 28
     },
@@ -301,7 +301,7 @@
      "w": 1024,
      "h": 1024,
      "alphaCoverage": 0.211,
-     "placements": 519
+     "placements": 506
     },
     {
      "id": "item_64",
@@ -310,7 +310,7 @@
      "w": 1024,
      "h": 1024,
      "alphaCoverage": 0.499,
-     "placements": 72
+     "placements": 74
     },
     {
      "id": "item_20",
@@ -319,7 +319,7 @@
      "w": 1216,
      "h": 512,
      "alphaCoverage": 0.257,
-     "placements": 50
+     "placements": 51
     },
     {
      "id": "item_68",
@@ -328,7 +328,7 @@
      "w": 2048,
      "h": 1024,
      "alphaCoverage": 0.614,
-     "placements": 308
+     "placements": 309
     },
     {
      "id": "item_04",
@@ -927,7 +927,7 @@
      "w": 256,
      "h": 256,
      "alphaCoverage": 0.362,
-     "placements": 1495
+     "placements": 1496
     }
    ]
   },
@@ -968,7 +968,7 @@
      "w": 768,
      "h": 768,
      "alphaCoverage": 0.18,
-     "placements": 505
+     "placements": 506
     },
     {
      "id": "item_31",
@@ -1883,7 +1883,7 @@
      "w": 2048,
      "h": 2048,
      "alphaCoverage": 0.17,
-     "placements": 1194
+     "placements": 1197
     },
     {
      "id": "item_05",
@@ -1951,7 +1951,7 @@
      "w": 2048,
      "h": 976,
      "alphaCoverage": 0.144,
-     "placements": 621
+     "placements": 628
     },
     {
      "id": "item_22",
@@ -1969,7 +1969,7 @@
      "w": 608,
      "h": 544,
      "alphaCoverage": 0.177,
-     "placements": 280
+     "placements": 281
     },
     {
      "id": "item_07",
@@ -2005,7 +2005,7 @@
      "w": 999,
      "h": 1024,
      "alphaCoverage": 0.384,
-     "placements": 50
+     "placements": 42
     },
     {
      "id": "item_13",
@@ -2014,7 +2014,7 @@
      "w": 256,
      "h": 256,
      "alphaCoverage": 0.427,
-     "placements": 30
+     "placements": 29
     },
     {
      "id": "item_14",
@@ -2023,7 +2023,7 @@
      "w": 1024,
      "h": 640,
      "alphaCoverage": 0.185,
-     "placements": 1483
+     "placements": 1471
     },
     {
      "id": "item_18",
@@ -2226,7 +2226,7 @@
      "w": 253,
      "h": 251,
      "alphaCoverage": 0.321,
-     "placements": 30
+     "placements": 32
     },
     {
      "id": "item_53",
@@ -2244,7 +2244,7 @@
      "w": 608,
      "h": 200,
      "alphaCoverage": 0.276,
-     "placements": 31
+     "placements": 30
     },
     {
      "id": "item_59",
@@ -3697,7 +3697,7 @@
      "w": 2304,
      "h": 1280,
      "alphaCoverage": 0.157,
-     "placements": 165
+     "placements": 166
     },
     {
      "id": "item_20",
@@ -3715,7 +3715,7 @@
      "w": 768,
      "h": 768,
      "alphaCoverage": 0.137,
-     "placements": 113
+     "placements": 114
     },
     {
      "id": "item_27",
@@ -3733,7 +3733,7 @@
      "w": 448,
      "h": 640,
      "alphaCoverage": 0.197,
-     "placements": 61
+     "placements": 62
     },
     {
      "id": "item_21",
@@ -3751,7 +3751,7 @@
      "w": 1740,
      "h": 512,
      "alphaCoverage": 0.122,
-     "placements": 19
+     "placements": 18
     },
     {
      "id": "item_24",
@@ -3760,7 +3760,7 @@
      "w": 768,
      "h": 768,
      "alphaCoverage": 0.138,
-     "placements": 61
+     "placements": 60
     },
     {
      "id": "item_09",
@@ -3787,7 +3787,7 @@
      "w": 1280,
      "h": 448,
      "alphaCoverage": 0.164,
-     "placements": 294
+     "placements": 293
     },
     {
      "id": "item_12",
@@ -4050,7 +4050,7 @@
      "w": 545,
      "h": 546,
      "alphaCoverage": 0.947,
-     "placements": 32
+     "placements": 33
     },
     {
      "id": "item_03",
@@ -4059,7 +4059,7 @@
      "w": 382,
      "h": 1500,
      "alphaCoverage": 0.951,
-     "placements": 53
+     "placements": 52
     },
     {
      "id": "item_05",
@@ -4077,7 +4077,7 @@
      "w": 1504,
      "h": 389,
      "alphaCoverage": 0.823,
-     "placements": 51
+     "placements": 50
     },
     {
      "id": "item_01",
@@ -4199,22 +4199,22 @@
    "height": 2048,
    "posters": [
     {
+     "id": "item_00",
+     "x": 0,
+     "y": 0,
+     "w": 1024,
+     "h": 2048,
+     "alphaCoverage": 0.834,
+     "placements": 77
+    },
+    {
      "id": "item_01",
      "x": 0,
      "y": 0,
      "w": 72,
      "h": 2048,
      "alphaCoverage": 0.839,
-     "placements": 43
-    },
-    {
-     "id": "item_00",
-     "x": 72,
-     "y": 0,
-     "w": 952,
-     "h": 2048,
-     "alphaCoverage": 0.833,
-     "placements": 1
+     "unused": true
     }
    ]
   },
@@ -4237,7 +4237,7 @@
      "w": 1024,
      "h": 2048,
      "alphaCoverage": 0.267,
-     "placements": 248
+     "placements": 278
     },
     {
      "id": "item_01",
@@ -4434,7 +4434,7 @@
      "w": 2048,
      "h": 1024,
      "alphaCoverage": 0.965,
-     "placements": 28
+     "placements": 22
     }
    ]
   },
@@ -4457,7 +4457,7 @@
      "w": 256,
      "h": 862,
      "alphaCoverage": 0.462,
-     "placements": 2
+     "placements": 3
     },
     {
      "id": "hotel_vertical",
@@ -4579,7 +4579,7 @@
      "w": 1463,
      "h": 694,
      "alphaCoverage": 0.847,
-     "placements": 8
+     "placements": 9
     },
     {
      "id": "plaza_classy_fridge",
@@ -4624,7 +4624,7 @@
      "w": 2048,
      "h": 1024,
      "alphaCoverage": 0.932,
-     "placements": 43
+     "placements": 40
     },
     {
      "id": "canned_spirits",
@@ -4755,7 +4755,7 @@
      "w": 2032,
      "h": 992,
      "alphaCoverage": 0.964,
-     "placements": 29
+     "placements": 28
     },
     {
      "id": "oracle_paper_sign",
@@ -4949,7 +4949,7 @@
      "w": 1929,
      "h": 1920,
      "alphaCoverage": 0.161,
-     "placements": 7
+     "placements": 6
     },
     {
      "id": "item_02",
@@ -4958,7 +4958,7 @@
      "w": 40,
      "h": 143,
      "alphaCoverage": 0.02,
-     "placements": 3
+     "placements": 2
     }
    ]
   },
@@ -4981,7 +4981,7 @@
      "w": 2048,
      "h": 2048,
      "alphaCoverage": 0.036,
-     "placements": 742
+     "placements": 699
     },
     {
      "id": "item_01",
@@ -5013,7 +5013,7 @@
      "w": 512,
      "h": 384,
      "alphaCoverage": 0.268,
-     "placements": 79
+     "placements": 78
     },
     {
      "id": "item_00",
@@ -5307,7 +5307,7 @@
      "w": 960,
      "h": 128,
      "alphaCoverage": 0.442,
-     "placements": 1
+     "placements": 4
     },
     {
      "id": "item_37",
@@ -6100,7 +6100,7 @@
      "w": 704,
      "h": 1360,
      "alphaCoverage": 1.0,
-     "placements": 70
+     "placements": 71
     },
     {
      "id": "item_00",
@@ -7736,7 +7736,7 @@
      "w": 2048,
      "h": 512,
      "alphaCoverage": 1.0,
-     "placements": 7
+     "placements": 8
     },
     {
      "id": "item_24",
@@ -7993,7 +7993,7 @@
      "w": 2045,
      "h": 664,
      "alphaCoverage": 0.458,
-     "placements": 36
+     "placements": 33
     },
     {
      "id": "item_02",
@@ -8138,7 +8138,7 @@
      "w": 1024,
      "h": 512,
      "alphaCoverage": 1.0,
-     "placements": 238
+     "placements": 221
     },
     {
      "id": "item_02",
@@ -8156,7 +8156,7 @@
      "w": 999,
      "h": 480,
      "alphaCoverage": 1.0,
-     "placements": 8
+     "placements": 9
     },
     {
      "id": "item_08",
@@ -8947,7 +8947,7 @@
      "w": 545,
      "h": 546,
      "alphaCoverage": 1.0,
-     "placements": 32
+     "placements": 33
     },
     {
      "id": "item_03",
@@ -8956,7 +8956,7 @@
      "w": 382,
      "h": 1500,
      "alphaCoverage": 1.0,
-     "placements": 53
+     "placements": 52
     },
     {
      "id": "item_05",
@@ -8974,7 +8974,7 @@
      "w": 1504,
      "h": 389,
      "alphaCoverage": 1.0,
-     "placements": 50
+     "placements": 49
     },
     {
      "id": "item_01",
@@ -9239,9 +9239,9 @@
      "id": "item_01",
      "x": 564,
      "y": 0,
-     "w": 204,
+     "w": 202,
      "h": 1792,
-     "alphaCoverage": 0.353,
+     "alphaCoverage": 0.356,
      "placements": 17
     },
     {
@@ -9703,6 +9703,83 @@
      "y": 0,
      "w": 2048,
      "h": 512,
+     "alphaCoverage": 1.0,
+     "placements": 1
+    }
+   ]
+  },
+  {
+   "id": "signage/diner_01",
+   "category": "signage",
+   "curated": false,
+   "materials": [
+    "materials/signage/signage_diner_01.vmat"
+   ],
+   "colorTexture": "signage_diner_01_color.png",
+   "transTexture": null,
+   "width": 2048,
+   "height": 2048,
+   "posters": [
+    {
+     "id": "item_02",
+     "x": 0,
+     "y": 0,
+     "w": 512,
+     "h": 1024,
+     "alphaCoverage": 1.0,
+     "placements": 1
+    },
+    {
+     "id": "item_01",
+     "x": 512,
+     "y": 0,
+     "w": 512,
+     "h": 1024,
+     "alphaCoverage": 1.0,
+     "placements": 1
+    },
+    {
+     "id": "item_04",
+     "x": 1028,
+     "y": 0,
+     "w": 502,
+     "h": 1024,
+     "alphaCoverage": 1.0,
+     "placements": 1
+    },
+    {
+     "id": "item_03",
+     "x": 1539,
+     "y": 0,
+     "w": 502,
+     "h": 1024,
+     "alphaCoverage": 1.0,
+     "placements": 2
+    },
+    {
+     "id": "item_06",
+     "x": 10,
+     "y": 1033,
+     "w": 1004,
+     "h": 495,
+     "alphaCoverage": 1.0,
+     "placements": 1
+    },
+    {
+     "id": "item_05",
+     "x": 1034,
+     "y": 1036,
+     "w": 1004,
+     "h": 495,
+     "alphaCoverage": 1.0,
+     "placements": 1
+    },
+    {
+     "id": "item_00",
+     "x": 5,
+     "y": 1543,
+     "w": 2038,
+     "h": 495,
      "alphaCoverage": 1.0,
      "placements": 1
     }

@@ -321,6 +321,12 @@ contains `{` braces).
   (DMM rewrites it every "Launch Modded"). DMM allocates its own `pakNN` names
   around occupied ones and leaves foreign files alone (its manual folder repair
   moves untracked paks to a backup).
+  **Game updates RESET gameinfo.gi** (seen 2026-10-20: Steam wrote a vanilla file,
+  installed paks stayed in addons but nothing mounted them). `scan_slots` reports
+  `addons_mounted` (`Some(false)` = no `Game citadel/addons...` line at all) and the
+  CompileBar shows an amber "Mods are not loading" banner with "Enable mods" ->
+  `enable_addons` (cmd `enable_addons_searchpath`): `ensure_addons_searchpath` unless
+  a manager's profile mount is active (left alone).
 - `models.rs` — Model Replacement: custom skinned HERO models. CSDK12 CANNOT
   compile these (its DLLs lack the NmSkeletonList/AnimGraph2List classes -
   proven), so builds shell to **CS2 Workshop Tools'** headless resourcecompiler
@@ -602,9 +608,10 @@ words per letter) — NOTE the four `hideout/*` sheets (category "hideout":
 the hideout's painting atlases, MODEL materials under `models/hideout/materials/`)
 are HAND-ADDED, a manifest regen must keep them, and `poster_sheet` accepts
 `models/` material paths for them (and `vmat_color_ref` must keep accepting
-models/ color refs - a materials/-only filter broke all four sheets); the 13
+models/ color refs - a materials/-only filter broke all four sheets); the 14
 `signage/*` sheets (materials/signage/ posters/billboards/museum banner/hologram/
-skybox neon, region-less: users draw custom regions) are hand-added the same way -
+skybox neon, region-less: users draw custom regions; `signage/diner_01` added
+2026-10-20 via `EXTRA_SHEETS`, mined regions) are hand-added the same way -
 the generator only mines materials/overlays/, so regens must keep BOTH families — drop a PNG on a sheet region; compile decompiles the
 `materials/overlays` material from the pak via the helper's `material` cmd, ffmpeg-
 composites the art into the rect (+ white-fills the trans rect for cut-out posters),
@@ -758,7 +765,11 @@ current defaults, so new default slots appear for existing users automatically.
   tests assert those pools. Don't overwrite it with a vanilla decompile (a copy lives in
   app-data `packs/OldMegapack_*/MERGEDSoundevents/soundevents/`); the OTHER ModFiles
   soundevents are plain vanilla decompiles and can be refreshed freely.
-- **After a Deadlock patch** (done 2026-09-29, ClientVersion 6712): decompile every
+- **After a Deadlock patch** (done 2026-10-20, ClientVersion 6801 Nurse Harrow; before
+  that 10-16/6790 and 09-29/6712). FIRST: `vpk-helper list <pak>` and diff against the
+  previous listing (scratchpad `upd/paklist.txt`, now `p1020/paklist.txt`) - it tells
+  you which systems the patch touched; also check the user's `gameinfo.gi` (every
+  update resets it to vanilla). Then: decompile every
   `soundevents/*.vsndevts_c` from the new pak and diff event names against the last
   refresh, then check `project.rs` defaults + `soundBaseline.json` pins against them
   (dead events get remapped/retired, never left pointing at nothing); re-mine the

@@ -148,6 +148,7 @@ pub fn run() {
             commands::item_sound_index,
             commands::autodetect_paths,
             commands::scan_addon_slots,
+            commands::enable_addons_searchpath,
             commands::install_to_game,
             commands::host_status,
             commands::setup_hosting,

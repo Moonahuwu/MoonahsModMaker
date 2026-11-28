@@ -1132,6 +1132,16 @@ export interface SlotScan {
   /** Size of the plain pakNN_dir.vpk in each used slot (the file our installs
    *  write) - lets the UI tell "still my last install" from "slot taken". */
   files: { slot: number; bytes: number }[];
+  /** Does gameinfo.gi mount an addons folder at all? false = installed paks
+   *  are not loading (a game update rewrites gameinfo.gi back to vanilla);
+   *  null = gameinfo.gi could not be read. */
+  addonsMounted: boolean | null;
+}
+
+/** Put the citadel/addons search path back into gameinfo.gi after a game
+ *  update reset it. Resolves to [changed, note]. */
+export function enableAddons(addonsDir: string): Promise<[boolean, string]> {
+  return invoke("enable_addons_searchpath", { addonsDir });
 }
 
 /** Scan the Deadlock addons folder for used pakNN slots + the next free one. */

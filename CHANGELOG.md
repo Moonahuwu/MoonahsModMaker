@@ -2,7 +2,7 @@
 
 All notable changes since 1.0.4. Download: https://gamebanana.com/tools/23422
 
-## Unreleased
+## 1.5.5 (2026-10-20)
 
 ### New: ability-miss videos (Jumpscares tab)
 - A third trigger next to Jumpscares and Deaths: "Ability misses". The mod watches the HUD's ability progress bar (the one that shows the ability name while it runs, for example Holliday's Spirit Lasso) and plays a video when that bar ends well before it fills, which is what a wasted cast looks like. Deaths that cut a window short are ignored.
@@ -29,6 +29,17 @@ All notable changes since 1.0.4. Download: https://gamebanana.com/tools/23422
 - The FBX check now warns when a mesh is skin-weighted to a bone the death ragdoll never simulates (root, root_motion, weapon bones): those vertices would stay frozen where the hero died and stretch across the falling body. It names the bones and meshes.
 - Every build reports its ragdoll: the staged body and joint counts against the vanilla hero's, and a warning if the model somehow carries two shape or joint lists (the cause of ragdolls exploding on death).
 - Fix: a hero build could sit on "compiling via the Workshop Tools" forever. The CS2 compiler runs with its window hidden, so when it stopped to wait on something (Steam not running or signed in, an open CS2 or Workshop Tools window) nothing showed, and every retry piled another stuck compiler on top. Now the build feed shows elapsed time and whether the compiler is working every 20 seconds, a compiler that does nothing for 5 minutes is stopped with a message saying what to check, everything it started is ended with it, and before each build the tab offers to end stuck compilers left from earlier tries. The feed also warns up front when Steam is not running or CS2 is open.
+
+### Deadlock update 2026-10-20 (Nurse Harrow)
+- Checked against the new game build: Nurse Harrow shows up in Heroes with her cards, ability icons, sounds and voicelines; every curated sound slot and pin still exists; hero textures, posters, name logos, animated paintings and the sound compile all still build against the new files.
+- Particle Guide data regenerated from the new game files.
+
+### New: "Enable mods" when a game update turns mods off
+- Every Deadlock update writes a fresh gameinfo.gi, which removes the addons line the app added. Your installed paks stay in the addons folder but the game stops loading them, with no message anywhere.
+- The compile bar now notices this and shows "Mods are not loading" with an Enable mods button that puts the line back (the old file is backed up). Pressing Install again keeps working too.
+
+### Wall Art: Midtown diner sign
+- The new diner's sign sheet (7 regions) is paintable under Signage.
 
 ## 1.5.4 (2026-10-20)
 

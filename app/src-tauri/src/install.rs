@@ -68,6 +68,12 @@ pub struct SlotScan {
     /// installs write) - lets the UI tell "still my last install" from "someone
     /// else took this slot".
     pub files: Vec<SlotFile>,
+    /// Whether the sibling `gameinfo.gi` mounts an addons folder at all
+    /// (`citadel/addons` or a manager's profile folder). `Some(false)` means
+    /// installed paks are NOT loading - a game update rewrites gameinfo.gi
+    /// back to vanilla (2026-10-20 Nurse Harrow update did). `None` = the
+    /// file could not be read.
+    pub addons_mounted: Option<bool>,
 }
 
 /// `Game` values in gameinfo's SearchPaths that mount an addons folder
@@ -116,6 +122,10 @@ pub fn mounted_addons_dir(addons_dir: &Path) -> (PathBuf, Option<String>) {
 /// Scan the addons folder for occupied slots + the next free one (for the UI).
 /// Scans the folder installs actually go to (see `mounted_addons_dir`).
 pub fn scan_slots(addons_dir: &Path) -> SlotScan {
+    let addons_mounted = addons_dir
+        .parent()
+        .and_then(|c| std::fs::read_to_string(c.join("gameinfo.gi")).ok())
+        .map(|text| !addons_mounts(&text).is_empty());
     let (addons_dir, _) = mounted_addons_dir(addons_dir);
     let addons_dir = addons_dir.as_path();
     let used = used_slots(addons_dir);
@@ -128,7 +138,17 @@ pub fn scan_slots(addons_dir: &Path) -> SlotScan {
                 .map(|m| SlotFile { slot, bytes: m.len() })
         })
         .collect();
-    SlotScan { used, next_free, max_slot: MAX_SLOT, files }
+    SlotScan { used, next_free, max_slot: MAX_SLOT, files, addons_mounted }
+}
+
+/// Re-enable mods after a game update reset `gameinfo.gi`: mounts
+/// `citadel/addons` (with the Mod/Write pins) when no addons folder is mounted.
+/// Returns `(changed, note)`. Leaves another manager's profile mount alone.
+pub fn enable_addons(addons_dir: &Path) -> Result<(bool, String), String> {
+    if let (_, Some(m)) = mounted_addons_dir(addons_dir) {
+        return Ok((false, format!("mods already load from {m} (managed by another mod manager)")));
+    }
+    ensure_addons_searchpath(addons_dir)
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -521,6 +541,41 @@ mod tests {
         assert!(addons_mounts(VANILLA_SP).is_empty());
         let missing = std::env::temp_dir().join("eim_no_such_game").join("citadel").join("addons");
         assert_eq!(mounted_addons_dir(&missing), (missing.clone(), None));
+    }
+
+    #[test]
+    fn scan_tells_when_a_game_update_unmounted_addons() {
+        let root = std::env::temp_dir().join(format!("eim_unmounted_{}", timestamp()));
+        let citadel = root.join("game").join("citadel");
+        let addons = citadel.join("addons");
+        std::fs::create_dir_all(&addons).unwrap();
+        std::fs::write(addons.join("pak01_dir.vpk"), b"our mod").unwrap();
+        // Vanilla gameinfo: what Steam writes back on every game update
+        // (seen 2026-10-20, the pak kept sitting in addons but never loaded).
+        let vanilla = format!("\"GameInfo\"\r\n{{\r\n\tFileSystem\r\n\t{{\r\n{VANILLA_SP}\t}}\r\n}}\r\n");
+        std::fs::write(citadel.join("gameinfo.gi"), &vanilla).unwrap();
+        assert_eq!(scan_slots(&addons).addons_mounted, Some(false));
+
+        let (changed, _) = enable_addons(&addons).unwrap();
+        assert!(changed);
+        assert_eq!(scan_slots(&addons).addons_mounted, Some(true));
+        let text = std::fs::read_to_string(citadel.join("gameinfo.gi")).unwrap();
+        assert_eq!(addons_mounts(&text), ["citadel/addons"]);
+        assert!(sp_lines(&text).contains(&"Mod citadel".to_string()));
+        assert!(citadel.join("gameinfo.gi.eim.bak").is_file());
+        // Nothing left to do on a second run.
+        assert!(!enable_addons(&addons).unwrap().0);
+
+        // Another manager's profile mount counts as mounted and is left alone.
+        std::fs::write(citadel.join("gameinfo.gi"), DMM_PROFILE_GI).unwrap();
+        assert_eq!(scan_slots(&addons).addons_mounted, Some(true));
+        assert!(!enable_addons(&addons).unwrap().0);
+        assert_eq!(std::fs::read_to_string(citadel.join("gameinfo.gi")).unwrap(), DMM_PROFILE_GI);
+
+        // No readable gameinfo: unknown, not "unmounted".
+        std::fs::remove_file(citadel.join("gameinfo.gi")).unwrap();
+        assert_eq!(scan_slots(&addons).addons_mounted, None);
+        let _ = std::fs::remove_dir_all(&root);
     }
 
     #[test]
