@@ -272,7 +272,14 @@ apply_all([armature] + hero_meshes)
 # model tools, and only BONE names matter for binding.
 armature.name = "skeleton"
 armature.data.name = "skeleton"
-hero_bb = world_bbox([o for o in hero_meshes if o.vertex_groups] or hero_meshes or [armature])
+# Fit to the BODY (the weight source), not every skinned mesh: weapons and
+# scabbards are skinned too and stick out of the body in their rest pose.
+# Yamato's short sword hangs 6 units below the floor and her belt scabbard
+# off one hip, so fitting to all of them made the model 6% too tall, sunk
+# into the floor and shifted sideways - and the weights then came from the
+# wrong body parts (2026-11-27 report: "auto rig works poorly on Yamato").
+hero_bb = world_bbox([source] if source is not None else (
+    [o for o in hero_meshes if o.vertex_groups] or hero_meshes or [armature]))
 
 # --- User model -------------------------------------------------------------
 user_objs = import_any(opts["model"])
@@ -363,6 +370,64 @@ if opts["mode"] == "rigid":
         vg = o.vertex_groups.new(name=bone)
         vg.add(range(len(o.data.vertices)), 1.0, "REPLACE")
 else:
+    def unusable(name):
+        """Bones a custom mesh must not ride: `$cloth` nodes are driven by the
+        hero's own cloth simulation (Yamato has 387 of them, unparented), and
+        root / root_motion / weapon bones have no ragdoll body, so vertices on
+        any of them freeze or stretch."""
+        n = name.lower()
+        return (n.startswith("$cloth") or n.startswith("cloth_") or n in ("root", "root_motion")
+                or n.startswith("weapon") or n.endswith("_iktarget"))
+
+    # Bones the hero's body really deforms with (the fold targets below).
+    body_bones = set()
+    if source is not None:
+        idx_name = {vg.index: vg.name for vg in source.vertex_groups}
+        for v in source.data.vertices:
+            for g in v.groups:
+                if g.weight > 0.01 and not unusable(idx_name[g.group]):
+                    body_bones.add(idx_name[g.group])
+    body_bone_list = [b for b in armature.data.bones if b.name in body_bones] or [
+        b for b in armature.data.bones if not unusable(b.name)
+    ]
+
+    def nearest_body_bone(point):
+        """Closest body bone (by distance to the bone's segment) to a point."""
+        best, best_d = None, None
+        for b in body_bone_list:
+            a, c = b.head_local, b.tail_local
+            ab = c - a
+            t = 0.0 if ab.length_squared < 1e-9 else max(0.0, min(1.0, (point - a).dot(ab) / ab.length_squared))
+            d = (a + ab * t - point).length
+            if best_d is None or d < best_d:
+                best, best_d = b.name, d
+        return best
+
+    def fold_unusable_weights(o):
+        """Move weight off unusable bones: onto the vertex's other bones when it
+        has some (renormalized later), else 100% onto the nearest body bone."""
+        bad = [vg for vg in o.vertex_groups if unusable(vg.name)]
+        if not bad:
+            return
+        bad_idx = {vg.index for vg in bad}
+        mw = o.matrix_world
+        moved = 0
+        for v in o.data.vertices:
+            gs = [(g.group, g.weight) for g in v.groups if g.weight > 0]
+            if not any(gi in bad_idx for gi, _ in gs):
+                continue
+            moved += 1
+            if any(gi not in bad_idx for gi, _ in gs):
+                continue  # dropping the bad groups below leaves the good ones
+            bone = nearest_body_bone(mw @ v.co)
+            if bone:
+                vg = o.vertex_groups.get(bone) or o.vertex_groups.new(name=bone)
+                vg.add([v.index], 1.0, "REPLACE")
+        for vg in bad:
+            o.vertex_groups.remove(vg)
+        if moved:
+            print(f"EIM_AUTORIG_NOTE folded {moved} vertex(es) off cloth/root/weapon bones on {o.name}", flush=True)
+
     def nearest_bone(point):
         """Closest deform-ish bone to a world point (armature is at identity)."""
         best, best_d = None, None
@@ -388,6 +453,7 @@ else:
         bpy.ops.object.select_all(action="DESELECT")
         o.select_set(True)
         bpy.context.view_layer.objects.active = o
+        fold_unusable_weights(o)
         if o.vertex_groups:
             # Game-safe influences: at most 4 bones per vertex, normalized.
             bpy.ops.object.vertex_group_limit_total(group_select_mode="ALL", limit=4)

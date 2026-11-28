@@ -410,7 +410,14 @@ contains `{` braces).
   workspace `boneLengths`) x armature-object scale / 100 (Blender's stamp);
   1.0 = right, `unit_scale_error` errors on ~0.0254 (meters) / ~2.54 (cm).
   Real files: hand-made doorman v4 = 1.0, applied/unapplied glb round trips =
-  0.0254. The clean pass (`eim_autorig.py`) now scales any glTF input x39.37
+  0.0254. **Auto-rig transfer (2026-11-27 Yamato report):** fits the user mesh to
+  the BODY mesh only (the weight source; weapons/scabbards are skinned too and
+  stick out in rest pose - Yamato's fit was 6% tall, 6u sunk, 5u sideways) and
+  `fold_unusable_weights` moves weight off `$cloth*` (cloth-sim nodes, 387
+  unparented on Yamato), root/root_motion, weapon* and *_IKTARGET bones onto the
+  vertex's other bones or the nearest body bone. Self-rig score (de-rigged hero
+  body re-rigged, body vertices on the same main bone at the same spot):
+  Yamato 94.5% -> 99.8% (mean offset 2.35u -> 0), Abrams 97.2% -> 99.4% (8.6u -> 0). The clean pass (`eim_autorig.py`) now scales any glTF input x39.37
   unless it is already game-sized (the glb->FBX conversion has no reference,
   so it used to skip the unit fix). E2E `e2e_meter_glb_round_trip` →
   `preflight_fbx` also follows the FBX `Connections` table bone -> Cluster -> Skin ->
