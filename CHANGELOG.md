@@ -25,6 +25,9 @@ All notable changes since 1.0.4. Download: https://gamebanana.com/tools/23422
 ### Heroes: a Look panel on every hero texture
 - Each hero material card has a "Look" fold with three things the game's own shader can do beyond a texture swap: a colour tint over the map, a self-illum glow (strength, colour, whole material or the material's own glow mask) that blooms in game, and a solid outline colour with an optional thickness. They write the shader's real parameters into the recompiled material; everything else in the material stays as the game shipped it.
 
+### Sounds: replacing a sound with a longer clip
+- Fix: a voice line replaced by a clip longer than the original could keep playing the original in game. Hero-select lines are also played from a shared pool that asks for the original file by name, and a longer clip was saved under a new name, so that pool never saw it. A replacement now always lands on the original file, whatever its length, and a longer clip just raises that one line's length value. Recompile to pick this up.
+
 ### Model Replacement: ragdoll checks before you die in game
 - The FBX check now warns when a mesh is skin-weighted to a bone the death ragdoll never simulates (root, root_motion, weapon bones): those vertices would stay frozen where the hero died and stretch across the falling body. It names the bones and meshes.
 - Every build reports its ragdoll: the staged body and joint counts against the vanilla hero's, and a warning if the model somehow carries two shape or joint lists (the cause of ragdolls exploding on death).

@@ -125,7 +125,7 @@ import { getCopiedSound } from "./lib/soundClipboard";
 import { CustomServer } from "./components/CustomServer";
 import { ProfileSwitcher } from "./components/ProfileSwitcher";
 import { useToast } from "./components/Toaster";
-import { useSettings, slotSoundFolder, sheetSiblingsKey, compilePrefsOf, buildCompileConfig, buildCreditsText, directReplaceTarget, slotNeedsEventsMerge, worldOverrideCategory, FFMPEG_BUNDLE_URL, TOOLS_BUNDLE_URL, type Settings, type SoundPin } from "./lib/settings";
+import { useSettings, slotSoundFolder, sheetSiblingsKey, compilePrefsOf, buildCompileConfig, buildCreditsText, directDurationBump, directReplaceTarget, slotNeedsEventsMerge, worldOverrideCategory, FFMPEG_BUNDLE_URL, TOOLS_BUNDLE_URL, type Settings, type SoundPin } from "./lib/settings";
 import { songHash, overrideHash, effectHash, posterHash, heroTexHash, modTexHash } from "./lib/songHash";
 import type { AttributeOverride, EffectOverride, EventProject, EventView, HeroMaterialLook, HeroTextureOverride, LibraryItem, PackModule, PosterOverride, Project, Song, SongLayer, SoundOverride } from "./types";
 import { GameBananaBrowser } from "./components/GameBananaBrowser";
@@ -1859,8 +1859,11 @@ export default function App() {
           continue;
         }
         const direct = directReplaceTarget(ev, explicitRefs, pools);
-        if (direct) claim(`snd:${direct}`, direct, "replaced sound", mod.name);
-        else if (slotNeedsEventsMerge(ev))
+        if (direct) {
+          claim(`snd:${direct}`, direct, "replaced sound", mod.name);
+          if (directDurationBump(ev, pools) !== null)
+            claim(`evts:${ev.eventsRelpath}`, ev.eventsRelpath, "shared sound-events file", mod.name);
+        } else if (slotNeedsEventsMerge(ev))
           claim(`evts:${ev.eventsRelpath}`, ev.eventsRelpath, "shared sound-events file", mod.name);
       }
       for (const o of parts.soundOverrides)

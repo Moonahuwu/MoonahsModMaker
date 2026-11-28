@@ -20,7 +20,7 @@ import {
 import { cItemRoster } from "../lib/dataCache";
 import { BuildPreview, type PreviewMod, type YoursFile } from "./BuildPreview";
 import { ExportModal, type ExportExtra, type ExportSlot } from "./ExportModal";
-import { buildCompileConfig, directReplaceTarget, installSrcVpk, sheetSiblingsKey, slotSoundFolder, worldOverrideCategory, type Settings } from "../lib/settings";
+import { buildCompileConfig, directDurationBump, directReplaceTarget, installSrcVpk, sheetSiblingsKey, slotSoundFolder, worldOverrideCategory, type Settings } from "../lib/settings";
 import { liveDynpaints } from "../data/dynpaintTargets";
 import { songStatus, overrideHash, effectHash, posterHash, heroTexHash } from "../lib/songHash";
 import { useToast } from "./Toaster";
@@ -490,10 +490,14 @@ export function CompileBar({
       | "unchanged";
     const overrideRefs = new Set(soundOverrides.map((o) => o.targetRef));
     for (const ev of evts) {
-      // Direct replace ships ONE file at the original path - no events file.
+      // Direct replace ships ONE file at the original path - no events file
+      // unless the clip is longer than the event.
       const direct = directReplaceTarget(ev, overrideRefs, pools);
       if (direct) {
-        add(direct.replace(/\.vsnd$/, ".vsnd_c"), ofSong(songStatus(ev.songs[0])));
+        const st = ofSong(songStatus(ev.songs[0]));
+        add(direct.replace(/\.vsnd$/, ".vsnd_c"), st);
+        // A clip that outlasts its event also raises that event's duration.
+        if (directDurationBump(ev, pools) !== null) add(`${ev.eventsRelpath}_c`, st);
         continue;
       }
       const folder = slotSoundFolder(ev, s.soundFolder).replace(/\/+$/, "");

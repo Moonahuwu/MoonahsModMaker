@@ -85,6 +85,12 @@ pub struct EventCompile {
     /// skipping the slot as "not in game". See `EventMerge::create_array`.
     #[serde(default)]
     pub create_array: bool,
+    /// Duration-only edit: the slot's audio ships at the stock path (direct
+    /// replace) and is longer than the event's `vsnd_duration`, so this event
+    /// only needs that value raised to this many seconds. The array, the
+    /// scalar `vsnd_files` form and every other byte stay exactly as shipped.
+    #[serde(default)]
+    pub extend_duration_to: Option<f64>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -1033,6 +1039,17 @@ fn folder_for<'a>(cfg: &'a CompileConfig, ev: &'a EventCompile) -> &'a str {
 
 fn events_c_relpath(events_game_relpath: &str) -> String {
     format!("{}_c", events_game_relpath.trim_matches('/'))
+}
+
+/// Raise an event's `vsnd_duration` to `seconds`, never lowering it. See
+/// `EventCompile::extend_duration_to`.
+fn extend_event_duration(text: &str, event_name: &str, seconds: f64) -> Result<String, kv3_core::Kv3Error> {
+    let current = kv3_core::read_duration(text, event_name)?.unwrap_or(0.0);
+    if seconds > current {
+        kv3_core::set_duration(text, event_name, seconds)
+    } else {
+        Ok(text.to_string())
+    }
 }
 
 /// Build the kv3-core merge for one event, and the new auto/manual duration.
@@ -4358,6 +4375,16 @@ fn internal_run(cfg: &CompileConfig, report: &mut CompileReport) -> Result<(), (
                 let mut applied = 0;
                 let mut skipped: Vec<String> = Vec::new();
                 for ev in slots {
+                    if let Some(seconds) = ev.extend_duration_to {
+                        match extend_event_duration(&text, &ev.event_name, seconds) {
+                            Ok(t) => {
+                                text = t;
+                                applied += 1;
+                            }
+                            Err(_) => skipped.push(ev.event_name.clone()),
+                        }
+                        continue;
+                    }
                     let current = kv3_core::read_event_array(&text, &ev.event_name, &ev.array_key)
                         .ok()
                         .and_then(|x| x.vsnd_duration);
@@ -6071,6 +6098,7 @@ mod tests {
             adopted: vec![],
             attributes: vec![],
             create_array: false,
+            extend_duration_to: None,
             songs: vec![SongCompile {
                 sound_name: "x".into(),
                 source_audio: "x.mp3".into(),
@@ -6137,6 +6165,7 @@ mod tests {
             }],
             attributes: vec![],
             create_array: false,
+            extend_duration_to: None,
             songs: vec![SongCompile {
                 sound_name: "rake_01".into(),
                 source_audio: "x.mp3".into(),
@@ -6171,6 +6200,20 @@ mod tests {
         );
     }
 
+    /// A longer replacement ships at the stock path, so its event only needs
+    /// the duration raised. The real VO event shape: scalar `vsnd_files`.
+    #[test]
+    fn duration_extension_touches_only_the_value() {
+        let text = "<!-- kv3 encoding:text:version{x} format:generic:version{y} -->\n{\n\tchrono_select_09_hero_3d = \n\t{\n\t\tcontext_name = \"hero_chrono\"\n\t\tbase = \"Base.Hero.VO\"\n\t\tvsnd_files = \"sounds/vo/chrono/chrono_select_09.vsnd\"\n\t\tvsnd_duration = 3.094263\n\t}\n}\n";
+        let out = extend_event_duration(text, "chrono_select_09_hero_3d", 4.226).unwrap();
+        assert_eq!(kv3_core::read_duration(&out, "chrono_select_09_hero_3d").unwrap(), Some(4.226));
+        assert!(out.contains("vsnd_files = \"sounds/vo/chrono/chrono_select_09.vsnd\"\n"), "{out}");
+        assert_eq!(out.len() as i64 - text.len() as i64, "4.226".len() as i64 - "3.094263".len() as i64, "{out}");
+        // Never shrinks, and a shorter clip leaves the file untouched.
+        assert_eq!(extend_event_duration(text, "chrono_select_09_hero_3d", 1.0).unwrap(), text);
+        assert!(extend_event_duration(text, "gone_event", 9.0).is_err());
+    }
+
     #[test]
     fn manual_duration_used_verbatim() {
         let ev = EventCompile {
@@ -6186,6 +6229,7 @@ mod tests {
             adopted: vec![],
             attributes: vec![],
             create_array: false,
+            extend_duration_to: None,
             songs: vec![],
         };
         let m = event_merge(&ev, "sounds/music/match_intro", Some(27.0));
@@ -6405,6 +6449,7 @@ mod tests {
             adopted: vec![],
             attributes: vec![],
             create_array: false,
+            extend_duration_to: None,
             songs: vec![SongCompile {
                 sound_name: "eim_bell_e2e".into(),
                 source_audio: format!(r"{csdk}\content\citadel\wunderwaffe\wunderwaffeshoot1.mp3"),
@@ -6437,6 +6482,75 @@ mod tests {
         let report2 = run(&cfg);
         assert!(report2.ok);
         assert!(!report2.steps.iter().any(|s| s.detail.contains("refreshed from the game pak")), "re-fetched although fresh");
+    }
+
+    /// The 2026-11-09 report: a voice line replaced by a clip LONGER than the
+    /// original kept playing the original. Hero-select lines are also played
+    /// by a pooled event in a different file (Generated.<Hero>.Hero.Pick.VO)
+    /// that names the stock file, so the replacement must land AT the stock
+    /// path whatever its length. The event file only gets its duration raised.
+    /// Ignored: needs the CSDK toolchain, ffmpeg and the live game pak.
+    ///   cargo test -p app --lib -- --ignored e2e_long_voice_line --nocapture
+    #[test]
+    #[ignore]
+    fn e2e_long_voice_line_ships_at_the_stock_path() {
+        let mut cfg = e2e_base_cfg("eim_longvo_e2e_addon", "eim_longvo_e2e_out");
+        let src = std::env::temp_dir().join("eim_longvo_e2e.wav");
+        let made = std::process::Command::new("ffmpeg")
+            .args(["-y", "-f", "lavfi", "-i", "sine=frequency=330:duration=5"])
+            .arg(&src)
+            .output()
+            .expect("ffmpeg");
+        assert!(made.status.success(), "ffmpeg failed");
+        let event = "chrono_select_09_hero_3d";
+        let relpath = "soundevents/vo/generated_vo_hero_chrono.vsndevts";
+        let target = "sounds/vo/chrono/chrono_select_09.vsnd";
+        let vroot = std::env::temp_dir().join("eim_longvo_e2e_vanilla");
+        let _ = std::fs::remove_dir_all(&vroot);
+        std::fs::create_dir_all(&vroot).unwrap();
+        cfg.vanilla_root = vroot.to_string_lossy().into_owned();
+        cfg.sound_overrides = vec![serde_json::from_value(serde_json::json!({
+            "targetRef": target,
+            "sourceAudio": src.to_string_lossy(),
+            "trimStart": 0.0,
+            "trimEnd": 4.226,
+        }))
+        .expect("override config")];
+        cfg.events = vec![EventCompile {
+            event_name: event.into(),
+            array_key: "vsnd_files".into(),
+            stock_entry: String::new(),
+            sound_folder: Some("sounds/vo/chrono".into()),
+            duration_mode: "auto".into(),
+            duration_manual: None,
+            previous_owned: vec![],
+            excluded: vec![],
+            events_relpath: relpath.into(),
+            adopted: vec![],
+            attributes: vec![],
+            create_array: false,
+            extend_duration_to: Some(4.226),
+            songs: vec![],
+        }];
+        let report = run(&cfg);
+        for s in &report.steps {
+            println!("[{}] {} :: {}", if s.ok { "OK" } else { "FAIL" }, s.name, s.detail);
+        }
+        assert!(report.ok, "compile failed");
+        assert!(!report.steps.iter().any(|s| s.detail.contains("not in game")), "event skipped");
+        let events = std::fs::read_to_string(Path::new(&cfg.content_root).join(relpath)).unwrap();
+        assert_eq!(kv3_core::read_duration(&events, event).unwrap(), Some(4.226));
+        assert!(events.contains(&format!("vsnd_files = \"{target}\"\n")) || events.contains(&format!("vsnd_files = \"{target}\"\r\n")), "the stock reference must stay as shipped");
+        let vpk = Path::new(&cfg.output_dir).join("mine").join("pak01_dir.vpk");
+        let listed = std::process::Command::new(cfg.vpk_helper_path.as_deref().unwrap())
+            .arg("list")
+            .arg(&vpk)
+            .output()
+            .expect("helper list");
+        let listing = String::from_utf8_lossy(&listed.stdout).into_owned();
+        println!("{listing}");
+        assert!(listing.contains("sounds/vo/chrono/chrono_select_09.vsnd_c"), "audio not at the stock path");
+        assert!(listing.contains("soundevents/vo/generated_vo_hero_chrono.vsndevts_c"), "event file not shipped");
     }
 
     /// Builds the "rainbow shield" HUD mod (2026-09-30 request, extended
@@ -6737,6 +6851,7 @@ mod tests {
                 adopted: vec![],
                 attributes: vec![],
                 create_array: false,
+                extend_duration_to: None,
                 songs: vec![SongCompile {
                     sound_name: "eim_e2e".into(),
                     source_audio: format!(r"{csdk}\content\citadel\wunderwaffe\wunderwaffeshoot1.mp3"),
@@ -6882,6 +6997,7 @@ mod tests {
                 adopted: vec![],
                 attributes: vec![],
                 create_array: true,
+                extend_duration_to: None,
                 songs: vec![song("eim_rift_a"), song("eim_rift_b")],
             }],
             icon_mods: vec![],

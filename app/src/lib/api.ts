@@ -169,6 +169,9 @@ export interface EventCompile {
   /** Write the array fresh when the vanilla event lacks it (soundstack-default
    *  slots) instead of skipping the slot as drifted. */
   createArray?: boolean;
+  /** Duration-only edit: the audio ships at the stock path and outlasts the
+   *  event, so only its vsnd_duration is raised to this many seconds. */
+  extendDurationTo?: number;
 }
 
 export interface CompileConfig {

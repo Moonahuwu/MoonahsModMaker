@@ -464,11 +464,12 @@ export function installSrcVpk(s: Settings): string {
  *  shared events file at all - the user's audio compiles AT the original
  *  path and the untouched event plays it by its original name. Returns the
  *  `.vsnd` ref to shadow, or null when the slot needs a real merge.
- *  Duration: a merge only ever EXTENDS vsnd_duration for longer clips, so a
- *  clip that fits inside the event's existing duration behaves identically
- *  either way - only longer clips keep merging. Slots without a stockEntry
- *  (hero abilities, items) qualify when the pool holds exactly the one entry
- *  the user disabled. */
+ *  Length never decides this: a file can be played by more than one event
+ *  (hero-select lines also sit in the pooled Generated.<Hero>.Hero.Pick.VO),
+ *  and only replacing the file itself reaches them all. A clip longer than
+ *  the event's vsnd_duration gets that value raised on the side - see
+ *  directDurationBump. Slots without a stockEntry (hero abilities, items)
+ *  qualify when the pool holds exactly the one entry the user disabled. */
 export function directReplaceTarget(
   ev: EventProject,
   explicitOverrideRefs: Set<string>,
@@ -480,8 +481,6 @@ export function directReplaceTarget(
     return null;
   // Attribute overrides edit the event itself - the slot needs a real merge.
   if ((ev.attributeOverrides?.length ?? 0) > 0) return null;
-  const clipLen = Math.max(0, ev.songs[0].trimEnd - ev.songs[0].trimStart);
-  if (pool.vsndDuration !== null && clipLen > pool.vsndDuration) return null;
   const disabled = new Set([...ev.excludedEntries, ...ev.removedEntries]);
   if (disabled.size !== 1) return null;
   const target = [...disabled][0];
@@ -497,6 +496,19 @@ export function directReplaceTarget(
   }
   if (explicitOverrideRefs.has(target)) return null;
   return target;
+}
+
+/** For a direct-replace slot whose clip outlasts its event: the seconds to
+ *  raise that event's vsnd_duration to (null = it already fits). Only the
+ *  primary array manages the duration, same rule as a merge. */
+export function directDurationBump(
+  ev: EventProject,
+  pools: Record<string, { vsndDuration: number | null } | undefined>,
+): number | null {
+  const stock = pools[ev.id]?.vsndDuration ?? null;
+  if (stock === null || ev.arrayKey !== "vsnd_files" || ev.songs.length !== 1) return null;
+  const clipLen = Math.max(0, ev.songs[0].trimEnd - ev.songs[0].trimStart);
+  return clipLen > stock ? clipLen : null;
 }
 
 /** Whether a slot carries changes that require MERGING the shared events file
@@ -695,6 +707,28 @@ export function buildCompileConfig(
       lastCompiledHash: song.lastCompiledHash,
     })),
   }));
+
+  // Direct replaces that outlast their event: raise just the duration value.
+  // directOnly slots have no pool entry to compare, so they never qualify.
+  for (const ev of directSlots) {
+    const seconds = ev.directOnly ? null : directDurationBump(ev, pools);
+    if (seconds === null) continue;
+    eventCompiles.push({
+      eventName: ev.eventName,
+      arrayKey: ev.arrayKey,
+      stockEntry: ev.stockEntry,
+      soundFolder: slotSoundFolder(ev, s.soundFolder),
+      durationMode: "auto",
+      durationManual: null,
+      previousOwned: [],
+      excluded: [],
+      eventsRelpath: ev.eventsRelpath,
+      adopted: [],
+      attributes: [],
+      songs: [],
+      extendDurationTo: seconds,
+    });
+  }
 
   return {
     contentRoot: `${s.csdkRoot}/content/citadel_addons/${s.addonName}`,

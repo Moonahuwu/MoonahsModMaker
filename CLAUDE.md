@@ -164,7 +164,17 @@ contains `{` braces).
   texture-level on purpose, no material recompile, so custom shaders can't break;
   `compile_mod_textures` stages them into the COMBINED variant only, after the
   mod's own extraction so ours wins).
-- `compile.rs` — the one-button pipeline. **Merge base freshness:** a vanilla events
+- `compile.rs` — the one-button pipeline. **Direct replace ignores length
+  (2026-11-09 report):** a slot swapping its only sound always compiles AT the
+  stock path, because a file can be played by several events (hero-select lines
+  are also in the pooled `Generated.<Hero>.Hero.Pick.VO`,
+  `soundevents/generated_vo_hero_pick_vo.vsndevts`, plus `_death_vo`); a longer
+  clip used to fall back to a merge under its own name, so those events kept the
+  original. Outlasting the event only adds a duration-only edit
+  (`directDurationBump` -> `EventCompile.extend_duration_to` ->
+  `extend_event_duration`); the OTHER events' durations are not raised (whether
+  a clip past the pool's own `vsnd_duration` gets cut is untested). E2E
+  `e2e_long_voice_line_ships_at_the_stock_path`. **Merge base freshness:** a vanilla events
   copy that is MISSING or OLDER than `pak_path` (mtime, `older_than`) is re-decompiled
   from the live pak before the merge ("refreshed from the game pak" step) - a pre-patch
   copy ships without every event the patch added (they play nothing), e2e
