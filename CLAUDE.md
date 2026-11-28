@@ -336,6 +336,18 @@ contains `{` braces).
   mesh DMX) → `preflight_fbx` (name/props-level binary-FBX scan, no vertex
   arrays: unknown/unrigged bones, un-applied transforms with Blender's
   unit/axis stamps whitelisted, `.001` names, spaces, vertex colors) →
+  **unit check (2026-11-06 "spaghetti skeleton" report):** the glb export is
+  METERS (VRF puts scale 0.0254 + a rotation on the armature object), so a
+  glb -> Blender -> FBX round trip built at 1/39 size with import scale 0.01
+  and every vertex collapsed onto its bone. Mesh-only transform checks never
+  saw it (applied or not, it looks normal). `fbx_skeleton_scale` = median
+  (FBX LimbNode Lcl Translation / kit bone `origin` length, `parse_bone_lengths`,
+  workspace `boneLengths`) x armature-object scale / 100 (Blender's stamp);
+  1.0 = right, `unit_scale_error` errors on ~0.0254 (meters) / ~2.54 (cm).
+  Real files: hand-made doorman v4 = 1.0, applied/unapplied glb round trips =
+  0.0254. The clean pass (`eim_autorig.py`) now scales any glTF input x39.37
+  unless it is already game-sized (the glb->FBX conversion has no reference,
+  so it used to skip the unit fix). E2E `e2e_meter_glb_round_trip` →
   `preflight_fbx` also follows the FBX `Connections` table bone -> Cluster -> Skin ->
   Geometry -> Mesh (`weighted_unsimulated_bones`) and WARNS about weights on
   `root` / `root_motion` / `weapon*` (clusters with a non-empty `Indexes` array only):

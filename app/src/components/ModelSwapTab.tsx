@@ -400,7 +400,7 @@ export function ModelSwapTab({
       let pf: ModelPreflight;
       if (fbxes.length > 0) {
         // Objects aren't skinned - an unrigged mesh is correct for them.
-        pf = await modelPreflight(fbxes[0], w.bones, mode === "hero");
+        pf = await modelPreflight(fbxes[0], w.bones, mode === "hero", w.boneLengths);
       } else {
         pf = {
           errors: [],

@@ -34,6 +34,10 @@ pub struct ModelWorkspace {
     pub vmdl: String,
     /// Bone names parsed from the vmdl (the armature the user must rig to).
     pub bones: Vec<String>,
+    /// Each bone's offset from its parent in game units, parallel to
+    /// `bones` - the size reference preflight measures the FBX against.
+    #[serde(default)]
+    pub bone_lengths: Vec<f64>,
     /// Game material paths referenced by the hero (for the material picker).
     pub materials: Vec<String>,
     /// The hero's gameplay-camera settings (CitadelCameraSettings_t scalars,
@@ -141,6 +145,7 @@ pub fn workspace(
 
     let text = std::fs::read_to_string(&vmdl_abs).map_err(|e| e.to_string())?;
     let bones = parse_bone_names(&text);
+    let bone_lengths = parse_bone_lengths(&text);
     // Material paths live inside the mesh DMX files (binary, but the paths
     // are plain ASCII runs), not in the vmdl.
     let materials = scan_material_refs(&dir);
@@ -150,6 +155,7 @@ pub fn workspace(
         dir: dir.to_string_lossy().into_owned(),
         vmdl: vmdl_abs.to_string_lossy().into_owned(),
         bones,
+        bone_lengths,
         materials,
         camera,
         files,
@@ -276,6 +282,35 @@ pub fn parse_bone_names(vmdl: &str) -> Vec<String> {
         } else {
             break;
         }
+    }
+    out
+}
+
+/// Each Bone node's `origin` length (its offset from the parent bone, game
+/// units), parallel to `parse_bone_names`. A bone without an origin line
+/// before the next node reads 0.
+pub fn parse_bone_lengths(vmdl: &str) -> Vec<f64> {
+    let mut out = Vec::new();
+    let mut rest = vmdl;
+    while let Some(i) = rest.find("_class = \"Bone\"") {
+        rest = &rest[i + 15..];
+        let node_end = rest.find("_class = ").unwrap_or(rest.len());
+        let node = &rest[..node_end];
+        let len = node
+            .find("origin = [")
+            .and_then(|o| {
+                let after = &node[o + 10..];
+                after.find(']').map(|e| &after[..e])
+            })
+            .map(|v| {
+                v.split(',')
+                    .filter_map(|x| x.trim().parse::<f64>().ok())
+                    .map(|x| x * x)
+                    .sum::<f64>()
+                    .sqrt()
+            })
+            .unwrap_or(0.0);
+        out.push(len);
     }
     out
 }
@@ -529,6 +564,71 @@ fn weighted_unsimulated_bones(roots: &[FbxNode]) -> Vec<(String, Vec<String>)> {
     out
 }
 
+/// How big the FBX's skeleton is compared with the hero's, in the units
+/// the build assumes (Blender's default export + import scale 0.01): 1.0 =
+/// right size. Median over matched bones of (FBX bone offset / vanilla
+/// bone offset), times the armature object's own scale relative to the 100
+/// Blender stamps on every root object. A meters scene (the .glb export
+/// imported into Blender, transforms applied or not) reads ~0.0254 - the
+/// mesh then binds at 1/39 of the hero's size and every vertex collapses
+/// onto its bone in game (the "spaghetti skeleton" report, 2026-11-06).
+/// None when too few bones match to judge.
+fn fbx_skeleton_scale(roots: &[FbxNode], hero: &std::collections::HashMap<&str, f64>) -> Option<f64> {
+    use std::collections::HashMap;
+    let objects = roots.iter().find(|n| n.name == "Objects")?;
+    let id_of = |n: &FbxNode| n.props.iter().find_map(|p| match p { FbxProp::Num(v) => Some(*v as i64), _ => None });
+    let lcl = |n: &FbxNode, key: &str| -> Option<[f64; 3]> {
+        let p70 = n.children.iter().find(|c| c.name == "Properties70")?;
+        p70.children.iter().find_map(|p| {
+            let label = p.props.iter().find_map(|x| match x { FbxProp::Str(s) => Some(s.as_str()), _ => None })?;
+            if label != key {
+                return None;
+            }
+            let nums: Vec<f64> = p.props.iter().filter_map(|x| match x { FbxProp::Num(v) => Some(*v), _ => None }).collect();
+            (nums.len() >= 3).then(|| [nums[nums.len() - 3], nums[nums.len() - 2], nums[nums.len() - 1]])
+        })
+    };
+    let mut limbs: HashMap<i64, (String, f64)> = HashMap::new();
+    let mut others: HashMap<i64, Option<[f64; 3]>> = HashMap::new();
+    for node in objects.children.iter().filter(|n| n.name == "Model") {
+        let (Some(id), Some((name, class))) = (id_of(node), fbx_obj_name(&node.props)) else { continue };
+        if class == "LimbNode" {
+            let t = lcl(node, "Lcl Translation").unwrap_or([0.0; 3]);
+            limbs.insert(id, (name, (t[0] * t[0] + t[1] * t[1] + t[2] * t[2]).sqrt()));
+        } else {
+            others.insert(id, lcl(node, "Lcl Scaling"));
+        }
+    }
+    let mut ratios: Vec<f64> = limbs
+        .values()
+        .filter_map(|(name, len)| {
+            let v = *hero.get(name.as_str())?;
+            (v > 1.0 && *len > 1e-6).then(|| len / v)
+        })
+        .collect();
+    if ratios.len() < 5 {
+        return None;
+    }
+    ratios.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+    let median = ratios[ratios.len() / 2];
+    // The armature object = the non-bone Model a root bone hangs from.
+    let mut arm_scale = None;
+    if let Some(conns) = roots.iter().find(|n| n.name == "Connections") {
+        for c in conns.children.iter().filter(|c| c.name == "C") {
+            let nums: Vec<i64> = c.props.iter().filter_map(|p| match p { FbxProp::Num(v) => Some(*v as i64), _ => None }).collect();
+            if nums.len() >= 2 && limbs.contains_key(&nums[0]) {
+                if let Some(Some(sc)) = others.get(&nums[1]) {
+                    arm_scale = Some(sc[0]);
+                    break;
+                }
+            }
+        }
+    }
+    // No armature object (or one without a scale stamp): judge the bones alone.
+    let factor = arm_scale.map(|s| s / 100.0).unwrap_or(1.0);
+    Some(median * factor)
+}
+
 fn fbx_obj_name(props: &[FbxProp]) -> Option<(String, String)> {
     // FBX object name strings are "ObjectName\x00\x01Class"; the class is also
     // usually prop[2] as a plain string.
@@ -647,8 +747,14 @@ pub fn preflight_fbx_kind(
     path: &Path,
     hero_bones: &[String],
     require_rig: bool,
+    bone_lengths: &[f64],
 ) -> Result<Preflight, String> {
     let mut rep = preflight_fbx(path, hero_bones)?;
+    if require_rig {
+        if let Some(e) = unit_scale_error(path, hero_bones, bone_lengths) {
+            rep.errors.push(e);
+        }
+    }
     if !require_rig {
         // Drop the rigging complaints; keep every other finding.
         rep.errors.retain(|e| !(e.contains("isn't rigged") || e.contains("armature")));
@@ -656,6 +762,33 @@ pub fn preflight_fbx_kind(
         rep.warnings.retain(|w| !w.contains("carry no skin weights"));
     }
     Ok(rep)
+}
+
+/// The wrong-units error for a rigged FBX, or None when its skeleton is
+/// the hero's size (or can't be judged). Only the two classic unit slips
+/// are flagged - meters (~1/39) and centimeters (~2.54x) - anything else is
+/// a deliberate resize and left alone.
+pub fn unit_scale_error(path: &Path, hero_bones: &[String], bone_lengths: &[f64]) -> Option<String> {
+    if bone_lengths.len() != hero_bones.len() || bone_lengths.is_empty() {
+        return None;
+    }
+    let bytes = std::fs::read(path).ok()?;
+    let roots = parse_fbx(&bytes).ok()?;
+    let hero: std::collections::HashMap<&str, f64> =
+        hero_bones.iter().map(|s| s.as_str()).zip(bone_lengths.iter().copied()).collect();
+    let scale = fbx_skeleton_scale(&roots, &hero)?;
+    let fix = "'Fix model automatically' converts it to game units, or in Blender select everything, scale it by";
+    if (0.019..0.032).contains(&scale) {
+        Some(format!(
+            "the model is in METERS - about 1/39 of the hero's size (what the .glb export imports as). Built like this every vertex collapses onto its bone and the hero shows up as a stretched skeleton. {fix} 39.37, then Object > Apply > All Transforms before exporting"
+        ))
+    } else if (1.9..3.2).contains(&scale) {
+        Some(format!(
+            "the model is in CENTIMETERS - about 2.5x the hero's size, so the mesh tears away from the skeleton in game. {fix} 0.3937, then Object > Apply > All Transforms before exporting"
+        ))
+    } else {
+        None
+    }
 }
 
 /// Name-level preflight of a Blender FBX export against the hero's bone list.
@@ -4751,6 +4884,166 @@ else:
         );
     }
 
+    #[test]
+    fn bone_lengths_parse_parallel_to_names() {
+        let vmdl = r#"
+            _class = "Bone"
+            name = "pelvis"
+            origin = [ 0.0, 3.0, 4.0 ]
+            children =
+            [
+                {
+                    _class = "Bone"
+                    name = "spine_1"
+                    angles = [ 0.0, 0.0, 0.0 ]
+                },
+                {
+                    _class = "Bone"
+                    name = "spine_2"
+                    origin = [ 12.0, 0.0, 0.0 ]
+                },
+            ]
+        "#;
+        assert_eq!(parse_bone_names(vmdl), vec!["pelvis", "spine_1", "spine_2"]);
+        // spine_1 has no origin of its own - it must not borrow spine_2's.
+        assert_eq!(parse_bone_lengths(vmdl), vec![5.0, 0.0, 12.0]);
+    }
+
+    /// The "spaghetti skeleton" report (2026-11-06): a hero exported via the
+    /// .glb, round-tripped through Blender, built at 1/39 size. The three
+    /// shapes measured on real Blender exports of a hero glb: game units
+    /// (armature stamp 100, bones 1:1), meters with transforms applied
+    /// (stamp 100, bones x0.0254) and meters un-applied (armature 2.54, bones
+    /// 1:1). Only the two meters files may be flagged.
+    #[test]
+    fn skeleton_scale_spots_meter_exports() {
+        fn p70(key: &str, v: [f64; 3]) -> FbxNode {
+            FbxNode {
+                name: "P".into(),
+                props: vec![
+                    FbxProp::Str(key.into()),
+                    FbxProp::Str("".into()),
+                    FbxProp::Str("".into()),
+                    FbxProp::Str("A".into()),
+                    FbxProp::Num(v[0]),
+                    FbxProp::Num(v[1]),
+                    FbxProp::Num(v[2]),
+                ],
+                children: vec![],
+            }
+        }
+        fn model(id: f64, name: &str, class: &str, props: Vec<FbxNode>) -> FbxNode {
+            FbxNode {
+                name: "Model".into(),
+                props: vec![FbxProp::Num(id), FbxProp::Str(format!("{name}\u{0}\u{1}Model")), FbxProp::Str(class.into())],
+                children: vec![FbxNode { name: "Properties70".into(), props: vec![], children: props }],
+            }
+        }
+        fn c(child: f64, parent: f64) -> FbxNode {
+            FbxNode { name: "C".into(), props: vec![FbxProp::Str("OO".into()), FbxProp::Num(child), FbxProp::Num(parent)], children: vec![] }
+        }
+        let names = ["pelvis", "spine_1", "spine_2", "neck", "head", "clavicle_L"];
+        let vanilla = [0.0, 6.0, 8.0, 10.0, 4.0, 7.0];
+        let hero: std::collections::HashMap<&str, f64> = names.iter().copied().zip(vanilla).collect();
+        let file = |arm_scale: f64, bone_mul: f64| -> Vec<FbxNode> {
+            let mut kids = vec![model(1.0, "Armature", "Null", vec![p70("Lcl Scaling", [arm_scale; 3])])];
+            let mut conns = Vec::new();
+            for (i, (n, len)) in names.iter().zip(vanilla).enumerate() {
+                let id = 10.0 + i as f64;
+                kids.push(model(id, n, "LimbNode", vec![p70("Lcl Translation", [0.0, len * bone_mul, 0.0])]));
+                conns.push(c(id, if i == 0 { 1.0 } else { id - 1.0 }));
+            }
+            vec![
+                FbxNode { name: "Objects".into(), props: vec![], children: kids },
+                FbxNode { name: "Connections".into(), props: vec![], children: conns },
+            ]
+        };
+        let game = fbx_skeleton_scale(&file(100.0, 1.0), &hero).unwrap();
+        let baked_m = fbx_skeleton_scale(&file(100.0, 0.0254), &hero).unwrap();
+        let unapplied_m = fbx_skeleton_scale(&file(2.54, 1.0), &hero).unwrap();
+        assert!((game - 1.0).abs() < 1e-6, "{game}");
+        assert!((baked_m - 0.0254).abs() < 1e-6, "{baked_m}");
+        assert!((unapplied_m - 0.0254).abs() < 1e-6, "{unapplied_m}");
+        // Too few matched bones to judge: no verdict at all.
+        let few: std::collections::HashMap<&str, f64> = [("pelvis", 6.0), ("neck", 10.0)].into_iter().collect();
+        assert!(fbx_skeleton_scale(&file(100.0, 0.0254), &few).is_none());
+    }
+
+    /// The reporter's exact flow on a REAL hero: Download for Blender (.glb)
+    /// -> import in Blender -> export FBX unchanged (and once more with
+    /// transforms applied, what preflight's own advice leads to). Both must
+    /// raise the meters error; the app's glb conversion and the Fix-model
+    /// pass must come out at game size (no error). Ignored: needs Blender,
+    /// the cached doorman glb and its kit. Run with:
+    ///   cargo test -p app --lib -- --ignored e2e_meter_glb_round_trip --nocapture
+    #[test]
+    #[ignore]
+    fn e2e_meter_glb_round_trip() {
+        let blender = Path::new(r"D:\SteamLibrary\steamapps\common\Blender\blender.exe");
+        let appdata = Path::new(r"C:\Users\ethob\AppData\Roaming\com.digiphoenix.deadlock-intro-tool");
+        let glb = appdata.join(r"model_gltf\models_heroes_wip_doorman_v2_doorman\doorman.glb");
+        let kit = appdata.join(r"model_swap\doorman\models\heroes_wip\doorman_v2\doorman.vmdl");
+        if !blender.exists() || !glb.exists() || !kit.exists() {
+            eprintln!("blender, the cached doorman glb or its kit missing - skipping");
+            return;
+        }
+        let text = std::fs::read_to_string(&kit).unwrap();
+        let (bones, lens) = (parse_bone_names(&text), parse_bone_lengths(&text));
+        assert_eq!(bones.len(), lens.len());
+        let scratch = std::env::temp_dir().join("eim_meterglb_e2e");
+        let _ = std::fs::remove_dir_all(&scratch);
+        std::fs::create_dir_all(&scratch).unwrap();
+        let py = r#"
+import bpy, sys
+argv = sys.argv[sys.argv.index("--") + 1 :]
+mode, src, out = argv
+bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete()
+bpy.ops.import_scene.gltf(filepath=src)
+if mode == "applied":
+    bpy.ops.object.select_all(action="SELECT")
+    bpy.context.view_layer.objects.active = next(o for o in bpy.data.objects if o.type == "ARMATURE")
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+bpy.ops.export_scene.fbx(filepath=out)
+print("EIM_TEST_OK", flush=True)
+"#;
+        let script = scratch.join("export.py");
+        std::fs::write(&script, py).unwrap();
+        let export = |mode: &str| -> std::path::PathBuf {
+            let out = scratch.join(format!("{mode}.fbx"));
+            let o = std::process::Command::new(blender)
+                .args(["--background", "--factory-startup", "--python"])
+                .arg(&script)
+                .arg("--")
+                .args([mode])
+                .arg(&glb)
+                .arg(&out)
+                .output()
+                .expect("blender");
+            assert!(String::from_utf8_lossy(&o.stdout).contains("EIM_TEST_OK"), "export {mode} failed");
+            out
+        };
+        for mode in ["unchanged", "applied"] {
+            let f = export(mode);
+            let err = unit_scale_error(&f, &bones, &lens);
+            eprintln!("{mode}: {err:?}");
+            assert!(err.as_deref().is_some_and(|e| e.contains("METERS")), "{mode} export must be flagged");
+            let pf = preflight_fbx_kind(&f, &bones, true, &lens).unwrap();
+            assert!(pf.errors.iter().any(|e| e.contains("METERS")), "{mode}: {:?}", pf.errors);
+        }
+        // The app's own glb -> FBX conversion (no reference model).
+        let converted = scratch.join("converted.fbx");
+        let note = autorig(blender, &glb, &glb, &converted, "clean", None).expect("convert");
+        eprintln!("CONVERT {note}");
+        assert!(note.contains("units=meters"), "glb conversion must scale to game units: {note}");
+        assert_eq!(unit_scale_error(&converted, &bones, &lens), None, "converted glb is game-sized");
+        // Fix model automatically on the flagged export.
+        let fixed = scratch.join("fixed.fbx");
+        let note = autorig(blender, &glb, &scratch.join("applied.fbx"), &fixed, "clean", None).expect("fix");
+        eprintln!("FIX {note}");
+        assert_eq!(unit_scale_error(&fixed, &bones, &lens), None, "fixed export is game-sized");
+        let _ = std::fs::remove_dir_all(&scratch);
+    }
+
     /// The cube fixture's material name must surface for the My Textures UI.
     #[test]
     fn preflight_lists_fbx_materials() {
@@ -5305,7 +5598,7 @@ else:
             eprintln!("skipping: FBX missing");
             return;
         }
-        let pf = preflight_fbx_kind(fbx, &[], false).expect("preflight");
+        let pf = preflight_fbx_kind(fbx, &[], false, &[]).expect("preflight");
         let resolved = resolve_fbx_textures(fbx);
         eprintln!("RESOLVED {} of {} refs", resolved.len(), scan_fbx_texture_refs(&std::fs::read(fbx).unwrap()).len());
         for r in resolved.iter().take(4) {
@@ -5349,7 +5642,7 @@ else:
         let bytes = std::fs::read(fbx).unwrap();
         let refs = scan_fbx_texture_refs(&bytes);
         let resolved = resolve_fbx_textures(fbx);
-        let pf = preflight_fbx_kind(fbx, &[], false).expect("preflight");
+        let pf = preflight_fbx_kind(fbx, &[], false, &[]).expect("preflight");
         eprintln!("MATERIALS {:?}", pf.materials);
         eprintln!("TEXTURE REFS {refs:?}");
         eprintln!("RESOLVED {resolved:?}");

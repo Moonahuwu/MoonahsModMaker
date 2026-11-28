@@ -863,6 +863,9 @@ export interface ModelWorkspace {
   dir: string;
   vmdl: string;
   bones: string[];
+  /** Each bone's offset from its parent (game units), parallel to `bones` -
+   *  preflight measures the FBX skeleton against it to catch unit slips. */
+  boneLengths?: number[];
   materials: string[];
   /** The hero's stock gameplay-camera scalars (editable in the tab). */
   camera: CameraKey[];
@@ -991,8 +994,10 @@ export function modelPreflight(
   bones: string[],
   /** Objects aren't rigged - pass false so missing bones aren't an error. */
   requireRig = true,
+  /** The workspace's boneLengths: enables the meters/centimeters check. */
+  boneLengths?: number[],
 ): Promise<ModelPreflight> {
-  return invoke("model_preflight", { fbxPath, bones, requireRig });
+  return invoke("model_preflight", { fbxPath, bones, requireRig, boneLengths: boneLengths ?? null });
 }
 
 /** Generate the vmdl + compile + cache the vmdl_c artifact. Heroes compile

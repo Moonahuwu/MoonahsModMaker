@@ -1977,12 +1977,16 @@ pub async fn model_preflight(
     fbx_path: String,
     bones: Vec<String>,
     require_rig: Option<bool>,
+    // Parallel to `bones` (the workspace's boneLengths): enables the
+    // meters/centimeters check. Older callers omit it and skip that check.
+    bone_lengths: Option<Vec<f64>>,
 ) -> Result<crate::models::Preflight, String> {
     tauri::async_runtime::spawn_blocking(move || {
         crate::models::preflight_fbx_kind(
             std::path::Path::new(&fbx_path),
             &bones,
             require_rig.unwrap_or(true),
+            bone_lengths.as_deref().unwrap_or(&[]),
         )
     })
     .await

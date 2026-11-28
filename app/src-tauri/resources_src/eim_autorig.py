@@ -138,15 +138,27 @@ if opts["mode"] == "clean":
     # is tiny/huge" outcome. When the height ratio sits right on one of those
     # conversion factors, rescale everything (armature included, so the bind
     # follows) to game units and bake again. Anything else is left alone.
+    #
+    # glTF is METERS by spec (the app's own .glb export and every mod model
+    # it extracts come out at 1/39 of game size). Converting one used to skip
+    # this fix - the glb->FBX path has no reference model - so the FBX built
+    # at 1/39 and every vertex collapsed onto its bone in game (the
+    # "spaghetti skeleton" report, 2026-11-06). A glb is therefore scaled up
+    # unless it is plainly already at game size.
     unit_note = ""
     ub = world_bbox(meshes)
-    if ref_h and ub:
+    is_gltf = os.path.splitext(opts["model"])[1].lower() in (".glb", ".gltf")
+    if ub:
         user_h = ub[5] - ub[2]
-        ratio = user_h / ref_h if ref_h > 1e-6 else 0.0
+        ratio = user_h / ref_h if ref_h and ref_h > 1e-6 else None
         factor = None
-        if 0.019 < ratio < 0.032:      # ~1/39.37: meters -> game units
+        if is_gltf:
+            game_sized = (0.3 < ratio < 3.5) if ratio is not None else user_h > 20.0
+            if not game_sized:
+                factor, unit_note = GAME_UNITS_PER_METER, "meters"
+        elif ratio is not None and 0.019 < ratio < 0.032:   # ~1/39.37: meters
             factor, unit_note = GAME_UNITS_PER_METER, "meters"
-        elif 1.9 < ratio < 3.2:        # ~2.54: centimeters -> game units
+        elif ratio is not None and 1.9 < ratio < 3.2:       # ~2.54: centimeters
             factor, unit_note = GAME_UNITS_PER_METER / 100.0, "centimeters"
         if factor:
             from mathutils import Matrix
