@@ -269,8 +269,63 @@ contains `{` braces).
   ("most recent edit wins"). NOT yet confirmed in game: whether CEF opens the
   `file://{resources}` URL (console says `store: connected via <url>`), and the
   `HTMLTitle` event name (moDL+ v0.23 relies on both the panel type + event).
-  `digimod_fingerprint` is `v5`: bump the tag whenever templates change, the
-  stamp hashes only the config. Every entry
+  `digimod_fingerprint` is `v8`: bump the tag whenever templates change, the
+  stamp hashes only the config. **Death probe (2026-11-03, groundwork for a
+  "killed by <hero>" trigger):** the Death media tab's "death probe log"
+  (`deathDebug` -> `DEATH_DEBUG`, also an in-game toggle) makes the death
+  poller call `runDeathProbe` on every death (even with no death entries):
+  at t+0/0.6/2 s it logs `[MoonahUI] death-probe ...` for the stock death
+  damage summary (`hud_damage_summary.xml`: `.hero_damage_summary` rows with
+  `#hero_image`, `.damage_snippet` lines with `#ability_name`/hits/damage, the
+  killing line `.isKillingBlow`) and the kill feed (`#EventFeed` >
+  `CitadelHudInfoFeed`: `#KillerImage`/`#VictimImage` CitadelHeroImage,
+  `#AbilityImage` (.is_item), `.killerInfo`/`.victimInfo` names, state classes
+  teammateDied/enemyDied/killedSelf...), plus once per panel type every
+  property name the panel exposes, and the script globals. `CONFIG.HEROES` =
+  hero_<code> -> name from the loose hero-name localization
+  (`probe_hero_names`, `_sort`/`_search` dropped; Sinclair = `hero_magician`)
+  so `hero_<code>` classes show. Panorama has no class getter, so classes are
+  tested by name. **Probe 1 results (live 2026-11-03, bot match):** the damage
+  summary fills only for YOUR death (so it never needs a name); our feed entry
+  is `teammateDied` or `killedSelf`, never `enemyDied`; the feed's victim
+  label is upper-cased ("MOONAH") while a killedSelf killer label is not; a
+  BOT killer's feed name is its hero name ("SINCLAIR"), a player's is their
+  Steam name; hero images showed no hero class/attribute/property; gun lines
+  read "Gun Damage" or the unlocalized `#Citadel_DamageType_CLASS_DAMAGETYPE_BULLET`
+  (no hero in them); NO snippet carried `.isKillingBlow`; script globals
+  Game/Players/Entities... are all undefined; the console CUTS a line at 2047
+  chars (the CitadelHeroImage method list died at "SetHe..."). The game's own
+  console line "Killer: hero_magician, Dying: hero_haze" is not script-visible.
+  **Probe 2** (same flag): method lists only BEYOND a plain panel
+  (`probeBaseKeys` = our context panel) in <1400-char chunks
+  (`deathLogChunks`), every no-arg Get*/Is*/B*/Has* reader of those names
+  called and logged (`probeReaders`, setters never), the killing-blow
+  `.killing_blow` marker's visibility/size/label per snippet + ancestor
+  `isKillingBlow`, and (was) a full-HUD name search. **Probe 2 results:**
+  CitadelHeroImage only has SetHeroID (no getter: hero images are unreadable);
+  the killing line DOES carry `.isKillingBlow`; the full-HUD walk visited 32k
+  panels = a 120 ms JS frame spike (removed; `probeTopBar` + the verdict now);
+  the TOP BAR pairs every player with their hero: `CitadelHudTopBarPlayer`
+  rows (`citadel_hud_top_bar_player.xml`) with `.PlayerName` {s:player_name}
+  and `.HeroName` {s:hero_name} labels (upper-cased, game language), classes
+  `.LocalPlayer` / `.Dead` / `.SpectatorTarget`, under CitadelHudTopBarTeam
+  `#TeamFriendly` / `#TeamEnemy`. **Killed by (built 2026-11-03):** death
+  entries carry `killedBy` (hero codenames, the card's "Killed by" picker
+  over the roster; empty = any killer). The compile resolves names per code
+  (`hero_names_for`: the game language from Steam's
+  `appmanifest_1422450.acf` `"language"` + English, from the loose
+  `citadel_gc_hero_names_<lang>.txt`, lower-cased) and emits
+  `kby: "<codes>", kbn: [<names>]` LAST in the entry object (importer reads
+  `kby:`). Engine `playDeathMedia`: `resolveKiller` = your name from the
+  `.LocalPlayer` row -> your newest unclaimed `teammateDied`/`killedSelf` feed
+  entry (claimed with `SetAttributeString("moonah_seen")`, older ones too) ->
+  killer name -> enemy top-bar row with that name (then any row; a bot's feed
+  name IS its hero name as a fallback) -> `.HeroName`; entries whose `kbn`
+  holds that hero win, else the entries without `killedBy`; suicide / NPC
+  (`noKiller`) / no feed entry after 0.25+0.5 s retries -> generic. Not yet
+  seen in game. Importer fix found on the way: `pos_y` must be read with
+  `", y:"` (a bare `y:` hit the end of `ability:` and dropped every badge Y
+  on import). Node harnesses in the session scratchpad mock the HUD. Every entry
   (all three lists) also carries an entrance style `anim` slide|fade|pop + `enter` /
   `exit` seconds (null = the preset's look: banner slides 2 s, fullscreen fades 0.1 s):
   `TriggerMedia` adds `moonah-in-<style>` and sets `style.transitionDuration` per

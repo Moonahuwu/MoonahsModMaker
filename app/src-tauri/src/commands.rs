@@ -2471,7 +2471,7 @@ fn parse_heroes_vdata(text: &str) -> Vec<HeroInfo> {
 /// (`game/citadel/resource/localization/citadel_gc_hero_names/`), so it needs
 /// no decompile. The logo-svg stem the roster used before is wrong for every
 /// hero whose logo keeps the dev codename (deadpack, ratking, nurse, ...).
-fn hero_loc_names(pak_path: &str) -> std::collections::HashMap<String, String> {
+pub(crate) fn hero_loc_names(pak_path: &str) -> std::collections::HashMap<String, String> {
     let file = std::path::Path::new(pak_path)
         .parent()
         .map(|d| {
@@ -2481,7 +2481,7 @@ fn hero_loc_names(pak_path: &str) -> std::collections::HashMap<String, String> {
     parse_hero_loc_names(&text)
 }
 
-fn parse_hero_loc_names(text: &str) -> std::collections::HashMap<String, String> {
+pub(crate) fn parse_hero_loc_names(text: &str) -> std::collections::HashMap<String, String> {
     let mut out = std::collections::HashMap::new();
     for line in text.lines() {
         // `"hero_deadpack:n" "Deadman Danny"` -> ["", key, ws, value, ...]

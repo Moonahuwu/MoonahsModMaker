@@ -56,7 +56,7 @@ fn valid_sound<'a>(dm: &'a DigimodCompile, id: &Option<String>) -> Option<&'a Di
 }
 
 /// JSON-ish JS literal for one library entry.
-fn entry_js(dm: &DigimodCompile, e: &DigiEntry) -> String {
+fn entry_js(dm: &DigimodCompile, e: &DigiEntry, names: &HeroNames) -> String {
     let sound = match valid_sound(dm, &e.sound_id) {
         Some(s) => format!("\"{}\"", sound_event(&s.id)),
         None => "null".into(),
@@ -66,7 +66,7 @@ fn entry_js(dm: &DigimodCompile, e: &DigiEntry) -> String {
         None => "null".into(),
     };
     format!(
-        "{{ name: \"{}\", type: \"{}\", src: \"s2r://{}\", show: {:.2}, sound: {}, preset: \"{}\", ability: {}, hero: {}, under: {:.2}, grace: {:.2}, hit: {}, anim: {}, enter: {}, exit: {}, motion: {}, rev: {}, x: {}, y: {}, size: {}, blink: {}, bon: {}, boff: {}, top: {} }}",
+        "{{ name: \"{}\", type: \"{}\", src: \"s2r://{}\", show: {:.2}, sound: {}, preset: \"{}\", ability: {}, hero: {}, under: {:.2}, grace: {:.2}, hit: {}, anim: {}, enter: {}, exit: {}, motion: {}, rev: {}, x: {}, y: {}, size: {}, blink: {}, bon: {}, boff: {}, top: {}{} }}",
         sanitize_id(&e.id),
         if e.kind == "image" { "image" } else { "video" },
         media_rel(e),
@@ -90,7 +90,109 @@ fn entry_js(dm: &DigimodCompile, e: &DigiEntry) -> String {
         optnum(e.blink_on),
         optnum(e.blink_off),
         e.above_hud,
+        killed_by_js(e, names),
     )
+}
+
+/// Hero display names the death engine compares the top bar's hero name
+/// against, keyed by codename ("magician"): the game language's name and the
+/// English one, lower-cased, deduped. `probe` = the English
+/// `hero_<code>` -> name pairs for the death probe's class check.
+#[derive(Default)]
+pub(crate) struct HeroNames {
+    pub probe: Vec<(String, String)>,
+    pub by_code: std::collections::HashMap<String, Vec<String>>,
+}
+
+/// `, kby: "magician,inferno", kbn: ["sinclair", "infernus"]` for a death
+/// entry with a "Killed by" list (empty string otherwise).
+fn killed_by_js(e: &DigiEntry, names: &HeroNames) -> String {
+    let codes: Vec<String> = e
+        .killed_by
+        .iter()
+        .map(|c| c.trim())
+        .filter(|c| !c.is_empty())
+        .map(sanitize_id)
+        .collect();
+    if codes.is_empty() {
+        return String::new();
+    }
+    let mut kbn: Vec<String> = Vec::new();
+    for c in &codes {
+        for n in names.by_code.get(c).into_iter().flatten() {
+            if !kbn.contains(n) {
+                kbn.push(n.clone());
+            }
+        }
+    }
+    let list: Vec<String> = kbn.iter().map(|n| format!("\"{}\"", js_str(n))).collect();
+    format!(", kby: \"{}\", kbn: [{}]", codes.join(","), list.join(", "))
+}
+
+/// The game's UI language from Steam's app manifest (Deadlock = app
+/// 1422450), found next to the install: `<steamapps>/appmanifest_1422450.acf`
+/// `"language" "<lang>"`. "english" when it cannot be read.
+fn game_language(pak_path: &str) -> String {
+    let steamapps = Path::new(pak_path)
+        .ancestors()
+        .find(|a| a.file_name().map_or(false, |n| n.eq_ignore_ascii_case("steamapps")));
+    let text = steamapps
+        .and_then(|d| std::fs::read_to_string(d.join("appmanifest_1422450.acf")).ok())
+        .unwrap_or_default();
+    for line in text.lines() {
+        let parts: Vec<&str> = line.split('"').collect();
+        if parts.len() >= 4 && parts[1].eq_ignore_ascii_case("language") {
+            let v = parts[3].trim().to_ascii_lowercase();
+            if !v.is_empty() && v.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
+                return v;
+            }
+        }
+    }
+    "english".into()
+}
+
+/// `hero_<code>` -> name from one language's loose hero-name file.
+fn hero_names_file(pak_path: &str, lang: &str) -> std::collections::HashMap<String, String> {
+    let file = Path::new(pak_path).parent().map(|d| {
+        d.join(format!(
+            "resource/localization/citadel_gc_hero_names/citadel_gc_hero_names_{lang}.txt"
+        ))
+    });
+    let text = file.and_then(|f| std::fs::read_to_string(f).ok()).unwrap_or_default();
+    crate::commands::parse_hero_loc_names(&text)
+}
+
+/// Build the name table for this compile: English always (the probe's map
+/// and a fallback), plus the game's own language when it is another one.
+fn hero_names_for(pak_path: Option<&str>, want_probe: bool, codes: &[String]) -> HeroNames {
+    let mut out = HeroNames::default();
+    let Some(pak) = pak_path.filter(|p| !p.is_empty()) else {
+        return out;
+    };
+    let english = hero_names_file(pak, "english");
+    let lang = game_language(pak);
+    let local = if lang == "english" { Default::default() } else { hero_names_file(pak, &lang) };
+    if want_probe {
+        let mut v: Vec<(String, String)> = english
+            .iter()
+            .filter(|(k, _)| !k.ends_with("_sort") && !k.ends_with("_search"))
+            .map(|(k, n)| (k.clone(), n.clone()))
+            .collect();
+        v.sort();
+        out.probe = v;
+    }
+    for c in codes {
+        let key = format!("hero_{c}");
+        let mut names: Vec<String> = Vec::new();
+        for n in [local.get(&key), english.get(&key)].into_iter().flatten() {
+            let n = n.trim().to_lowercase();
+            if !n.is_empty() && !names.contains(&n) {
+                names.push(n);
+            }
+        }
+        out.by_code.insert(c.clone(), names);
+    }
+    out
 }
 
 /// `0.25` or `null` for an optional seconds value in the generated JS.
@@ -138,16 +240,18 @@ fn digimod_fingerprint(dm: &DigimodCompile) -> String {
     // only hashes the config, so an unchanged config would otherwise skip
     // the rebuild and keep shipping the old engine.
     let mut key = format!(
-        "v5|{}|{}|{}|{}|{}|{}\n",
+        "v8|{}|{}|{}|{}|{}|{}|{}\n",
         dm.title.as_deref().unwrap_or(""),
         dm.rng_interval,
         dm.scare_chance,
         dm.death_chance,
         dm.miss_chance,
         dm.miss_debug,
+        dm.death_debug,
     );
     for e in all_entries(dm) {
         key.push_str(&file_identity(&e.source_media));
+        key.push_str(&format!("kb={}|", e.killed_by.join(",")));
         key.push_str(&format!(
             "{}|{}|{}|{:.2}|{}|{}|{}|{:.2}|{:.2}|{}|{}|{:?}|{:?}|{}|{:?}|{:?}|{:?}|{:?}|{}|{:?}|{:?}|{}\n",
             e.id,
@@ -342,20 +446,34 @@ fn menu_title(dm: &DigimodCompile) -> String {
         .collect()
 }
 
-/// Generate moonah_master.js from the template + this config.
-fn gen_js(dm: &DigimodCompile) -> String {
+/// `CONFIG.HEROES` for the death probe: `{ "hero_<code>": "Name", ... }`,
+/// sorted, from the game's own hero-name localization (the `_sort` and
+/// `_search` keys dropped). Empty when the probe is off.
+fn probe_heroes_js(heroes: &[(String, String)]) -> String {
+    let body: Vec<String> = heroes
+        .iter()
+        .map(|(code, name)| format!("\"{}\": \"{}\"", js_str(code), js_str(name)))
+        .collect();
+    format!("{{ {} }}", body.join(", "))
+}
+
+/// Generate moonah_master.js from the template + this config. `names` feeds
+/// the "Killed by" entries and the death probe (empty = none).
+fn gen_js(dm: &DigimodCompile, names: &HeroNames) -> String {
     let config = format!(
-        "{{ IS_ENABLED: true, TITLE: \"{}\", RNG_INTERVAL: {}, SCARE_CHANCE: {}, DEATH_CHANCE: {}, MISS_CHANCE: {}, ABILITY_DEBUG: {} }}",
+        "{{ IS_ENABLED: true, TITLE: \"{}\", RNG_INTERVAL: {}, SCARE_CHANCE: {}, DEATH_CHANCE: {}, MISS_CHANCE: {}, ABILITY_DEBUG: {}, DEATH_DEBUG: {}, HEROES: {} }}",
         menu_title(dm),
         dm.rng_interval.clamp(5, 600),
         dm.scare_chance.min(100),
         dm.death_chance.min(100),
         dm.miss_chance.min(100),
         dm.miss_debug,
+        dm.death_debug,
+        probe_heroes_js(if dm.death_debug { &names.probe } else { &[] }),
     );
-    let scares: Vec<String> = dm.scares.iter().map(|e| entry_js(dm, e)).collect();
-    let deaths: Vec<String> = dm.deaths.iter().map(|e| entry_js(dm, e)).collect();
-    let misses: Vec<String> = dm.misses.iter().map(|e| entry_js(dm, e)).collect();
+    let scares: Vec<String> = dm.scares.iter().map(|e| entry_js(dm, e, names)).collect();
+    let deaths: Vec<String> = dm.deaths.iter().map(|e| entry_js(dm, e, names)).collect();
+    let misses: Vec<String> = dm.misses.iter().map(|e| entry_js(dm, e, names)).collect();
     let library = format!(
         "{{\n    SCARES: [\n        {}\n    ],\n    DEATHS: [\n        {}\n    ],\n    MISSES: [\n        {}\n    ],\n}}",
         scares.join(",\n        "),
@@ -488,9 +606,32 @@ pub fn compile_digimod(
     }
 
     // 1) Static engine + generated JS/soundevents into the content tree.
+    let mut kb_codes: Vec<String> = Vec::new();
+    for e in &dm.deaths {
+        for c in e.killed_by.iter().map(|c| c.trim()).filter(|c| !c.is_empty()) {
+            let c = sanitize_id(c);
+            if !kb_codes.contains(&c) {
+                kb_codes.push(c);
+            }
+        }
+    }
+    let probe_heroes = hero_names_for(cfg.pak_path.as_deref(), dm.death_debug, &kb_codes);
+    let unnamed: Vec<&String> = kb_codes
+        .iter()
+        .filter(|c| probe_heroes.by_code.get(*c).map_or(true, |n| n.is_empty()))
+        .collect();
+    if !unnamed.is_empty() {
+        report.soft_fail(
+            "jumpscares: killed by",
+            format!(
+                "no in-game hero name found for {} - those \"Killed by\" entries can never play (check the Deadlock folder in Settings)",
+                unnamed.iter().map(|c| c.as_str()).collect::<Vec<_>>().join(", ")
+            ),
+        );
+    }
     let mut to_compile: Vec<PathBuf> = Vec::new();
     for (rel, text) in [
-        ("panorama/scripts/moonah_master.js", gen_js(dm)),
+        ("panorama/scripts/moonah_master.js", gen_js(dm, &probe_heroes)),
         ("panorama/scripts/anita_ui_core.js", TPL_ANITA_JS.to_string()),
         ("panorama/styles/jumpscare_overlay.css", TPL_CSS.to_string()),
         ("panorama/styles/anita_ui.css", TPL_ANITA_CSS.to_string()),
@@ -785,6 +926,8 @@ pub struct ImportedEntry {
     pub blink_off: Option<f64>,
     /// Draw above the player HUD instead of behind it.
     pub above_hud: bool,
+    /// Death entries: hero codenames this entry is limited to.
+    pub killed_by: Vec<String>,
 }
 
 #[derive(Debug, serde::Serialize)]
@@ -1046,12 +1189,17 @@ pub fn import_from_vpk(helper: &str, vpk: &str, dest_dir: &Path) -> Result<Digim
                 motion: str_after(obj, "motion:").filter(|s| !s.is_empty()),
                 motion_secs: num_after(obj, "rev:").map(|v| v.max(0.1)),
                 pos_x: num_after(obj, "x:"),
-                pos_y: num_after(obj, "y:"),
+                // ", y:" - a bare "y:" first matches the end of "ability:"
+                // (every entry has it), which dropped the badge's Y on import.
+                pos_y: num_after(obj, ", y:"),
                 size: num_after(obj, "size:").map(|v| v.max(1.0)),
                 blink: obj.contains("blink: true"),
                 blink_on: num_after(obj, "bon:").map(|v| v.max(0.05)),
                 blink_off: num_after(obj, "boff:").map(|v| v.max(0.05)),
                 above_hud: obj.contains("top: true"),
+                killed_by: str_after(obj, "kby:")
+                    .map(|s| s.split(',').map(|c| c.trim().to_string()).filter(|c| !c.is_empty()).collect())
+                    .unwrap_or_default(),
             });
         }
         out
@@ -1219,8 +1367,9 @@ var LIBRARY = {
             merge_vpks: vec![],
             miss_chance: 100,
             miss_debug: false,
+            death_debug: false,
         };
-        let js = super::gen_js(&dm);
+        let js = super::gen_js(&dm, &super::HeroNames::default());
         // The in-pak page is tried first, the hosted copy second.
         let in_pak = js.find("file://{resources}/moonah/moonah_bridge.html").expect("in-pak bridge url");
         let hosted = js.find("https://moonahuwu.github.io/MoonahsModMaker/bridge/moonah_bridge.html").expect("hosted bridge url");
@@ -1270,13 +1419,15 @@ var LIBRARY = {
                 blink_on: Some(0.7),
                 blink_off: None,
                 above_hud: true,
+                killed_by: vec![],
             }],
             miss_chance: 100,
             miss_debug: true,
+            death_debug: false,
             sounds: vec![],
             merge_vpks: vec![],
         };
-        let js = super::gen_js(&dm);
+        let js = super::gen_js(&dm, &super::HeroNames::default());
         assert!(!js.contains("__MOONAH_"), "placeholders must all be replaced");
         assert!(js.contains("MISS_CHANCE: 100, ABILITY_DEBUG: true"));
         let misses = objects_in(array_after(&js, "MISSES").unwrap());
@@ -1303,6 +1454,121 @@ var LIBRARY = {
         assert!(array_after(&js, "SCARES").is_some() && array_after(&js, "DEATHS").is_some());
     }
 
+    /// The death probe ships only when asked for: the flag, the hero-name map
+    /// and the hook in the death poller.
+    #[test]
+    fn gen_js_death_probe_flag_and_hero_map() {
+        let mut dm = crate::compile::DigimodCompile {
+            title: None,
+            rng_interval: 60,
+            scare_chance: 3,
+            death_chance: 100,
+            scares: vec![],
+            deaths: vec![],
+            misses: vec![],
+            miss_chance: 100,
+            miss_debug: false,
+            death_debug: false,
+            sounds: vec![],
+            merge_vpks: vec![],
+        };
+        let heroes = vec![
+            ("hero_inferno".to_string(), "Infernus".to_string()),
+            ("hero_magician".to_string(), "Sinclair \"The\" Great".to_string()),
+        ];
+        let table = super::HeroNames { probe: heroes.clone(), ..Default::default() };
+        let off = super::gen_js(&dm, &table);
+        assert!(off.contains("DEATH_DEBUG: false, HEROES: {  }"), "probe off ships no hero map");
+        dm.death_debug = true;
+        let on = super::gen_js(&dm, &table);
+        assert!(
+            on.contains("DEATH_DEBUG: true, HEROES: { \"hero_inferno\": \"Infernus\", \"hero_magician\": \"Sinclair 'The' Great\" }"),
+            "hero map must be a quoted JS object with sanitized names"
+        );
+        assert!(on.contains("if (CONFIG.DEATH_DEBUG) runDeathProbe(timerValue);"));
+        assert!(on.contains("function runDeathProbe(respawnSecs)"));
+        assert!(!on.contains("__MOONAH_"));
+    }
+
+    /// A "Killed by" death entry ships its codes (for re-import) and the
+    /// hero names the engine matches, AFTER `y:` so the importer's first-`y:`
+    /// lookup still finds the badge position; blank codes are dropped.
+    #[test]
+    fn killed_by_ships_names_and_round_trips() {
+        let entry: crate::compile::DigiEntry = serde_json::from_str(
+            r#"{"id":"sinclair_death","name":"Sinclair death","kind":"video","sourceMedia":"x.webm","show":2,"preset":"badge","posY":970,"killedBy":["magician"," ",""]}"#,
+        )
+        .unwrap();
+        assert_eq!(entry.killed_by.len(), 3);
+        let dm = crate::compile::DigimodCompile {
+            title: None,
+            rng_interval: 60,
+            scare_chance: 3,
+            death_chance: 100,
+            scares: vec![],
+            deaths: vec![entry],
+            misses: vec![],
+            miss_chance: 100,
+            miss_debug: false,
+            death_debug: false,
+            sounds: vec![],
+            merge_vpks: vec![],
+        };
+        let mut table = super::HeroNames::default();
+        table.by_code.insert("magician".into(), vec!["sinclair".into(), "sinclair \"x\"".into()]);
+        let js = super::gen_js(&dm, &table);
+        let deaths = objects_in(array_after(&js, "DEATHS").unwrap());
+        assert_eq!(deaths.len(), 1);
+        let obj = deaths[0];
+        assert!(obj.contains("kby: \"magician\", kbn: [\"sinclair\", \"sinclair 'x'\"]"), "{obj}");
+        assert!(obj.find("top:").unwrap() < obj.find("kby:").unwrap(), "kby must come last");
+        assert_eq!(num_after(obj, ", y:"), Some(970.0), "the importer's y key reads the badge position");
+        assert_eq!(str_after(obj, "kby:").as_deref(), Some("magician"));
+        // No list = no fields at all (and generic entries stay generic).
+        let mut plain = dm.clone();
+        plain.deaths[0].killed_by.clear();
+        assert!(!super::gen_js(&plain, &table).contains("kby:"));
+    }
+
+    /// The game's language comes from Steam's app manifest; names are read
+    /// from that language's hero-name file plus English, lower-cased.
+    #[test]
+    fn hero_names_follow_the_game_language() {
+        let root = std::env::temp_dir().join(format!("eim_kb_lang_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let citadel = root.join("steamapps/common/Deadlock/game/citadel");
+        let loc = citadel.join("resource/localization/citadel_gc_hero_names");
+        std::fs::create_dir_all(&loc).unwrap();
+        std::fs::write(
+            root.join("steamapps/appmanifest_1422450.acf"),
+            "\"AppState\"
+{
+	\"UserConfig\"
+	{
+		\"language\"		\"german\"
+	}
+}
+",
+        )
+        .unwrap();
+        std::fs::write(loc.join("citadel_gc_hero_names_english.txt"), "\"hero_magician:n\" \"Sinclair\"
+\"hero_magician_sort:n\" \"Sinclair\"
+").unwrap();
+        std::fs::write(loc.join("citadel_gc_hero_names_german.txt"), "\"hero_magician:n\" \"Sinclär\"
+").unwrap();
+        let pak = citadel.join("pak01_dir.vpk");
+        let pak = pak.to_string_lossy();
+        assert_eq!(super::game_language(&pak), "german");
+        let t = super::hero_names_for(Some(&pak), true, &["magician".into(), "nobody".into()]);
+        assert_eq!(t.by_code["magician"], vec!["sinclär".to_string(), "sinclair".to_string()]);
+        assert!(t.by_code["nobody"].is_empty());
+        assert_eq!(t.probe, vec![("hero_magician".to_string(), "Sinclair".to_string())]);
+        // No manifest = English.
+        std::fs::remove_file(root.join("steamapps/appmanifest_1422450.acf")).unwrap();
+        assert_eq!(super::game_language(&pak), "english");
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
     #[test]
     fn menu_title_custom_stock_and_sanitized() {
         let dm = |t: Option<&str>| crate::compile::DigimodCompile {
@@ -1315,6 +1581,7 @@ var LIBRARY = {
             misses: vec![],
             miss_chance: 100,
             miss_debug: false,
+            death_debug: false,
             sounds: vec![],
             merge_vpks: vec![],
         };

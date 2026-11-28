@@ -461,6 +461,9 @@ export interface DigiEntry {
   blinkOff?: number;
   /** Draw above the player HUD (ability bar, health) instead of behind it. */
   aboveHud?: boolean;
+  /** Death entries: play only when one of these heroes killed you (hero
+   *  codenames, e.g. "magician" = Sinclair). Empty/absent = any other death. */
+  killedBy?: string[];
   /** @deprecated pre-library shape — migrated into `sounds` on load. */
   sourceAudio?: string | null;
   /** @deprecated pre-library shape — migrated into `sounds` on load. */
@@ -501,6 +504,8 @@ export interface DigimodConfig {
   missChance?: number;
   /** Log every watched ability window to the in-game console. */
   missDebug?: boolean;
+  /** Death probe: log the killer info the HUD shows on every death. */
+  deathDebug?: boolean;
   /** Shared sound library (each entry picks one by id via dropdown). */
   sounds?: DigiSound[];
   /** Other base_hud-overriding UI mod vpks merged into this build (two HUD

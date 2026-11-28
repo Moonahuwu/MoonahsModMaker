@@ -798,6 +798,7 @@ export function buildCompileConfig(
             blinkOn: e.blinkOn ?? null,
             blinkOff: e.blinkOff ?? null,
             aboveHud: e.aboveHud === true,
+            killedBy: (e.killedBy ?? []).filter((c) => c.trim().length > 0),
           });
           return {
             title: (digimod.title ?? "").trim() || null,
@@ -809,6 +810,7 @@ export function buildCompileConfig(
             misses: (digimod.misses ?? []).filter((e) => e.sourceMedia).map(entry),
             missChance: s.showAbilityChance ? (digimod.missChance ?? 100) : 100,
             missDebug: digimod.missDebug ?? true,
+            deathDebug: digimod.deathDebug ?? false,
             sounds: sounds.map((s) => ({
               id: s.id,
               sourceAudio: s.sourceAudio,

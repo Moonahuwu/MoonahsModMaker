@@ -440,6 +440,12 @@ pub struct DigimodCompile {
     /// (`[MoonahUI] ability ...`) so the miss rule can be tuned live.
     #[serde(default)]
     pub miss_debug: bool,
+    /// Death probe: on every death, log what the HUD says about the killer
+    /// (death damage summary + kill feed) to the in-game console
+    /// (`[MoonahUI] death-probe ...`) - groundwork for a "killed by hero"
+    /// trigger.
+    #[serde(default)]
+    pub death_debug: bool,
     /// The sound library: each becomes a `Moonah.<id>` sound event, shareable
     /// across any number of entries (like the user's original mod, where
     /// several death videos played the same event).
@@ -555,6 +561,10 @@ pub struct DigiEntry {
     /// The behind-HUD layer is the historical default for fullscreen scares.
     #[serde(default)]
     pub above_hud: bool,
+    /// Death entries: play only when one of these heroes killed you (hero
+    /// codenames, e.g. "magician" = Sinclair). Empty = any other death.
+    #[serde(default)]
+    pub killed_by: Vec<String>,
 }
 
 fn default_hit_grace() -> f64 {

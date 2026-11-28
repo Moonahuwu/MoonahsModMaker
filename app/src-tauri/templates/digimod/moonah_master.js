@@ -235,7 +235,8 @@ function RunDeathPoller() {
 }
 
 function deathPollStep() {
-    if (!CONFIG.IS_ENABLED || LIBRARY.DEATHS.length === 0) {
+    // The death probe watches deaths even in a build with no death videos.
+    if (!CONFIG.IS_ENABLED || (LIBRARY.DEATHS.length === 0 && !CONFIG.DEATH_DEBUG)) {
         _isRespawning = false;
         return 2.0;
     }
@@ -245,18 +246,539 @@ function deathPollStep() {
     if (timerValue > 2) {
         if (!_isRespawning) {
             _isRespawning = true;
+            if (CONFIG.DEATH_DEBUG) runDeathProbe(timerValue);
             if (CONFIG.IS_ENABLED && LIBRARY.DEATHS.length > 0 && Date.now() > _deathCooldownTs) {
-                if (Math.random() * 100 < CONFIG.DEATH_CHANCE) {
-                    $.Msg("[MoonahUI] death detected (" + timerValue + "s respawn)");
-                    TriggerMedia(LIBRARY.DEATHS[Math.floor(Math.random() * LIBRARY.DEATHS.length)]);
-                }
                 _deathCooldownTs = Date.now() + (timerValue + 5) * 1000;
+                if (Math.random() * 100 < CONFIG.DEATH_CHANCE) {
+                    playDeathMedia(timerValue, 0);
+                }
             }
         }
     } else {
         _isRespawning = false;
     }
     return label ? 0.25 : 2.0;
+}
+
+// ==========================================================================
+// KILLED BY - which hero killed you, from two stock HUD panels (live-proven
+// 2026-11-03 with the death probe):
+//   - the top bar (#TopBar): one CitadelHudTopBarPlayer row per player, with
+//     a .PlayerName label (the player's name) and a .HeroName label (their
+//     hero's name in the game's language, shown upper-case); YOUR row carries
+//     .LocalPlayer. Rows sit under CitadelHudTopBarTeam #TeamFriendly /
+//     #TeamEnemy.
+//   - the kill feed (#EventFeed > CitadelHudInfoFeed): your death is an entry
+//     tagged .teammateDied (or .killedSelf) whose .victimInfo label is your
+//     name; .killerInfo is the killer's player name (a bot's is its hero
+//     name); .noKiller when no player did it.
+// So: your name from the .LocalPlayer row -> your newest unclaimed feed entry
+// -> the killer's name -> the top-bar row with that name -> its hero name.
+// No name is ever typed in, gun kills work too, and every lookup is a native
+// id/class search (the probe's full-HUD walk cost 120 ms and is gone).
+// Death entries with `kbn` (lower-cased hero names, the game's language +
+// English, compiled from the app's "Killed by" picker) play only for those
+// killers; the rest play for any other death.
+// ==========================================================================
+var DEATH_KILLER_RETRIES = [0.25, 0.5]; // waits for a late kill feed entry
+
+function tryOr(fn, dflt) { try { return fn(); } catch (e) { return dflt; } }
+function lowTrim(v) { return String(v === undefined || v === null ? "" : v).trim().toLowerCase(); }
+
+function firstText(p, cls) {
+    var ls = tryOr(function () { return p.FindChildrenWithClassTraverse(cls); }, null) || [];
+    return ls.length ? lowTrim(tryOr(function () { return ls[0].text; }, "")) : "";
+}
+
+function ancestorOfType(p, type, maxUp) {
+    var a = p;
+    for (var i = 0; i < maxUp && a; i++) {
+        if (tryOr(function () { return a.paneltype; }, "") === type) return a;
+        a = tryOr(function () { return a.GetParent(); }, null);
+    }
+    return null;
+}
+
+// Every top-bar row: {name, hero, local, enemy, dead, spectated}.
+function topBarRows() {
+    var bar = tryOr(function () { return topRoot().FindChildTraverse("TopBar"); }, null);
+    if (!bar) return [];
+    var labels = tryOr(function () { return bar.FindChildrenWithClassTraverse("PlayerName"); }, null) || [];
+    var rows = [];
+    for (var i = 0; i < labels.length; i++) {
+        var row = ancestorOfType(labels[i], "CitadelHudTopBarPlayer", 8);
+        if (!row) continue;
+        var team = ancestorOfType(row, "CitadelHudTopBarTeam", 8);
+        rows.push({
+            name: lowTrim(tryOr(function () { return labels[i].text; }, "")),
+            hero: firstText(row, "HeroName"),
+            local: tryOr(function () { return row.BHasClass("LocalPlayer"); }, false),
+            enemy: !!team && tryOr(function () { return team.id; }, "") === "TeamEnemy",
+            dead: tryOr(function () { return row.BHasClass("Dead"); }, false),
+            spectated: tryOr(function () { return row.BHasClass("SpectatorTarget"); }, false)
+        });
+    }
+    return rows;
+}
+
+// Your newest kill feed entry not claimed by an earlier death. With `claim`,
+// it and every older entry about you are marked so no later death reuses one.
+function ownDeathEntry(myName, claim) {
+    var feed = tryOr(function () { return topRoot().FindChildTraverse("EventFeed"); }, null);
+    if (!feed) return null;
+    var kids = tryOr(function () { return feed.Children(); }, null) || [];
+    var mine = [];
+    for (var i = 0; i < kids.length; i++) {
+        var k = kids[i];
+        if (tryOr(function () { return k.paneltype; }, "") !== "CitadelHudInfoFeed") continue;
+        if (!tryOr(function () { return k.BHasClass("teammateDied") || k.BHasClass("killedSelf"); }, false)) continue;
+        if (myName && firstText(k, "victimInfo") !== myName) continue;
+        if (tryOr(function () { return k.GetAttributeString("moonah_seen", ""); }, "") === "1") continue;
+        mine.push(k);
+    }
+    if (!mine.length) return null;
+    var newest = mine[mine.length - 1];
+    if (claim) {
+        for (var m = 0; m < mine.length; m++) {
+            (function (p) { tryOr(function () { p.SetAttributeString("moonah_seen", "1"); }, null); })(mine[m]);
+        }
+    }
+    return newest;
+}
+
+// { found, self, npc, killer, hero, how, me } - found = your feed entry was
+// there; hero = lower-cased hero name, or null.
+function resolveKiller(claim) {
+    var rows = topBarRows();
+    var me = null;
+    for (var i = 0; i < rows.length; i++) if (rows[i].local) me = rows[i];
+    var entry = ownDeathEntry(me ? me.name : "", claim);
+    var out = { found: !!entry, self: false, npc: false, killer: "", hero: null, how: "none", me: me ? me.name : "" };
+    if (!entry) return out;
+    out.self = tryOr(function () { return entry.BHasClass("killedSelf"); }, false);
+    var noKiller = tryOr(function () { return entry.BHasClass("noKiller"); }, false);
+    out.killer = firstText(entry, "killerInfo");
+    if (out.self) {
+        out.how = "self";
+        return out;
+    }
+    if (noKiller || !out.killer) {
+        out.npc = true;
+        return out;
+    }
+    // The killer's top-bar row: an enemy row first (a teammate can share a
+    // name), then any row.
+    for (var pass = 0; pass < 2 && !out.hero; pass++) {
+        for (var r = 0; r < rows.length; r++) {
+            if (rows[r].local || (pass === 0 && !rows[r].enemy)) continue;
+            if (rows[r].name === out.killer && rows[r].hero) {
+                out.hero = rows[r].hero;
+                out.how = "top bar";
+                break;
+            }
+        }
+    }
+    // No row by that name: a bot's feed name IS its hero name.
+    if (!out.hero) {
+        out.hero = out.killer;
+        out.how = "feed name";
+    }
+    return out;
+}
+
+function describeKiller(k) {
+    if (!k) return "";
+    if (!k.found) return "killer unknown (no kill feed entry)";
+    if (k.self) return "killed yourself";
+    if (k.npc) return "no hero killer";
+    return "killed by \"" + k.killer + "\" (hero \"" + k.hero + "\" via " + k.how + ")";
+}
+
+function deathsWantKiller() {
+    for (var i = 0; i < LIBRARY.DEATHS.length; i++) {
+        var kb = LIBRARY.DEATHS[i].kbn;
+        if (kb && kb.length) return true;
+    }
+    return false;
+}
+
+// A death entry for this killer: entries naming the killer's hero win;
+// otherwise the entries with no "Killed by" (null when there are none).
+function pickDeathEntry(k) {
+    var specific = [];
+    var generic = [];
+    for (var i = 0; i < LIBRARY.DEATHS.length; i++) {
+        var e = LIBRARY.DEATHS[i];
+        var kb = e.kbn && e.kbn.length ? e.kbn : null;
+        if (!kb) generic.push(e);
+        else if (k && k.hero && kb.indexOf(k.hero) >= 0) specific.push(e);
+    }
+    var pool = specific.length ? specific : generic;
+    return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+}
+
+function playDeathMedia(respawn, attempt) {
+    var want = deathsWantKiller();
+    var k = want ? resolveKiller(false) : null;
+    // The feed entry can land a moment after the respawn timer: wait a bit.
+    if (want && !k.found && attempt < DEATH_KILLER_RETRIES.length) {
+        $.Schedule(DEATH_KILLER_RETRIES[attempt], function () {
+            try { playDeathMedia(respawn, attempt + 1); } catch (e) { $.Msg("[MoonahUI] death media error (recovering): " + e); }
+        });
+        return;
+    }
+    if (want) k = resolveKiller(true);
+    var pick = pickDeathEntry(k);
+    $.Msg("[MoonahUI] death detected (" + respawn + "s respawn)" + (k ? " - " + describeKiller(k) : "") +
+        (pick ? "" : " - no death entry for this killer"));
+    if (pick) TriggerMedia(pick);
+}
+
+// ==========================================================================
+// DEATH PROBE (DEATH_DEBUG) - a learning run for a future "killed by a
+// specific hero" trigger. Nothing on the HUD says "killed by <hero>" in so
+// many words, but two stock panels carry it:
+//   - the death damage summary (hud_damage_summary.xml): one
+//     .hero_damage_summary row per hero that hurt you (#hero_image), and per
+//     ability a .damage_snippet with #ability_name / #ability_hits /
+//     #ability_damage labels; the killing line carries .isKillingBlow.
+//   - the kill feed (#EventFeed > CitadelHudInfoFeed): #KillerImage /
+//     #VictimImage are CitadelHeroImage panels, #AbilityImage the weapon or
+//     ability icon (.is_item for items), .killerInfo / .victimInfo labels the
+//     player names, and state classes (teammateDied, enemyDied, killedSelf...).
+// What the stock files cannot say: whether script can read WHICH hero a hero
+// image shows (a property, an attribute or a hero_<code> class), and what a
+// gun kill's killing-blow line is called. On every death this logs all of it
+// at three moments (the summary may fill in late), plus - once per panel
+// type - every property name the panel exposes, to the console as
+// "[MoonahUI] death-probe ...". CONFIG.HEROES maps hero_<code> -> name, read
+// from the game's own localization at compile time, so hero classes show.
+// ==========================================================================
+var _deathProbeSeq = 0;
+var _probeKeysLogged = {};
+var _probeGlobalsLogged = false;
+var PROBE_FEED_CLASSES = [
+    "teammateDied", "enemyDied", "killedSelf", "bossDied", "midBoss", "noKiller",
+    "friendly", "enemy", "team_1", "team_2", "hasAssists", "hasGold",
+    "has_killstreak", "hideKillerImage", "hideVictimImage", "SoulBagPickup", "SoulBagStolen"
+];
+var PROBE_IMG_PROPS = [
+    "heroid", "heroID", "heroId", "heroname", "heroName", "hero", "heroimagestyle",
+    "src", "image", "defaultsrc", "scaling", "paneltype", "id"
+];
+var PROBE_IMG_ATTRS = ["heroid", "heroname", "hero", "src", "image"];
+var PROBE_ROW_CLASSES = ["even", "isKillingBlow", "killer", "isKiller", "is_killer", "local", "isLocal", "enemy", "friendly", "team_1", "team_2"];
+var PROBE_SNIPPET_CLASSES = ["damage_snippet", "isKillingBlow", "is_item", "isItem", "bullet", "tech", "isBullet", "isTech", "melee", "isMelee"];
+
+function deathLog(msg) { $.Msg("[MoonahUI] death-probe " + msg); }
+function probeSafe(fn, dflt) { try { return fn(); } catch (e) { return dflt; } }
+
+function probeClasses(p, names) {
+    var out = [];
+    for (var i = 0; i < names.length; i++) {
+        if (probeSafe(function () { return p.BHasClass(names[i]); }, false)) out.push(names[i]);
+    }
+    return out.join(" ");
+}
+
+// hero_<code> classes the panel carries, as "hero_<code>(Name)".
+function probeHeroClasses(p) {
+    var heroes = CONFIG.HEROES || {};
+    var out = [];
+    for (var code in heroes) {
+        if (!heroes.hasOwnProperty(code)) continue;
+        if (probeSafe(function () { return p.BHasClass(code); }, false)) out.push(code + "(" + heroes[code] + ")");
+    }
+    return out.join(" ");
+}
+
+function probeImage(p) {
+    if (!p) return "none";
+    var parts = [];
+    for (var i = 0; i < PROBE_IMG_PROPS.length; i++) {
+        var k = PROBE_IMG_PROPS[i];
+        var v = probeSafe(function () { return p[k]; }, undefined);
+        if (v !== undefined && v !== null && v !== "" && typeof v !== "function") {
+            parts.push(k + "=" + String(v).substring(0, 100));
+        }
+    }
+    for (var a = 0; a < PROBE_IMG_ATTRS.length; a++) {
+        var ak = PROBE_IMG_ATTRS[a];
+        var av = probeSafe(function () { return p.GetAttributeString(ak, ""); }, "");
+        if (av) parts.push("attr:" + ak + "=" + String(av).substring(0, 100));
+    }
+    var hc = probeHeroClasses(p);
+    parts.push("heroClasses=[" + hc + "]");
+    var vis = probeSafe(function () { return p.visible; }, undefined);
+    if (vis !== undefined) parts.push("visible=" + vis);
+    probeKeysOnce("image", p);
+    var rd = probeReaders(p);
+    if (rd) parts.push("readers: " + rd);
+    return parts.join(" ");
+}
+
+// Every property name a panel exposes (own, enumerable and its prototype's).
+function probeAllKeys(p) {
+    var seen = {};
+    var names = [];
+    function add(k) { if (!seen[k]) { seen[k] = true; names.push(k); } }
+    probeSafe(function () { for (var k in p) add(k); }, null);
+    probeSafe(function () {
+        var proto = Object.getPrototypeOf(p);
+        for (var d = 0; proto && d < 6; d++) {
+            var own = Object.getOwnPropertyNames(proto);
+            for (var j = 0; j < own.length; j++) add(own[j]);
+            proto = Object.getPrototypeOf(proto);
+        }
+    }, null);
+    return names;
+}
+
+// What a plain panel (our own context panel) exposes: anything beyond this
+// is specific to the panel type - that is where a hero getter would be.
+var _probeBaseKeys = null;
+function probeBaseKeys() {
+    if (_probeBaseKeys) return _probeBaseKeys;
+    _probeBaseKeys = {};
+    var b = probeAllKeys($.GetContextPanel());
+    for (var i = 0; i < b.length; i++) _probeBaseKeys[b[i]] = true;
+    return _probeBaseKeys;
+}
+
+// The console cuts a line at 2047 characters: log long lists in parts.
+function deathLogChunks(head, list) {
+    if (!list.length) {
+        deathLog(head + ": none");
+        return;
+    }
+    var line = "";
+    var part = 1;
+    for (var i = 0; i < list.length; i++) {
+        var item = String(list[i]);
+        if (line && (line.length + item.length + 1) > 1400) {
+            deathLog(head + " [" + part++ + "]: " + line);
+            line = item;
+        } else {
+            line = line ? line + "," + item : item;
+        }
+    }
+    if (line) deathLog(head + " [" + part + "]: " + line);
+}
+
+// Per panel type: the names beyond a plain panel (logged once).
+var _probeSpecial = {};
+function probeKeysOnce(label, p) {
+    if (!p) return [];
+    var t = probeSafe(function () { return p.paneltype; }, "?") || "?";
+    if (_probeSpecial[t]) return _probeSpecial[t];
+    var base = probeBaseKeys();
+    var names = probeAllKeys(p);
+    var special = [];
+    for (var i = 0; i < names.length; i++) if (!base[names[i]]) special.push(names[i]);
+    _probeSpecial[t] = special;
+    _probeKeysLogged[t] = true;
+    deathLogChunks("properties of " + t + " (" + label + ") beyond a plain panel (" + names.length + " total)", special);
+    return special;
+}
+
+// Call every no-argument reader the panel type adds (Get*/Is*/B* methods,
+// and plain values) and show what comes back - a hero id or name would
+// appear here. Setters are never called.
+function probeReaders(p) {
+    var t = probeSafe(function () { return p.paneltype; }, "?") || "?";
+    var special = _probeSpecial[t] || [];
+    var out = [];
+    for (var i = 0; i < special.length; i++) {
+        var k = special[i];
+        if (/^(Set|Add|Remove|Delete|Clear|Play|Stop|Write|Load|Run|Register|Toggle|Trigger|Scroll|Move)/.test(k)) continue;
+        var v = probeSafe(function () { return p[k]; }, undefined);
+        if (typeof v === "function") {
+            if (!/^(Get|Is|B[A-Z]|Has)/.test(k)) continue;
+            var r = probeSafe(function () { return p[k](); }, "<threw>");
+            out.push(k + "()=" + probeShow(r));
+        } else if (v !== undefined) {
+            out.push(k + "=" + probeShow(v));
+        }
+    }
+    var data = probeSafe(function () { return p.Data ? p.Data() : undefined; }, undefined);
+    if (data && typeof data === "object") {
+        var dk = [];
+        probeSafe(function () { for (var q in data) dk.push(q + "=" + probeShow(data[q])); }, null);
+        if (dk.length) out.push("Data{" + dk.join(" ") + "}");
+    }
+    return out.join(" ");
+}
+
+function probeShow(v) {
+    if (v === null) return "null";
+    if (v === undefined) return "undefined";
+    if (typeof v === "object") {
+        var pt = probeSafe(function () { return v.paneltype; }, undefined);
+        if (pt) return "<panel " + pt + "#" + (probeSafe(function () { return v.id; }, "") || "") + ">";
+        return probeSafe(function () { return JSON.stringify(v); }, "[object]").substring(0, 120);
+    }
+    return String(v).substring(0, 120);
+}
+
+function probeLabel(p, id) {
+    var l = probeSafe(function () { return p.FindChildTraverse(id); }, null);
+    return l ? String(probeSafe(function () { return l.text; }, "") || "") : "";
+}
+
+function probeLabelByClass(p, cls) {
+    var ls = probeSafe(function () { return p.FindChildrenWithClassTraverse(cls); }, null) || [];
+    return ls.length ? String(probeSafe(function () { return ls[0].text; }, "") || "") : "";
+}
+
+function probeChildren(p) {
+    return probeSafe(function () { return p.Children(); }, null) || [];
+}
+
+function probeDamageSummary(tag) {
+    var root = topRoot();
+    var rows = probeSafe(function () { return root.FindChildrenWithClassTraverse("hero_damage_summary"); }, null) || [];
+    deathLog(tag + " damage summary: " + rows.length + " hero row(s)");
+    for (var i = 0; i < rows.length && i < 8; i++) {
+        var row = rows[i];
+        var img = probeSafe(function () { return row.FindChildTraverse("hero_image"); }, null);
+        deathLog(tag + "   row " + i + ": rowClasses=[" + probeClasses(row, PROBE_ROW_CLASSES) + "] rowHeroClasses=[" +
+            probeHeroClasses(row) + "] hero_image: " + probeImage(img));
+        if (img) probeKeysOnce("damage summary #hero_image", img);
+        var dmg = probeSafe(function () { return row.FindChildTraverse("damages"); }, null);
+        var snips = dmg ? probeChildren(dmg) : [];
+        for (var s = 0; s < snips.length && s < 12; s++) {
+            var sn = snips[s];
+            var kb = probeSafe(function () { return sn.BHasClass("isKillingBlow"); }, false);
+            var kbUp = probeSafe(function () { return sn.BAscendantHasClass("isKillingBlow"); }, false);
+            var ai = probeSafe(function () { return sn.FindChildTraverse("ability_image"); }, null);
+            var mk = (probeSafe(function () { return sn.FindChildrenWithClassTraverse("killing_blow"); }, null) || [])[0];
+            var mkInfo = mk ? "marker visible=" + probeSafe(function () { return mk.visible; }, "?") +
+                " size=" + probeSafe(function () { return mk.actuallayoutwidth; }, "?") + "x" + probeSafe(function () { return mk.actuallayoutheight; }, "?") +
+                " markerText=\"" + probeFirstLabelText(mk) + "\""
+                : "marker=none";
+            deathLog(tag + "     " + (kb ? "KILLING BLOW " : "") + (kbUp ? "(ancestor isKillingBlow) " : "") + "\"" + probeLabel(sn, "ability_name") + "\" hits=" +
+                probeLabel(sn, "ability_hits") + " dmg=" + probeLabel(sn, "ability_damage") +
+                " absorbed=" + probeLabel(sn, "ability_absorbed") + " snippetClasses=[" + probeClasses(sn, PROBE_SNIPPET_CLASSES) + "] " + mkInfo +
+                " ability_image: " + probeImage(ai));
+            if (ai) probeKeysOnce("damage summary #ability_image", ai);
+        }
+    }
+}
+
+function probeKillFeed(tag) {
+    var root = topRoot();
+    var feed = probeSafe(function () { return root.FindChildTraverse("EventFeed"); }, null);
+    if (!feed) {
+        deathLog(tag + " kill feed: #EventFeed not found");
+        return;
+    }
+    var kids = probeChildren(feed);
+    var entries = [];
+    for (var i = 0; i < kids.length; i++) {
+        if (probeSafe(function () { return kids[i].paneltype; }, "") === "CitadelHudInfoFeed") entries.push(kids[i]);
+    }
+    deathLog(tag + " kill feed: " + kids.length + " item(s), " + entries.length + " kill entr" + (entries.length === 1 ? "y" : "ies"));
+    // Order is the feed's own; log both ends so the newest is in there.
+    var pick = entries.length <= 4 ? entries : [entries[0], entries[1], entries[entries.length - 2], entries[entries.length - 1]];
+    for (var e = 0; e < pick.length; e++) {
+        var en = pick[e];
+        var kimg = probeSafe(function () { return en.FindChildTraverse("KillerImage"); }, null);
+        var vimg = probeSafe(function () { return en.FindChildTraverse("VictimImage"); }, null);
+        var aimg = probeSafe(function () { return en.FindChildTraverse("AbilityImage"); }, null);
+        deathLog(tag + "   entry " + entries.indexOf(en) + ": classes=[" + probeClasses(en, PROBE_FEED_CLASSES) +
+            "] heroClasses=[" + probeHeroClasses(en) + "] killer=\"" + probeLabelByClass(en, "killerInfo") +
+            "\" victim=\"" + probeLabelByClass(en, "victimInfo") + "\"");
+        deathLog(tag + "     KillerImage: " + probeImage(kimg));
+        deathLog(tag + "     VictimImage: " + probeImage(vimg));
+        deathLog(tag + "     AbilityImage: " + probeImage(aimg) + (aimg && probeSafe(function () { return aimg.BHasClass("is_item"); }, false) ? " (item)" : ""));
+        if (kimg) probeKeysOnce("kill feed #KillerImage", kimg);
+        if (aimg) probeKeysOnce("kill feed #AbilityImage", aimg);
+        probeKeysOnce("kill feed entry", en);
+    }
+}
+
+// Text of the first Label under a panel (the killing-blow marker has one).
+function probeFirstLabelText(p) {
+    var stack = [p];
+    var n = 0;
+    while (stack.length && n < 50) {
+        var q = stack.pop();
+        n++;
+        if (probeSafe(function () { return q.paneltype; }, "") === "Label") {
+            return String(probeSafe(function () { return q.text; }, "") || "").substring(0, 60);
+        }
+        var kids = probeChildren(q);
+        for (var c = kids.length - 1; c >= 0; c--) stack.push(kids[c]);
+    }
+    return "";
+}
+
+function probeDescribePanel(p) {
+    var t = probeSafe(function () { return p.paneltype; }, "?");
+    var id = probeSafe(function () { return p.id; }, "") || "";
+    return t + (id ? "#" + id : "");
+}
+
+// The top-bar rows and the killer verdict (peek only: never claims the entry).
+function probeTopBar(tag) {
+    var rows = topBarRows();
+    deathLog(tag + " top bar: " + rows.length + " row(s)");
+    for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        deathLog(tag + "   \"" + r.name + "\" hero=\"" + r.hero + "\"" + (r.local ? " LOCAL" : "") + (r.enemy ? " enemy" : " friendly") +
+            (r.dead ? " dead" : "") + (r.spectated ? " SPECTATED" : ""));
+    }
+    deathLog(tag + " verdict: " + describeKiller(resolveKiller(false)));
+}
+
+// Script globals that could name the local player (to pick OUR feed entry).
+function probeGlobalsOnce() {
+    if (_probeGlobalsLogged) return;
+    _probeGlobalsLogged = true;
+    // typeof on an undeclared name is safe; no eval (the game's script host
+    // may not allow it).
+    var globals = {
+        Game: function () { return typeof Game !== "undefined" ? Game : undefined; },
+        GameUI: function () { return typeof GameUI !== "undefined" ? GameUI : undefined; },
+        Players: function () { return typeof Players !== "undefined" ? Players : undefined; },
+        Entities: function () { return typeof Entities !== "undefined" ? Entities : undefined; },
+        Abilities: function () { return typeof Abilities !== "undefined" ? Abilities : undefined; },
+        Items: function () { return typeof Items !== "undefined" ? Items : undefined; },
+        Buffs: function () { return typeof Buffs !== "undefined" ? Buffs : undefined; },
+        CustomNetTables: function () { return typeof CustomNetTables !== "undefined" ? CustomNetTables : undefined; }
+    };
+    var names = ["Game", "GameUI", "Players", "Entities", "Abilities", "Items", "Buffs", "CustomNetTables"];
+    for (var i = 0; i < names.length; i++) {
+        var g = probeSafe(globals[names[i]], undefined);
+        if (g === undefined) {
+            deathLog("global " + names[i] + ": not defined");
+            continue;
+        }
+        var keys = [];
+        probeSafe(function () { for (var k in g) keys.push(k); }, null);
+        probeSafe(function () {
+            var own = Object.getOwnPropertyNames(g);
+            for (var j = 0; j < own.length; j++) if (keys.indexOf(own[j]) < 0) keys.push(own[j]);
+        }, null);
+        deathLog("global " + names[i] + ": " + keys.slice(0, 120).join(","));
+    }
+}
+
+function runDeathProbe(respawnSecs) {
+    var n = ++_deathProbeSeq;
+    deathLog("#" + n + " died (" + respawnSecs + "s respawn)");
+    probeGlobalsOnce();
+    var at = [0, 0.6, 2.0];
+    for (var i = 0; i < at.length; i++) {
+        (function (t) {
+            $.Schedule(t, function () {
+                var tag = "#" + n + " t+" + t + "s";
+                try { probeKillFeed(tag); } catch (e) { deathLog(tag + " kill feed error: " + e); }
+                try { probeDamageSummary(tag); } catch (e2) { deathLog(tag + " damage summary error: " + e2); }
+                try { probeTopBar(tag); } catch (e3) { deathLog(tag + " top bar error: " + e3); }
+            });
+        })(at[i]);
+    }
 }
 
 // ==========================================================================
@@ -535,7 +1057,7 @@ var BRIDGE_URLS = [
     "https://moonahuwu.github.io/MoonahsModMaker/bridge/moonah_bridge.html"
 ];
 var STORE_TIMEOUT = 5.0; // seconds per URL before trying the next
-var STORE_CFG_KEYS = ["IS_ENABLED", "RNG_INTERVAL", "SCARE_CHANCE", "DEATH_CHANCE", "MISS_CHANCE", "ABILITY_DEBUG"];
+var STORE_CFG_KEYS = ["IS_ENABLED", "RNG_INTERVAL", "SCARE_CHANCE", "DEATH_CHANCE", "MISS_CHANCE", "ABILITY_DEBUG", "DEATH_DEBUG"];
 var STORE_ENTRY_KEYS = ["under", "grace", "x", "y", "size"];
 
 function topRoot() {
@@ -867,6 +1389,9 @@ function applySetting(id, value) {
         if (LIBRARY.DEATHS.length > 0) {
             menuConfig.elements.push({ type: "stepper", label: "Death Chance %", id: "DEATH_CHANCE", min: 0, max: 100, step: 1, defaultValue: CONFIG.DEATH_CHANCE });
             menuConfig.elements.push({ type: "button", label: "Test Random Death", id: "TEST_DEATH" });
+        }
+        if (LIBRARY.DEATHS.length > 0 || CONFIG.DEATH_DEBUG) {
+            menuConfig.elements.push({ type: "toggle", label: "Death probe log", id: "DEATH_DEBUG", defaultValue: !!CONFIG.DEATH_DEBUG });
         }
         if (LIBRARY.MISSES.length > 0) {
             menuConfig.elements.push({ type: "stepper", label: "Ability Miss Chance %", id: "MISS_CHANCE", min: 0, max: 100, step: 1, defaultValue: CONFIG.MISS_CHANCE });

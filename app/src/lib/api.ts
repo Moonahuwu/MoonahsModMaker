@@ -266,6 +266,7 @@ export interface DigimodCompile {
   misses?: DigiEntryCompile[];
   missChance?: number;
   missDebug?: boolean;
+  deathDebug?: boolean;
   sounds?: DigiSoundCompile[];
   mergeVpks?: string[];
 }
@@ -306,6 +307,7 @@ export interface DigiEntryCompile {
   blinkOn?: number | null;
   blinkOff?: number | null;
   aboveHud?: boolean;
+  killedBy?: string[];
 }
 
 /** True when an installed addon pak ships the MoonahMasterUI jumpscare engine (legacy DigiMaster paks count too). */
@@ -367,6 +369,7 @@ export interface DigiEntryImported {
   blinkOn?: number | null;
   blinkOff?: number | null;
   aboveHud?: boolean;
+  killedBy?: string[];
 }
 
 export interface DigiSoundImported {

@@ -6938,6 +6938,7 @@ export default function App() {
             config={project?.digimod ?? DEFAULT_DIGIMOD}
             addonsDir={settings.addonsDir}
             helperPath={settings.vpkHelperPath}
+            pakPath={settings.deadlockPak}
             ffmpegPath={settings.ffmpegPath}
             onChange={(next) => setProject((prev) => (prev ? { ...prev, digimod: next } : prev))}
           />

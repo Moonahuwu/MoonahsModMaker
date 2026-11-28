@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { open as openDialog } from "@tauri-apps/plugin-dialog";
-import { extractVideoAudio, importDigimod, probeAudio, processAudio, type UiModVpk } from "../lib/api";
-import { cListUiMods } from "../lib/dataCache";
+import { extractVideoAudio, importDigimod, probeAudio, processAudio, type HeroPortrait, type UiModVpk } from "../lib/api";
+import { cHeroRoster, cListUiMods } from "../lib/dataCache";
 import { videoThumb } from "../lib/videoThumbs";
 import { Waveform } from "./Waveform";
 import { useToast } from "./Toaster";
@@ -240,6 +240,7 @@ export function DigimodTab({
   config,
   addonsDir,
   helperPath,
+  pakPath,
   ffmpegPath,
   onChange,
 }: {
@@ -257,6 +258,8 @@ export function DigimodTab({
   config: DigimodConfig;
   addonsDir: string;
   helperPath: string;
+  /** The game pak: the hero roster for death entries' "Killed by". */
+  pakPath: string;
   ffmpegPath: string;
   onChange: (next: DigimodConfig) => void;
 }) {
@@ -284,6 +287,24 @@ export function DigimodTab({
   // Everything timing-related (clip lengths, sync buttons) reads these.
   const [audioDur, setAudioDur] = useState<Record<string, number>>({});
   const [videoDur, setVideoDur] = useState<Record<string, number>>({});
+  // Death media: the playable heroes for "Killed by" (the game's own roster).
+  const [heroes, setHeroes] = useState<HeroPortrait[]>([]);
+  useEffect(() => {
+    if (section !== "deaths" || !helperPath || !pakPath) return;
+    let live = true;
+    cHeroRoster(helperPath, pakPath)
+      .then((r) => {
+        if (!live) return;
+        setHeroes(
+          r.filter((h) => !h.experimental).sort((a, b) => a.displayName.localeCompare(b.displayName)),
+        );
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [section, helperPath, pakPath]);
+  const heroName = (code: string) => heroes.find((h) => h.codename === code)?.displayName ?? code;
   const probing = useRef<Set<string>>(new Set());
   useEffect(() => {
     for (const s of sounds) {
@@ -524,6 +545,7 @@ export function DigimodTab({
             blinkOn: e.blinkOn ?? undefined,
             blinkOff: e.blinkOff ?? undefined,
             aboveHud: e.aboveHud === true,
+            killedBy: e.killedBy && e.killedBy.length ? e.killedBy : undefined,
           }));
       const scares = adopt(imp.scares);
       const deaths = adopt(imp.deaths);
@@ -799,6 +821,52 @@ export function DigimodTab({
                     over HUD
                   </button>
                 </div>
+                {list === "deaths" && (
+                  <div
+                    className="flex flex-wrap items-center gap-1 text-[11px] text-zinc-500"
+                    title="Play this only when one of these heroes killed you, read from the kill feed and the top bar - gun kills count too. Leave it on 'any killer' for your normal death media: those play for every other death, including ones the game gives no hero for (troopers, guardians, yourself)."
+                  >
+                    <span className="shrink-0">Killed by</span>
+                    {(e.killedBy ?? []).length === 0 ? (
+                      <span className="text-zinc-400">any killer</span>
+                    ) : (
+                      (e.killedBy ?? []).map((code) => (
+                        <button
+                          key={code}
+                          onClick={() =>
+                            updateEntry(list, e.id, {
+                              killedBy: (e.killedBy ?? []).filter((c) => c !== code),
+                            })
+                          }
+                          title="Remove this hero"
+                          className="rounded bg-red-500/90 px-1.5 py-0.5 font-semibold text-white hover:bg-red-500"
+                        >
+                          {heroName(code)} ✕
+                        </button>
+                      ))
+                    )}
+                    <select
+                      value=""
+                      onChange={(ev) => {
+                        const code = ev.target.value;
+                        if (!code) return;
+                        const cur = e.killedBy ?? [];
+                        if (!cur.includes(code)) updateEntry(list, e.id, { killedBy: [...cur, code] });
+                      }}
+                      disabled={heroes.length === 0}
+                      className="min-w-0 rounded border border-zinc-700 bg-zinc-950 px-1 py-0.5 text-zinc-300 focus:border-zinc-500 focus:outline-none disabled:opacity-50"
+                    >
+                      <option value="">{heroes.length === 0 ? "loading heroes..." : "+ hero"}</option>
+                      {heroes
+                        .filter((h) => !(e.killedBy ?? []).includes(h.codename))
+                        .map((h) => (
+                          <option key={h.codename} value={h.codename}>
+                            {h.displayName}
+                          </option>
+                        ))}
+                    </select>
+                  </div>
+                )}
                 {list === "misses" &&
                   (() => {
                     const derived = missPresetOf(e);
@@ -1174,14 +1242,28 @@ export function DigimodTab({
             </>
           )}
           {section === "deaths" && (
-            <SettingSlider
-              label="Death video chance"
-              suffix="%"
-              min={0}
-              max={100}
-              value={config.deathChance}
-              onChange={(v) => patch({ deathChance: v })}
-            />
+            <>
+              <SettingSlider
+                label="Death video chance"
+                suffix="%"
+                min={0}
+                max={100}
+                value={config.deathChance}
+                onChange={(v) => patch({ deathChance: v })}
+              />
+              <label
+                className="flex items-center gap-1.5 text-[11px] text-zinc-400"
+                title="Groundwork for a 'killed by a specific hero' trigger. On every death, prints what the game's death screen and kill feed say about your killer to the game console ([MoonahUI] death-probe ...): the killing-blow ability, the killer's hero row and the newest kill feed entries. Compile, die to a few different heroes (gun and abilities), then send the console lines."
+              >
+                <input
+                  type="checkbox"
+                  checked={config.deathDebug ?? false}
+                  onChange={(ev) => patch({ deathDebug: ev.target.checked })}
+                  className="accent-red-500"
+                />
+                death probe log
+              </label>
+            </>
           )}
           {section === "misses" && (
             <>
