@@ -4,6 +4,10 @@ All notable changes since 1.0.4. Download: https://gamebanana.com/tools/23422
 
 ## 1.5.5 (2026-10-20)
 
+### Deadlock update 2026-11-27
+- Checked against the new game build (version 6880): every hero's cards, ability icons, sounds, voice lines and name logo; every curated sound slot and pin; hero textures, posters, icons, animated paintings, model attachments and the sound compile all still build. No new playable hero (Fortuna, Graf and Opera are in the files but disabled).
+- Particle Guide data regenerated: 95 new effects, 156 removed ones dropped.
+
 ### Wall Art: up to date with the 2026-11-27 game, coloured graffiti, and fewer false "unused"
 - Re-mined from the current maps (game version 6880).
 - Graffiti and decals now show the colours the map actually draws them in. Most graffiti sheets are white in the texture and get their colour from each spot on the map, so the green tag by the base was only ever white in the app. Regions get coloured dots, and the region panel lists its in-game colours: click one to preview the art in it. The game multiplies your art by that colour too, so light art takes it on.

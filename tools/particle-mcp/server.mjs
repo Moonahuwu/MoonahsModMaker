@@ -15,7 +15,7 @@ import { z } from "zod";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import {
-  existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, copyFileSync, rmSync,
+  existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, copyFileSync, rmSync, renameSync,
 } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -421,11 +421,20 @@ server.tool(
     if (!existsSync(HELPER)) return fail(`vpk-helper not found: "${HELPER}"`);
     const t0 = Date.now();
     let out;
+    // Decompile into a fresh folder and swap it in on success: decompiling
+    // over the old corpus never removes systems the patch deleted (156 stale
+    // files after the 2026-11-27 update fed ghost entries into the catalog
+    // and graph), and a failed run must not leave a half-written corpus.
+    const fresh = CORPUS + ".new";
+    rmSync(fresh, { recursive: true, force: true });
     try {
-      out = await run(HELPER, ["decompileall", PAK, CORPUS, "particles/"], { maxBuffer: 64 * 1024 * 1024, timeout: 900000 });
+      out = await run(HELPER, ["decompileall", PAK, fresh, "particles/"], { maxBuffer: 64 * 1024 * 1024, timeout: 900000 });
     } catch (e) {
+      rmSync(fresh, { recursive: true, force: true });
       return fail(`decompile failed: ${(e.stderr || e.message).slice(-1000)}`);
     }
+    rmSync(CORPUS, { recursive: true, force: true });
+    renameSync(fresh, CORPUS);
     pathIndex = null;
     let cat = "catalog rebuild skipped (dll strings dump missing)";
     if (existsSync(DLL_STRINGS)) {

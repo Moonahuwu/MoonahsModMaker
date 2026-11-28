@@ -855,11 +855,15 @@ current defaults, so new default slots appear for existing users automatically.
   tests assert those pools. Don't overwrite it with a vanilla decompile (a copy lives in
   app-data `packs/OldMegapack_*/MERGEDSoundevents/soundevents/`); the OTHER ModFiles
   soundevents are plain vanilla decompiles and can be refreshed freely.
-- **After a Deadlock patch** (done 2026-10-20, ClientVersion 6801 Nurse Harrow; before
-  that 10-16/6790 and 09-29/6712). FIRST: `vpk-helper list <pak>` and diff against the
-  previous listing (scratchpad `upd/paklist.txt`, now `p1020/paklist.txt`) - it tells
-  you which systems the patch touched; also check the user's `gameinfo.gi` (every
-  update resets it to vanilla). Then: decompile every
+- **After a Deadlock patch** (done 2026-11-27, ClientVersion 6880; before that
+  10-20/6801 Nurse Harrow, 10-16/6790 and 09-29/6712). FIRST: `vpk-helper list <pak>`
+  and diff against the previous listing, kept DURABLY as `VanillaFiles/paklist_<version>.txt`
+  (git-ignored; `paklist_6880.txt` is the latest - older scratchpad copies got cleared,
+  so 11-27 had no listing to diff) - it tells you which systems the patch touched;
+  also check the user's `gameinfo.gi` (every update resets it to vanilla). 11-27 also
+  refreshed `ModFiles/soundevents` (all but the community `music.vsndevts`) so the
+  next event diff starts from 6880, and the particle corpus refresh now swaps in a
+  fresh decompile (it used to keep systems the patch deleted). Then: decompile every
   `soundevents/*.vsndevts_c` from the new pak and diff event names against the last
   refresh, then check `project.rs` defaults + `soundBaseline.json` pins against them
   (dead events get remapped/retired, never left pointing at nothing); re-mine the
