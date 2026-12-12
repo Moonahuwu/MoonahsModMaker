@@ -392,6 +392,21 @@ contains `{` braces).
   CompileBar shows an amber "Mods are not loading" banner with "Enable mods" ->
   `enable_addons` (cmd `enable_addons_searchpath`): `ensure_addons_searchpath` unless
   a manager's profile mount is active (left alone).
+- `stalesounds.rs` — installed paks that HIDE new game sounds (2026-12-12 report:
+  after the 6913 winter update the Christmas music / presents / hideout train / new
+  UI sounds were silent; an October build in pak02 shipped 44 sound event files built
+  from old vanilla, and a pak's copy replaces the game's wholesale). For each
+  `soundevents/*.vsndevts` the LOWEST-slot pak shipping it wins (`install::slot_of`
+  order); its top-level event names (`event_names`) are diffed against the game's
+  file - game events it lacks are hidden. Helper `decompileall <vpk> <dir>
+  soundevents/` (`vpk::decompile_all_under`), cached in app-data `stale_sounds/` per
+  game-pak stamp and per pak `len|mtime` (first scan ~4 s, then ~0.3 s; stale cache
+  dirs pruned). Cmd `stale_addon_sounds`; CompileBar runs it with every slot scan and
+  shows an amber "N game sounds can't play" banner + per-pak/per-file details.
+  Live check: the pre-install state reported 41 hidden in pak02 (+2 in the old pak01),
+  0 after installing a fresh build into slot 1 (`e2e_stale_addon_sounds_live`,
+  `EIM_ADDONS` = another folder). The fix-for-new-patch flow installs only when the
+  compile fully succeeds, so a partial build leaves the old pak in place.
 - `models.rs` — Model Replacement: custom skinned HERO models. CSDK12 CANNOT
   compile these (its DLLs lack the NmSkeletonList/AnimGraph2List classes -
   proven), so builds shell to **CS2 Workshop Tools'** headless resourcecompiler

@@ -12,10 +12,12 @@ import {
   launchGame,
   packUnchangedFiles,
   scanAddonSlots,
+  staleAddonSounds,
   enableAddons,
   scanPackContents,
   type CompileReport,
   type SlotScan,
+  type StaleSounds,
 } from "../lib/api";
 import { cItemRoster } from "../lib/dataCache";
 import { BuildPreview, type PreviewMod, type YoursFile } from "./BuildPreview";
@@ -235,11 +237,27 @@ export function CompileBar({
     (settings.includeGameplay &&
       (vdataOverrides.length > 0 || globalOverrides.length > 0 || worldOverrides.length > 0));
 
+  // Installed paks whose sound event files are older than the game's: they
+  // replace the game's copies and silence every event an update added
+  // (2026-12-12: an October pak02 hid the winter update's music, presents,
+  // train and UI sounds). Re-checked with every slot scan - after installs,
+  // and at start-up, which is when a game update shows up.
+  const [stale, setStale] = useState<StaleSounds | null>(null);
+  const [staleOpen, setStaleOpen] = useState(false);
+
   // Refresh the addon-slot picture (for the "next free" hint + conflict warning).
   const rescanSlots = useCallback(() => {
-    if (!settings.addonsDir) return setSlots(null);
+    if (!settings.addonsDir) {
+      setStale(null);
+      return setSlots(null);
+    }
     scanAddonSlots(settings.addonsDir).then(setSlots).catch(() => setSlots(null));
-  }, [settings.addonsDir]);
+    if (settings.vpkHelperPath && settings.deadlockPak) {
+      staleAddonSounds(settings.addonsDir, settings.vpkHelperPath, settings.deadlockPak)
+        .then(setStale)
+        .catch(() => setStale(null));
+    }
+  }, [settings.addonsDir, settings.vpkHelperPath, settings.deadlockPak]);
 
   useEffect(() => {
     rescanSlots();
@@ -1077,6 +1095,45 @@ export function CompileBar({
       {lockWarning && (
         <div className="eim-danger-stripe mb-2 flex items-center gap-2 rounded-lg border border-amber-500/50 px-3 py-1.5 text-xs font-medium text-amber-200">
           ⚠ {lockWarning}
+        </div>
+      )}
+
+      {/* Installed mods built from older game data hide new game sounds. */}
+      {stale && stale.hiddenTotal > 0 && (
+        <div className="mb-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-xs text-amber-200">
+          <div className="flex flex-wrap items-center gap-2">
+            <span>
+              ⚠ {stale.hiddenTotal} game sound{stale.hiddenTotal === 1 ? "" : "s"} can't play:{" "}
+              {stale.paks.map((p) => p.fileName).join(", ")} ship
+              {stale.paks.length === 1 ? "s" : ""} sound files from older game data, which replace the game's newer ones.
+            </span>
+            <button
+              onClick={() => setStaleOpen((v) => !v)}
+              className="rounded-md border border-amber-400/60 px-2 py-0.5 font-medium text-amber-100 transition hover:bg-amber-400/20"
+            >
+              {staleOpen ? "Hide details" : "Details"}
+            </button>
+          </div>
+          {staleOpen && (
+            <div className="mt-1.5 flex flex-col gap-1 text-[11px] text-amber-100/90">
+              {stale.paks.map((p) => (
+                <div key={p.fileName}>
+                  <span className="font-semibold">{p.fileName}</span> (slot {p.slot}) hides {p.hiddenTotal}:{" "}
+                  {p.files.map((f, i) => (
+                    <span key={f.path} title={`Hidden, for example: ${f.examples.join(", ")}`}>
+                      {i > 0 ? ", " : ""}
+                      {f.path.replace(/^soundevents\//, "").replace(/\.vsndevts$/, "")} ({f.hidden})
+                    </span>
+                  ))}
+                </div>
+              ))}
+              <div className="text-amber-200/70">
+                If it is a build of yours, compile and install again: the lower pak number wins, so a fresh install
+                in a lower slot covers the files it ships. If it is another mod, update it or move it out of the addons
+                folder.
+              </div>
+            </div>
+          )}
         </div>
       )}
 

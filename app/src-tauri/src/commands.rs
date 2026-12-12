@@ -1307,6 +1307,30 @@ pub fn scan_addon_slots(addons_dir: String) -> SlotScan {
     install::scan_slots(std::path::Path::new(&addons_dir))
 }
 
+/// Installed paks whose copies of shared sound event files hide events the
+/// game has (built from older game data): see `stalesounds`. Decompiles are
+/// cached in app-data, so only the first scan after an update or install is slow.
+#[tauri::command]
+pub async fn stale_addon_sounds(
+    app: tauri::AppHandle,
+    addons_dir: String,
+    helper_path: String,
+    pak_path: String,
+) -> Result<crate::stalesounds::StaleSounds, String> {
+    use tauri::Manager;
+    let cache = app.path().app_data_dir().map_err(|e| e.to_string())?.join("stale_sounds");
+    tauri::async_runtime::spawn_blocking(move || {
+        crate::stalesounds::scan(
+            std::path::Path::new(&addons_dir),
+            &helper_path,
+            std::path::Path::new(&pak_path),
+            &cache,
+        )
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 /// Put the `citadel/addons` search path back into gameinfo.gi after a game
 /// update rewrote the file (installed paks silently stop loading until then).
 /// Returns `(changed, note)`; a mod manager's profile mount is left alone.

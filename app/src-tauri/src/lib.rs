@@ -13,6 +13,7 @@ mod paths;
 mod procutil;
 mod project;
 mod rcon;
+mod stalesounds;
 mod vpk;
 
 /// Toggle the always-on-top mod-menu overlay window's visibility.
@@ -148,6 +149,7 @@ pub fn run() {
             commands::item_sound_index,
             commands::autodetect_paths,
             commands::scan_addon_slots,
+            commands::stale_addon_sounds,
             commands::enable_addons_searchpath,
             commands::install_to_game,
             commands::host_status,

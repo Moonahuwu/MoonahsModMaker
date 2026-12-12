@@ -1160,6 +1160,34 @@ export function scanAddonSlots(addonsDir: string): Promise<SlotScan> {
   return invoke("scan_addon_slots", { addonsDir });
 }
 
+/** One sound event file whose loaded copy (the lowest pak slot that ships it)
+ *  lacks events the game's own file has. */
+export interface StaleSoundFile {
+  /** e.g. `soundevents/music.vsndevts`. */
+  path: string;
+  hidden: number;
+  examples: string[];
+}
+export interface StaleSoundPak {
+  slot: number;
+  fileName: string;
+  hiddenTotal: number;
+  files: StaleSoundFile[];
+}
+/** Installed paks that ship sound event files built from older game data,
+ *  hiding the events a game update added. */
+export interface StaleSounds {
+  checkedPaks: number;
+  hiddenTotal: number;
+  paks: StaleSoundPak[];
+}
+
+/** Which installed paks hide game sounds (cached per game build and pak, so
+ *  only the first scan after an update or install takes a few seconds). */
+export function staleAddonSounds(addonsDir: string, helperPath: string, pakPath: string): Promise<StaleSounds> {
+  return invoke("stale_addon_sounds", { addonsDir, helperPath, pakPath });
+}
+
 export interface InstallResult {
   slot: number;
   target: string;

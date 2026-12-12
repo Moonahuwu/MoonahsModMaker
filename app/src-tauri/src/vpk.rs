@@ -132,6 +132,14 @@ pub fn decompile_all(helper_path: &str, vpk: &str, dest_dir: &str) -> Result<Str
     run(cmd, "decompileall")
 }
 
+/// Like [`decompile_all`], limited to entries under `prefix` (e.g.
+/// `soundevents/`). Output names drop the `_c` suffix.
+pub fn decompile_all_under(helper_path: &str, vpk: &str, dest_dir: &str, prefix: &str) -> Result<String, String> {
+    let mut cmd = helper_command(helper_path);
+    cmd.args(["decompileall", vpk, dest_dir, prefix]);
+    run(cmd, "decompileall")
+}
+
 /// Pack `folder` into `out_vpk` (a single-file `pak01_dir.vpk`).
 pub fn pack(helper_path: &str, folder: &str, out_vpk: &str) -> Result<String, String> {
     let mut cmd = helper_command(helper_path);

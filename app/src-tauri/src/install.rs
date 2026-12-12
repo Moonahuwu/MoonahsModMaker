@@ -17,7 +17,7 @@ pub const MAX_SLOT: u32 = 99;
 /// The slot number a filename occupies, if any. Matches the trailing
 /// `pak<digits>_dir.vpk` of the name regardless of any prefix, so plain and
 /// workshop-/manager-prefixed files share the same slot space.
-fn slot_of(filename: &str) -> Option<u32> {
+pub(crate) fn slot_of(filename: &str) -> Option<u32> {
     let lower = filename.to_lowercase();
     let stem = lower.strip_suffix("_dir.vpk")?;
     let pak_idx = stem.rfind("pak")?;
