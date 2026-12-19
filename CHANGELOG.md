@@ -2,7 +2,7 @@
 
 All notable changes since 1.0.4. Download: https://gamebanana.com/tools/23422
 
-## 1.5.5 (2026-10-20)
+## 1.5.5 (2026-12-19)
 
 ### New: a warning when installed mods hide new game sounds
 - A mod that ships its own copy of a shared sound file (music, gameplay, UI, a hero's sounds) replaces the game's copy completely. After a game update that copy is out of date, so every sound the update added stays silent, with nothing telling you why. The compile bar now checks your installed mods against the game and shows "N game sounds can't play" with the mods and files responsible. Details lists them, for example "pak02_dir.vpk hides 41: breakables (13), music (8), gameplay (6)...".
